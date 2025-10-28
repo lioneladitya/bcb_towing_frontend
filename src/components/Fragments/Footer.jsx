@@ -109,12 +109,12 @@ const Footer = () => {
         <div className="border-t border-gray-400 mb-3" />
         <div className="flex flex-col md:flex-row justify-between items-center text-sm text-gray-300">
           <p>© 2025 BCB TOWING - Jasa Mobil Derek Terbaik. All rights reserved.</p>
-          <p>
+          {/* <p>
             Developed by{" "}
             <span className="text-white font-semibold">
               Geels
             </span>
-          </p>
+          </p> */}
         </div>
       </div>
     </footer>
