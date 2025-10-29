@@ -9,7 +9,7 @@ const About = () => {
   return (
     <div className="font-sans">
       <Navbar />
-      <main className="pt-24 bg-gray-50">
+      <main className="bg-gray-50">
         <TentangkamiContent />
       </main>
       <Footer />

@@ -15,6 +15,7 @@ import PemesananPage from './pages/PemesananPage.jsx';
 import BengkelPage from './pages/BengkelPage.jsx'; 
 import About from "./pages/About.jsx";
 import Legalitas from "./pages/Legalitas.jsx";
+import Contact from "./pages/contactpage.jsx";
 
 // Inisialisasi AOS
 AOS.init({
@@ -61,6 +62,12 @@ const router = createBrowserRouter([
   element: <Legalitas />,
   errorElement: <ErrorPage />,
 },
+{
+  path: "/Contact",
+  element: <Contact />,
+  errorElement: <ErrorPage />,
+},
+
 ]);
 
 createRoot(document.getElementById("root")).render(

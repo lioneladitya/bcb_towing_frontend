@@ -8,7 +8,7 @@ const Legalitas = () => {
   return (
     <>
       <Navbar />
-      <main className="pt-24 bg-gray-50">
+      <main className="bg-gray-50">
         <LegalitasContent />
       </main>
       <Footer />
