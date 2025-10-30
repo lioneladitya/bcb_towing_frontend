@@ -1,13 +1,25 @@
 // src/components/Navbar.jsx
-import React, { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom"; // ✅ tambahkan useNavigate
-import { FaBars, FaWhatsapp } from "react-icons/fa";
+import React, { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { FaBars, FaWhatsapp, FaChevronDown } from "react-icons/fa";
+import { motion, AnimatePresence } from "framer-motion";
 import Sidebar from "./Sidebar";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate(); // ✅ inisialisasi navigasi
+  const navigate = useNavigate();
+
+  // Deteksi scroll untuk efek navbar
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // Fungsi scroll ke section di halaman Home
   const scrollToSection = (section) => {
@@ -28,211 +40,245 @@ const Navbar = () => {
     return false;
   };
 
+  const menuItems = [
+    { label: "Beranda", action: () => scrollToSection("home"), type: "scroll", section: "home" },
+    { label: "Pemesanan", path: "/pemesanan", type: "link" },
+    { label: "Bengkel", path: "/bengkel", type: "link" },
+    {
+      label: "Perusahaan",
+      type: "dropdown",
+      items: [
+        { label: "Tentang Kami", path: "/tentang-kami" },
+        { label: "Legalitas", path: "/legalitas" },
+      ],
+    },
+    { label: "Galeri", action: () => scrollToSection("galeri"), type: "scroll", section: "galeri" },
+    { label: "Kontak", path: "/contact", type: "link" },
+  ];
+
   return (
     <>
-      <header className="sticky top-0 z-50 bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          {/* Logo & Judul */}
-          <div
-            className="flex items-center space-x-3 cursor-pointer"
-            onClick={() => scrollToSection("home")}
-          >
-            <img
-              src="/images/logo_bcb.png"
-              alt="Logo BCB TOWING"
-              className="w-10 h-10 object-contain rounded-lg border-2 border-blue-500"
-            />
-            <div>
-              <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
-                BCB TOWING
-              </h1>
-            </div>
-          </div>
-
-          {/* Menu Desktop */}
-          <nav className="hidden md:flex space-x-8 text-base font-medium">
-            {/* Beranda */}
-            <div
+      <style jsx>{`
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        
+        * {
+          font-family: 'Montserrat', sans-serif;
+        }
+      `}</style>
+      
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          isScrolled
+            ? "bg-white/95 backdrop-blur-md shadow-md"
+            : "bg-white shadow-sm"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-20">
+            {/* Logo & Text */}
+            <motion.div
+              className="flex items-center space-x-3 cursor-pointer"
               onClick={() => scrollToSection("home")}
-              className={`px-4 py-2 rounded-md transition-all duration-300 cursor-pointer ${
-                isActive("/", "home")
-                  ? "bg-blue-100 text-blue-700"
-                  : "text-gray-600 hover:text-blue-600 hover:bg-blue-50"
-              }`}
+              whileHover="hover"
+              initial="initial"
             >
-              <span
-                className={`block transition-all duration-300 ${
-                  isActive("/", "home")
-                    ? "border-b-2 border-purple-500 pb-1"
-                    : ""
-                }`}
+              <motion.img
+                src="/images/logo_bcb.png"
+                alt="Logo BCB TOWING"
+                className="h-14 w-auto object-contain rounded-lg border border-gray-400 shadow-sm p-1"
+                variants={{
+                  initial: { scale: 1, rotate: 0 },
+                  hover: { scale: 1.1, rotate: [0, -5, 5, 0] }
+                }}
+                transition={{ duration: 0.5 }}
+              />
+              <motion.div
+                variants={{
+                  initial: { x: 0 },
+                  hover: { x: 5 }
+                }}
+                transition={{ duration: 0.3 }}
               >
-                Beranda
-              </span>
-            </div>
-
-            {/* Daftar Mobil */}
-            <Link
-              to="/pemesanan"
-              className={`px-4 py-2 rounded-md transition-all duration-300 ${
-                isActive("/pemesanan")
-                  ? "bg-blue-100 text-blue-700"
-                  : "text-gray-600 hover:text-blue-600 hover:bg-blue-50"
-              }`}
-            >
-              <span
-                className={`block transition-all duration-300 ${
-                  isActive("/pemesanan")
-                    ? "border-b-2 border-purple-500 pb-1"
-                    : ""
-                }`}
-              >
-                Pemesanan
-              </span>
-            </Link>
-
-            {/* Bengkel */}
-            <Link
-              to="/bengkel"
-              className={`px-4 py-2 rounded-md transition-all duration-300 ${
-                isActive("/bengkel")
-                  ? "bg-blue-100 text-blue-700"
-                  : "text-gray-600 hover:text-blue-600 hover:bg-blue-50"
-              }`}
-            >
-              <span
-                className={`block transition-all duration-300 ${
-                  isActive("/bengkel")
-                    ? "border-b-2 border-purple-500 pb-1"
-                    : ""
-                }`}
-              >
-                Bengkel
-              </span>
-            </Link>
-
-            {/* Perusahaan (Dropdown) */}
-            <div className="relative group">
-              <div
-                className={`px-4 py-2 rounded-md transition-all duration-300 cursor-pointer flex items-center gap-1 ${
-                  isActive("/tentang-kami") || isActive("/legalitas")
-                    ? "bg-blue-100 text-blue-700"
-                    : "text-gray-600 hover:text-blue-600 hover:bg-blue-50"
-                }`}
-              >
-                <span
-                  className={`block transition-all duration-300 ${
-                    isActive("/tentang-kami") || isActive("/legalitas")
-                      ? "border-b-2 border-purple-500 pb-1"
-                      : ""
-                  }`}
+                <motion.h1 
+                  className="text-2xl md:text-3xl font-extrabold bg-gradient-to-r from-blue-900 via-blue-500 to-cyan-400 bg-clip-text text-transparent"
+                  variants={{
+                    initial: { scale: 1 },
+                    hover: { scale: 1.05 }
+                  }}
                 >
-                  Perusahaan
-                </span>
-                <svg
-                  className={`w-4 h-4 transition-transform duration-300 ${
-                    isActive("/tentang-kami") || isActive("/legalitas")
-                      ? "text-blue-700"
-                      : "text-gray-600 group-hover:text-blue-600"
-                  }`}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
+                  BCB<span className="inline">Towing</span>
+                </motion.h1>
+                <motion.p 
+                  className="text-xs text-gray-500 font-semibold"
+                  variants={{
+                    initial: { opacity: 0.7 },
+                    hover: { opacity: 1 }
+                  }}
                 >
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
+                  Tow. Trust. Go.
+                </motion.p>
+              </motion.div>
+            </motion.div>
 
-              <div className="absolute left-0 mt-2 w-48 bg-white text-gray-800 rounded-md shadow-lg opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transform translate-y-2 transition-all duration-200">
-                <Link
-                  to="/tentang-kami"
-                  className={`block px-4 py-2 rounded-t-md transition-all duration-300 ${
-                    isActive("/tentang-kami")
-                      ? "bg-blue-100 text-blue-700"
-                      : "text-gray-700 hover:bg-blue-50 hover:text-blue-600"
-                  }`}
-                >
-                  Tentang Kami
-                </Link>
-                <Link
-                  to="/legalitas"
-                  className={`block px-4 py-2 rounded-b-md transition-all duration-300 ${
-                    isActive("/legalitas")
-                      ? "bg-blue-100 text-blue-700"
-                      : "text-gray-700 hover:bg-blue-50 hover:text-blue-600"
-                  }`}
-                >
-                  Legalitas
-                </Link>
-              </div>
-            </div>
+            {/* Menu Desktop */}
+            <nav className="hidden lg:flex items-center space-x-1">
+              {menuItems.map((item, index) => (
+                <React.Fragment key={index}>
+                  {item.type === "link" && (
+                    <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }}>
+                      <Link
+                        to={item.path}
+                        className="relative px-4 py-2 text-gray-700 font-medium text-sm group"
+                      >
+                        <span className="relative z-10 group-hover:text-blue-600 transition-colors duration-300">
+                          {item.label}
+                        </span>
+                        {isActive(item.path) && (
+                          <motion.div
+                            layoutId="navbar-indicator"
+                            className="absolute inset-0 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg"
+                            transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                          />
+                        )}
+                        <motion.div
+                          className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-600 to-cyan-600 origin-left"
+                          initial={{ scaleX: 0 }}
+                          whileHover={{ scaleX: 1 }}
+                          transition={{ duration: 0.3 }}
+                        />
+                      </Link>
+                    </motion.div>
+                  )}
 
-            {/* Galeri */}
-            <div
-              onClick={() => scrollToSection("galeri")}
-              className={`px-4 py-2 rounded-md transition-all duration-300 cursor-pointer ${
-                isActive("#Gallery")
-                  ? "bg-blue-100 text-blue-700"
-                  : "text-gray-600 hover:text-blue-600 hover:bg-blue-50"
-              }`}
-            >
-              <span
-                className={`block transition-all duration-300 ${
-                  isActive("galeri") ? "border-b-2 border-purple-500 pb-1" : ""
-                }`}
+                  {item.type === "scroll" && (
+                    <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }}>
+                      <div
+                        onClick={item.action}
+                        className="relative px-4 py-2 text-gray-700 font-medium text-sm cursor-pointer group"
+                      >
+                        <span className="relative z-10 group-hover:text-blue-600 transition-colors duration-300">
+                          {item.label}
+                        </span>
+                        {isActive("/", item.section) && (
+                          <motion.div
+                            layoutId="navbar-indicator"
+                            className="absolute inset-0 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg"
+                            transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                          />
+                        )}
+                        <motion.div
+                          className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-600 to-cyan-600 origin-left"
+                          initial={{ scaleX: 0 }}
+                          whileHover={{ scaleX: 1 }}
+                          transition={{ duration: 0.3 }}
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {item.type === "dropdown" && (
+                    <div
+                      className="relative"
+                      onMouseEnter={() => setDropdownOpen(true)}
+                      onMouseLeave={() => setDropdownOpen(false)}
+                    >
+                      <motion.div
+                        whileHover={{ y: -2 }}
+                        className="relative px-4 py-2 text-gray-700 font-medium text-sm cursor-pointer group flex items-center gap-1"
+                      >
+                        <span className="relative z-10 group-hover:text-blue-600 transition-colors duration-300">
+                          {item.label}
+                        </span>
+                        <motion.div
+                          animate={{ rotate: dropdownOpen ? 180 : 0 }}
+                          transition={{ duration: 0.3 }}
+                        >
+                          <FaChevronDown className="w-3 h-3 group-hover:text-blue-600 transition-colors duration-300" />
+                        </motion.div>
+                        {(isActive("/tentang-kami") || isActive("/legalitas")) && (
+                          <motion.div
+                            layoutId="navbar-indicator"
+                            className="absolute inset-0 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg"
+                            transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                          />
+                        )}
+                      </motion.div>
+
+                      <AnimatePresence>
+                        {dropdownOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                            transition={{ duration: 0.2 }}
+                            className="absolute left-0 mt-2 w-52 bg-white rounded-xl shadow-2xl overflow-hidden border border-gray-100"
+                          >
+                            {item.items.map((subItem, subIndex) => (
+                              <motion.div
+                                key={subIndex}
+                                whileHover={{ x: 4 }}
+                                transition={{ duration: 0.2 }}
+                              >
+                                <Link
+                                  to={subItem.path}
+                                  className={`block px-4 py-3 text-sm font-medium transition-all duration-300 ${
+                                    isActive(subItem.path)
+                                      ? "bg-gradient-to-r from-blue-50 to-cyan-50 text-blue-600"
+                                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                  }`}
+                                >
+                                  {subItem.label}
+                                </Link>
+                              </motion.div>
+                            ))}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )}
+                </React.Fragment>
+              ))}
+            </nav>
+
+            {/* CTA Button & Mobile Menu */}
+            <div className="flex items-center space-x-4">
+              {/* Tombol Hubungi Kami */}
+              <motion.a
+                href="https://wa.me/6289630495291"
+                target="_blank"
+                rel="noopener noreferrer"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="hidden md:flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold py-2.5 px-6 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
               >
-                Galeri
-              </span>
-            </div>
+                <motion.div
+                  animate={{ rotate: [0, 10, -10, 0] }}
+                  transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 3 }}
+                >
+                  <FaWhatsapp className="w-5 h-5" />
+                </motion.div>
+                Hubungi Kami
+              </motion.a>
 
-            {/* ✅ Kontak */}
-            <div
-              onClick={() => navigate("/contact")}
-              className={`px-4 py-2 rounded-md transition-all duration-300 cursor-pointer ${
-                isActive("/contact")
-                  ? "bg-blue-100 text-blue-700"
-                  : "text-gray-600 hover:text-blue-600 hover:bg-blue-50"
-              }`}
-            >
-              <span
-                className={`block transition-all duration-300 ${
-                  isActive("/contact")
-                    ? "border-b-2 border-purple-500 pb-1"
-                    : ""
-                }`}
+              {/* Tombol Sidebar (Mobile) */}
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setIsOpen(true)}
+                className="lg:hidden p-2 text-gray-700 hover:text-blue-600 transition-colors duration-300 rounded-lg hover:bg-blue-50"
               >
-                Kontak
-              </span>
+                <FaBars className="w-6 h-6" />
+              </motion.button>
             </div>
-          </nav>
-
-          {/* Tombol Hubungi Kami & Sidebar Mobile */}
-          <div className="flex items-center space-x-4">
-            {/* Tombol Hubungi Kami — Hanya muncul di desktop */}
-            <a
-              href="https://wa.me/6289630495291"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden md:flex bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-full transition-all duration-300 items-center gap-2"
-            >
-              <FaWhatsapp className="w-5 h-5" />
-              Hubungi Kami
-            </a>
-
-            {/* Tombol Sidebar (Mobile) — Tetap muncul di mobile */}
-            <button
-              onClick={() => setIsOpen(true)}
-              className="md:hidden text-gray-700 text-xl transition-colors duration-300 hover:text-blue-600"
-            >
-              <FaBars />
-            </button>
           </div>
         </div>
       </header>
 
       {/* Sidebar Mobile */}
       <Sidebar isOpen={isOpen} onClose={() => setIsOpen(false)} />
+
+      {/* Spacer untuk fixed navbar */}
+      <div className="h-20" />
     </>
   );
 };

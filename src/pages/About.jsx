@@ -2,7 +2,7 @@
 import React from "react";
 import Navbar from "../components/Fragments/Navbar";
 import Footer from "../components/Fragments/Footer";
-import TentangkamiContent from "../components/Fragments/TentangkamiContent";
+import TentangkamiContent from "../components/Fragments/AboutContent";
 
 
 const About = () => {

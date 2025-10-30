@@ -55,7 +55,7 @@ const Slider = () => {
             >
               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 001.028.684l3.182.454a1 1 0 00.919-.502l1.976-9.88a1 1 0 00-1.176-.975L10 4.5l-9.01-4.5a1 1 0 00-1.176.975l1.976 9.88a1 1 0 00.919.502l3.182-.454a1 1 0 001.028-.684l1.07-3.292z" />
             </svg>
-            Layanan Derek Terbaik se-Indonesia
+            Solusi cepat saat darurat
           </div>
         </MotionWrapper>
 

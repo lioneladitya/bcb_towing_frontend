@@ -20,7 +20,7 @@ import {
 const Sidebar = ({ isOpen, onClose }) => {
   const menuItems = [
     { icon: FaHome, label: "Home", link: "/", iconBg: "bg-blue-100", iconColor: "text-blue-600" },
-    { icon: FaInfoCircle, label: "Tentang", link: "/tentang", iconBg: "bg-green-100", iconColor: "text-green-600" },
+    { icon: FaInfoCircle, label: "Tentang", link: "/tentangkami", iconBg: "bg-green-100", iconColor: "text-green-600" },
     { icon: FaFileAlt, label: "Pemesanan", link: "/pemesanan", iconBg: "bg-blue-100", iconColor: "text-blue-600" },
     { icon: FaQrcode, label: "Cek Harga", link: "/cek-harga", iconBg: "bg-blue-100", iconColor: "text-blue-600" },
     { icon: FaSearch, label: "Cari Pemesanan", link: "/cari-pemesanan", iconBg: "bg-blue-100", iconColor: "text-blue-600" },
@@ -29,7 +29,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     { icon: FaEnvelope, label: "Hubungi Kami", link: "/hubungi-kami", iconBg: "bg-pink-100", iconColor: "text-pink-600" },
     { icon: FaShieldAlt, label: "Legalitas", link: "/legalitas", iconBg: "bg-blue-100", iconColor: "text-blue-600" },
     { icon: FaTruck, label: "Layanan", link: "/layanan", iconBg: "bg-blue-100", iconColor: "text-blue-600" },
-    { icon: FaImages, label: "Gallery", link: "/gallery", iconBg: "bg-blue-100", iconColor: "text-blue-600" },
+    { icon: FaImages, label: "Gallery", link: "galeri", iconBg: "bg-blue-100", iconColor: "text-blue-600" },
   ];
 
   // Fungsi untuk menutup sidebar saat klik menu

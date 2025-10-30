@@ -47,13 +47,13 @@ const router = createBrowserRouter([
     element: <PemesananPage />,
     errorElement: <ErrorPage />,
   },
-  { // <-- INI YANG LUPA DITAMBAHKAN
+  { 
     path: "/bengkel",
     element: <BengkelPage />,
     errorElement: <ErrorPage />,
   },
   {
-  path: "/tentang-kami",
+  path: "/tentangkami",
   element: <About />,
   errorElement: <ErrorPage />,
 },

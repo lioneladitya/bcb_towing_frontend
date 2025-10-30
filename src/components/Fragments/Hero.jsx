@@ -16,7 +16,7 @@ const Hero = () => {
   return (
     <div className="bg-white">
       <Slider />
-      <section id="galeri" className="py-20 bg-gray-50">
+      <section id="galeri" className=" bg-gray-50">
         <Gallery images={galleryImages} />
       </section>
     </div>
