@@ -9,6 +9,7 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -21,10 +22,50 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Deteksi section mana yang sedang terlihat
+  useEffect(() => {
+    if (location.pathname !== "/") return;
+
+    const observerOptions = {
+      root: null,
+      rootMargin: "-50% 0px -50% 0px",
+      threshold: 0
+    };
+
+    const observerCallback = (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setActiveSection(entry.target.id);
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(observerCallback, observerOptions);
+
+    // Observe semua section
+    const sections = ["home", "galeri"];
+    sections.forEach((sectionId) => {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        observer.observe(element);
+      }
+    });
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [location.pathname]);
+
   // Fungsi scroll ke section di halaman Home
   const scrollToSection = (section) => {
     if (location.pathname !== "/") {
-      window.location.href = `/#${section}`;
+      navigate("/");
+      setTimeout(() => {
+        const element = document.getElementById(section);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 100);
     } else {
       const element = document.getElementById(section);
       if (element) {
@@ -35,8 +76,14 @@ const Navbar = () => {
 
   // Fungsi untuk menentukan apakah menu aktif
   const isActive = (path, sectionId = null) => {
+    // Untuk menu link biasa
     if (path && location.pathname === path) return true;
-    if (sectionId && location.hash === `#${sectionId}`) return true;
+    
+    // Untuk menu scroll, cek apakah section yang aktif sesuai
+    if (sectionId && location.pathname === "/" && activeSection === sectionId) {
+      return true;
+    }
+    
     return false;
   };
 
@@ -48,7 +95,7 @@ const Navbar = () => {
       label: "Perusahaan",
       type: "dropdown",
       items: [
-        { label: "Tentang Kami", path: "/tentang-kami" },
+        { label: "Tentang Kami", path: "/tentangkami" },
         { label: "Legalitas", path: "/legalitas" },
       ],
     },
@@ -178,7 +225,7 @@ const Navbar = () => {
                         <span className="relative z-10 group-hover:text-blue-600 transition-colors duration-300">
                           {item.label}
                         </span>
-                        {isActive("/", item.section) && (
+                        {isActive(null, item.section) && (
                           <motion.div
                             layoutId="navbar-indicator"
                             className="absolute inset-0 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg"
