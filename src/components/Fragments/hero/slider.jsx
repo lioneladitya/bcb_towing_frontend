@@ -45,19 +45,6 @@ const Slider = () => {
 
       {/* Overlay Teks dan Tombol */}
       <div className="absolute inset-0 bg-gradient-to-t from-blue-900/80 via-blue-600/30 to-transparent flex flex-col items-start justify-center text-white px-6 md:px-12 lg:px-24 z-20">
-        {/* Badge */}
-        <MotionWrapper delay={0.1} direction="up">
-          <div className="bg-white/20 backdrop-blur-sm text-white px-4 py-2 rounded-full mb-4 flex items-center gap-2">
-            <svg
-              className="w-5 h-5 text-yellow-400"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
-              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 001.028.684l3.182.454a1 1 0 00.919-.502l1.976-9.88a1 1 0 00-1.176-.975L10 4.5l-9.01-4.5a1 1 0 00-1.176.975l1.976 9.88a1 1 0 00.919.502l3.182-.454a1 1 0 001.028-.684l1.07-3.292z" />
-            </svg>
-            Solusi cepat saat darurat
-          </div>
-        </MotionWrapper>
 
         {/* Judul Besar */}
         <MotionWrapper delay={0.3} direction="up">

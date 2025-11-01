@@ -59,7 +59,7 @@ const Navbar = () => {
   return (
     <>
       <style jsx>{`
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
         
         * {
           font-family: 'Montserrat', sans-serif;
@@ -75,47 +75,66 @@ const Navbar = () => {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
-            {/* Logo & Text */}
+            {/* Logo & Text - Desain Elegan */}
             <motion.div
-              className="flex items-center space-x-3 cursor-pointer"
+              className="flex items-center space-x-2 cursor-pointer"
               onClick={() => scrollToSection("home")}
               whileHover="hover"
               initial="initial"
             >
-              <motion.img
-                src="/images/logo_bcb.png"
-                alt="Logo BCB TOWING"
-                className="h-14 w-auto object-contain rounded-lg border border-gray-400 shadow-sm p-1"
-                variants={{
-                  initial: { scale: 1, rotate: 0 },
-                  hover: { scale: 1.1, rotate: [0, -5, 5, 0] }
-                }}
-                transition={{ duration: 0.5 }}
-              />
               <motion.div
+                className="relative bg-white rounded-lg p-1.5"
+                variants={{
+                  initial: { scale: 1 },
+                  hover: { scale: 1.05 }
+                }}
+                transition={{ duration: 0.3 }}
+              >
+                <img
+                  src="/images/logo_bcb.png"
+                  alt="Logo BCB TOWING"
+                  className="h-14 w-auto object-contain"
+                  style={{ mixBlendMode: 'multiply' }}
+                />
+              </motion.div>
+              
+              <motion.div
+                className="flex flex-col justify-center"
                 variants={{
                   initial: { x: 0 },
-                  hover: { x: 5 }
+                  hover: { x: 3 }
                 }}
                 transition={{ duration: 0.3 }}
               >
                 <motion.h1 
-                  className="text-2xl md:text-3xl font-extrabold bg-gradient-to-r from-blue-900 via-blue-500 to-cyan-400 bg-clip-text text-transparent"
+                  className="text-2xl md:text-3xl font-black tracking-tight leading-none"
+                  style={{
+                    background: 'linear-gradient(135deg, #1e3a8a 0%, #0ea5e9 50%, #06b6d4 100%)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                    backgroundClip: 'text',
+                    letterSpacing: '-0.02em',
+                    textShadow: '0 0 1px rgba(0, 0, 0, 0.15), 0.5px 0.5px 0 rgba(0, 0, 0, 0.1), -0.5px -0.5px 0 rgba(0, 0, 0, 0.1)'
+                  }}
                   variants={{
                     initial: { scale: 1 },
-                    hover: { scale: 1.05 }
+                    hover: { scale: 1.02 }
                   }}
                 >
-                  BCB<span className="inline">Towing</span>
+                  BCB TOWING
                 </motion.h1>
                 <motion.p 
-                  className="text-xs text-gray-500 font-semibold"
+                  className="text-[9px] md:text-[10px] font-medium tracking-wide mt-0.5"
+                  style={{
+                    color: '#64748b',
+                    lineHeight: '1.2'
+                  }}
                   variants={{
-                    initial: { opacity: 0.7 },
+                    initial: { opacity: 0.8 },
                     hover: { opacity: 1 }
                   }}
                 >
-                  Tow. Trust. Go.
+                  Solusi cepat saat darurat
                 </motion.p>
               </motion.div>
             </motion.div>
