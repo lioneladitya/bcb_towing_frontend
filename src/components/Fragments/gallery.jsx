@@ -1,3 +1,4 @@
+// src/components/Fragments/Gallery.jsx
 import React, { useState } from 'react';
 import { X, ChevronLeft, ChevronRight, Maximize2, Camera } from 'lucide-react';
 
@@ -77,7 +78,7 @@ const Gallery = ({ images = [] }) => {
   };
 
   return (
-    <div className="relative min-h-screen py-16 px-4 overflow-hidden">
+    <div className="relative py-16 px-4 overflow-hidden">
       {/* Decorative Background Blobs */}
       <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
       <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
@@ -113,32 +114,23 @@ const Gallery = ({ images = [] }) => {
                 onClick={() => openLightbox(index)}
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
-                  {/* Image */}
                   <img
                     src={img}
                     alt={`Gallery ${index + 1}`}
                     className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-out"
                   />
-                  
-                  {/* Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-blue-900/80 via-blue-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  
-                  {/* Hover Icon */}
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500">
                     <div className="bg-white rounded-xl p-4 transform scale-75 group-hover:scale-100 transition-all duration-500 shadow-xl">
                       <Maximize2 className="w-7 h-7 text-blue-600" />
                     </div>
                   </div>
-                  
-                  {/* Bottom Label */}
                   <div className="absolute bottom-0 left-0 right-0 p-5 transform translate-y-full group-hover:translate-y-0 transition-transform duration-500">
                     <div className="bg-white/95 backdrop-blur-sm rounded-xl p-4 shadow-lg">
                       <p className="text-gray-900 font-bold text-base">BCB Towing Service</p>
                       <p className="text-gray-500 text-sm mt-1">Photo {index + 1} of {images.length}</p>
                     </div>
                   </div>
-
-                  {/* Top Badge */}
                   <div className="absolute top-4 left-4 bg-blue-600 text-white px-3 py-1 rounded-lg text-xs font-semibold opacity-0 group-hover:opacity-100 transition-all duration-500 transform -translate-y-2 group-hover:translate-y-0">
                     VIEW
                   </div>
@@ -156,7 +148,6 @@ const Gallery = ({ images = [] }) => {
           style={{ animation: 'fadeIn 0.3s ease-out' }}
           onClick={closeLightbox}
         >
-          {/* Close Button */}
           <button
             onClick={closeLightbox}
             className="absolute top-4 right-4 md:top-6 md:right-6 text-white hover:bg-white/10 rounded-xl p-2.5 transition-all duration-300 z-20 bg-white/5 backdrop-blur-sm border border-white/10 hover:scale-110"
@@ -165,7 +156,6 @@ const Gallery = ({ images = [] }) => {
             <X className="w-6 h-6" />
           </button>
 
-          {/* Navigation Buttons */}
           {images.length > 1 && (
             <>
               <button
@@ -192,7 +182,6 @@ const Gallery = ({ images = [] }) => {
             </>
           )}
 
-          {/* Image Container */}
           <div
             className="max-w-6xl w-full max-h-[85vh] relative"
             onClick={(e) => e.stopPropagation()}
@@ -207,7 +196,6 @@ const Gallery = ({ images = [] }) => {
               onClick={() => setIsZoomed(!isZoomed)}
             />
 
-            {/* Image Counter */}
             <div className="absolute -bottom-14 left-1/2 transform -translate-x-1/2 bg-white/10 backdrop-blur-xl px-6 py-3 rounded-full border border-white/20">
               <p className="text-white font-semibold text-base">
                 {currentIndex + 1} / {images.length}
@@ -215,7 +203,6 @@ const Gallery = ({ images = [] }) => {
             </div>
           </div>
 
-          {/* Navigation Hint */}
           <div className="hidden md:flex absolute bottom-6 left-1/2 transform -translate-x-1/2 gap-6 text-white/50 text-sm">
             <div className="flex items-center gap-2">
               <span className="bg-white/10 px-3 py-1.5 rounded-lg backdrop-blur-sm border border-white/20">←</span>
@@ -286,18 +273,5 @@ const Gallery = ({ images = [] }) => {
   );
 };
 
-// Demo Component
-const GalleryDemo = () => {
-  const sampleImages = [
-    'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800',
-    'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800',
-    'https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800',
-    'https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=800',
-    'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=800',
-    'https://images.unsplash.com/photo-1581092162384-8987c1d64718?w=800',
-  ];
-
-  return <Gallery images={sampleImages} />;
-};
-
-export default GalleryDemo;
+// ✅ EKSPOR KOMPONEN UTAMA
+export default Gallery;

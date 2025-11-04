@@ -10,14 +10,15 @@ import "aos/dist/aos.css";
 import ErrorPage from "./pages/404erorpage.jsx";
 import LandingPage from "./pages/landingpage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
-import DashboardPage from './pages/DashboardPage.jsx';
-import PemesananPage from './pages/PemesananPage.jsx';
-import BengkelPage from './pages/BengkelPage.jsx'; 
+import DashboardPage from "./pages/DashboardPage.jsx";
+import PemesananPage from "./pages/PemesananPage.jsx";
+import BengkelPage from "./pages/BengkelPage.jsx";
 import About from "./pages/About.jsx";
 import Legalitas from "./pages/Legalitas.jsx";
 import Contact from "./pages/contactpage.jsx";
+import cekPesananPage from "./pages/cekPesanan.jsx";
 
-// Inisialisasi AOS
+// Inisialisasi AOS (Animate On Scroll)
 AOS.init({
   duration: 800,
   once: true,
@@ -47,29 +48,34 @@ const router = createBrowserRouter([
     element: <PemesananPage />,
     errorElement: <ErrorPage />,
   },
-  { 
+  {
     path: "/bengkel",
     element: <BengkelPage />,
     errorElement: <ErrorPage />,
   },
   {
-  path: "/tentangkami",
-  element: <About />,
-  errorElement: <ErrorPage />,
-},
-{
-  path: "/legalitas",
-  element: <Legalitas />,
-  errorElement: <ErrorPage />,
-},
-{
-  path: "/Contact",
-  element: <Contact />,
-  errorElement: <ErrorPage />,
-},
-
+    path: "/tentang-kami",
+    element: <About />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: "/legalitas",
+    element: <Legalitas />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: "/contact", // ✅ Disarankan lowercase untuk konsistensi
+    element: <Contact />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: "/cek-pesanan",
+    element: <cekPesananPage />,
+    errorElement: <ErrorPage />,
+  },
 ]);
 
+// Render aplikasi
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <RouterProvider router={router} />

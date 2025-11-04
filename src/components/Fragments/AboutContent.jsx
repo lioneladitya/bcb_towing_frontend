@@ -3,15 +3,17 @@ import React from 'react';
 
 function TentangkamiContent() {
   return (
-    <div id="tentangkami" className="min-h-screen bg-white py-12 px-6 scroll-mt-20">
+    <div id="tentangkami" className="min-h-screen bg-gray-50 py-12 px-6 scroll-mt-20"> {/* Ganti bg-white ke bg-gray-50 agar menyatu */}
       {/* Hero Section */}
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-12 mb-16">
         {/* Gambar Perusahaan */}
         <div className="md:w-1/2 w-full">
           <img
-            src="/images/tentang-kami-hero.jpg"
+            src="https://placehold.co/600x400/FF5722/FFFFFF?text=BCB+Towing" // Placeholder, ganti dengan path Anda
+            // src="/images/tentang-kami-hero.jpg" // Path asli Anda
             alt="Tim BCB Towing sedang melayani pelanggan"
             className="w-full h-auto rounded-xl shadow-lg object-cover"
+            onError={(e) => { e.target.onerror = null; e.target.src="https://placehold.co/600x400/FF5722/FFFFFF?text=Gagal+Muat+Gambar"; }}
           />
         </div>
 
@@ -42,13 +44,18 @@ function TentangkamiContent() {
       {/* Visi & Misi */}
       <div className="max-w-7xl mx-auto mb-16">
         <h2 className="text-3xl font-bold text-center text-gray-800 mb-8">Visi & Misi</h2>
+        
+        {/* --- INI BAGIAN YANG DIPERBAIKI --- */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Visi */}
           <div className="bg-blue-50 p-6 rounded-xl border-l-4 border-blue-500">
             <h3 className="text-xl font-bold text-blue-800 mb-4">Visi</h3>
             <p className="text-gray-700 leading-relaxed">
               Menjadi penyedia jasa derek kendaraan tercepat, terbaik, dan paling terpercaya di seluruh Indonesia.
             </p>
           </div>
+          
+          {/* Misi */}
           <div className="bg-green-50 p-6 rounded-xl border-l-4 border-green-500">
             <h3 className="text-xl font-bold text-green-800 mb-4">Misi</h3>
             <ul className="text-gray-700 leading-relaxed space-y-2">
@@ -59,6 +66,8 @@ function TentangkamiContent() {
             </ul>
           </div>
         </div>
+        {/* --- AKHIR BAGIAN YANG DIPERBAIKI --- */}
+        
       </div>
 
       {/* Nilai Perusahaan */}
@@ -89,7 +98,7 @@ function TentangkamiContent() {
             { number: "50+", label: "Kota Pelayanan" },
             { number: "99%", label: "Keberhasilan Penyelesaian" },
           ].map((stat, index) => (
-            <div key={index} className="bg-gray-50 p-6 rounded-xl">
+            <div key={index} className="bg-gray-100 p-6 rounded-xl"> {/* Ganti bg-gray-50 jadi 100 */}
               <div className="text-3xl font-bold text-orange-500 mb-2">{stat.number}</div>
               <div className="text-gray-600">{stat.label}</div>
             </div>

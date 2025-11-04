@@ -1,6 +1,6 @@
 import React from "react";
 import Slider from "./hero/slider";
-import Gallery from "./hero/gallery";
+import Gallery from "./gallery";
 
 // Data gambar galeri
 const galleryImages = [
