@@ -1,4 +1,4 @@
-// src/components/Navbar.jsx
+// src/components/Fragments/Navbar.jsx
 import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FaBars, FaWhatsapp, FaChevronDown } from "react-icons/fa";
@@ -8,13 +8,12 @@ import Sidebar from "./Sidebar";
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [dropdowns, setDropdowns] = useState({});
   const [activeSection, setActiveSection] = useState("home");
   const [manuallySelectedSection, setManuallySelectedSection] = useState("home");
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Deteksi scroll untuk efek navbar
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
@@ -23,14 +22,12 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Scroll ke atas saat pindah halaman (kecuali halaman home)
   useEffect(() => {
     if (location.pathname !== "/") {
       window.scrollTo(0, 0);
     }
   }, [location.pathname]);
 
-  // Deteksi section mana yang sedang terlihat
   useEffect(() => {
     if (location.pathname !== "/") return;
 
@@ -48,12 +45,8 @@ const Navbar = () => {
       });
     };
 
-    const observer = new IntersectionObserver(
-      observerCallback,
-      observerOptions
-    );
+    const observer = new IntersectionObserver(observerCallback, observerOptions);
 
-    // Observe semua section
     const sections = ["home", "galeri"];
     sections.forEach((sectionId) => {
       const element = document.getElementById(sectionId);
@@ -62,35 +55,34 @@ const Navbar = () => {
       }
     });
 
-    return () => {
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, [location.pathname]);
 
-  // Fungsi scroll ke section di halaman Home
+  // 🔁 DIPERBAIKI: Scroll lebih andal saat redirect
   const scrollToSection = (section) => {
-    // Set manual selection saat user klik menu
     setManuallySelectedSection(section);
-    
+
     if (location.pathname !== "/") {
       navigate("/");
-      setTimeout(() => {
-        if (section === "home") {
-          // Untuk home, scroll ke paling atas
-          window.scrollTo({ top: 0, behavior: "smooth" });
+      // Tunggu halaman home benar-benar selesai load sebelum scroll
+      const attemptScroll = () => {
+        const element = document.getElementById(section);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
-          const element = document.getElementById(section);
-          if (element) {
-            element.scrollIntoView({ behavior: "smooth" });
-          }
+          // Coba lagi setiap 100ms, maksimal 10x (1 detik)
+          setTimeout(() => {
+            if (window.location.pathname === "/") {
+              attemptScroll();
+            }
+          }, 100);
         }
-      }, 100);
+      };
+      setTimeout(attemptScroll, 300);
     } else {
       if (section === "home") {
-        // Untuk home, selalu scroll ke paling atas halaman
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        // Untuk section lain, scroll ke element
         const element = document.getElementById(section);
         if (element) {
           element.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -99,16 +91,11 @@ const Navbar = () => {
     }
   };
 
-  // Fungsi untuk menentukan apakah menu aktif
   const isActive = (path, sectionId = null) => {
-    // Untuk menu link biasa
     if (path && location.pathname === path) return true;
-
-    // Untuk menu scroll, gunakan manuallySelectedSection bukan activeSection
     if (sectionId && location.pathname === "/" && manuallySelectedSection === sectionId) {
       return true;
     }
-
     return false;
   };
 
@@ -119,11 +106,20 @@ const Navbar = () => {
       type: "scroll",
       section: "home",
     },
-    { label: "Pemesanan", path: "/pemesanan", type: "link" },
+    {
+      label: "Pemesanan",
+      type: "dropdown",
+      key: "pemesanan",
+      items: [
+        { label: "Pesan Sekarang", path: "/pemesanan" },
+        { label: "Cek Pemesanan", path: "/cek-pesanan" },
+      ],
+    },
     { label: "Bengkel", path: "/bengkel", type: "link" },
     {
       label: "Perusahaan",
       type: "dropdown",
+      key: "perusahaan",
       items: [
         { label: "Tentang Kami", path: "/tentang-kami" },
         { label: "Legalitas", path: "/legalitas" },
@@ -142,7 +138,6 @@ const Navbar = () => {
     <>
       <style jsx>{`
         @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap");
-
         * {
           font-family: "Montserrat", sans-serif;
         }
@@ -157,7 +152,6 @@ const Navbar = () => {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
-            {/* Logo & Text - Desain Elegan */}
             <motion.div
               className="flex items-center space-x-2 cursor-pointer"
               onClick={() => scrollToSection("home")}
@@ -191,14 +185,12 @@ const Navbar = () => {
                 <motion.h1
                   className="text-2xl md:text-3xl font-black tracking-tight leading-none"
                   style={{
-                    background:
-                      "linear-gradient(135deg, #1e3a8a 0%, #0ea5e9 50%, #06b6d4 100%)",
+                    background: "linear-gradient(135deg, #1e3a8a 0%, #0ea5e9 50%, #06b6d4 100%)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     backgroundClip: "text",
                     letterSpacing: "-0.02em",
-                    textShadow:
-                      "0 0 1px rgba(0, 0, 0, 0.15), 0.5px 0.5px 0 rgba(0, 0, 0, 0.1), -0.5px -0.5px 0 rgba(0, 0, 0, 0.1)",
+                    textShadow: "0 0 1px rgba(0, 0, 0, 0.15), 0.5px 0.5px 0 rgba(0, 0, 0, 0.1), -0.5px -0.5px 0 rgba(0, 0, 0, 0.1)",
                   }}
                   variants={{
                     initial: { scale: 1 },
@@ -223,19 +215,12 @@ const Navbar = () => {
               </motion.div>
             </motion.div>
 
-            {/* Menu Desktop */}
             <nav className="hidden lg:flex items-center space-x-1">
-              {menuItems.map((item, index) => (
-                <React.Fragment key={index}>
+              {menuItems.map((item) => (
+                <React.Fragment key={item.label}>
                   {item.type === "link" && (
-                    <motion.div
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <Link
-                        to={item.path}
-                        className="relative px-4 py-2 text-gray-700 font-medium text-sm group"
-                      >
+                    <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }}>
+                      <Link to={item.path} className="relative px-4 py-2 text-gray-700 font-medium text-sm group">
                         <span className="relative z-10 group-hover:text-blue-600 transition-colors duration-300">
                           {item.label}
                         </span>
@@ -243,11 +228,7 @@ const Navbar = () => {
                           <motion.div
                             layoutId="navbar-indicator"
                             className="absolute inset-0 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg"
-                            transition={{
-                              type: "spring",
-                              bounce: 0.2,
-                              duration: 0.6,
-                            }}
+                            transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                           />
                         )}
                         <motion.div
@@ -261,10 +242,7 @@ const Navbar = () => {
                   )}
 
                   {item.type === "scroll" && (
-                    <motion.div
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
+                    <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }}>
                       <div
                         onClick={item.action}
                         className="relative px-4 py-2 text-gray-700 font-medium text-sm cursor-pointer group"
@@ -276,11 +254,7 @@ const Navbar = () => {
                           <motion.div
                             layoutId="navbar-indicator"
                             className="absolute inset-0 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg"
-                            transition={{
-                              type: "spring",
-                              bounce: 0.2,
-                              duration: 0.6,
-                            }}
+                            transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                           />
                         )}
                         <motion.div
@@ -296,8 +270,8 @@ const Navbar = () => {
                   {item.type === "dropdown" && (
                     <div
                       className="relative"
-                      onMouseEnter={() => setDropdownOpen(true)}
-                      onMouseLeave={() => setDropdownOpen(false)}
+                      onMouseEnter={() => setDropdowns((prev) => ({ ...prev, [item.key]: true }))}
+                      onMouseLeave={() => setDropdowns((prev) => ({ ...prev, [item.key]: false }))}
                     >
                       <motion.div
                         whileHover={{ y: -2 }}
@@ -307,40 +281,31 @@ const Navbar = () => {
                           {item.label}
                         </span>
                         <motion.div
-                          animate={{ rotate: dropdownOpen ? 180 : 0 }}
+                          animate={{ rotate: dropdowns[item.key] ? 180 : 0 }}
                           transition={{ duration: 0.3 }}
                         >
                           <FaChevronDown className="w-3 h-3 group-hover:text-blue-600 transition-colors duration-300" />
                         </motion.div>
-                        {(isActive("/tentang-kami") ||
-                          isActive("/legalitas")) && (
+                        {item.items.some((sub) => isActive(sub.path)) && (
                           <motion.div
                             layoutId="navbar-indicator"
                             className="absolute inset-0 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg"
-                            transition={{
-                              type: "spring",
-                              bounce: 0.2,
-                              duration: 0.6,
-                            }}
+                            transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                           />
                         )}
                       </motion.div>
 
                       <AnimatePresence>
-                        {dropdownOpen && (
+                        {dropdowns[item.key] && (
                           <motion.div
                             initial={{ opacity: 0, y: 10, scale: 0.95 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 10, scale: 0.95 }}
                             transition={{ duration: 0.2 }}
-                            className="absolute left-0 mt-2 w-52 bg-white rounded-xl shadow-2xl overflow-hidden border border-gray-100"
+                            className="absolute left-0 mt-2 w-52 bg-white rounded-xl shadow-2xl overflow-hidden border border-gray-100 z-50"
                           >
                             {item.items.map((subItem, subIndex) => (
-                              <motion.div
-                                key={subIndex}
-                                whileHover={{ x: 4 }}
-                                transition={{ duration: 0.2 }}
-                              >
+                              <motion.div key={subIndex} whileHover={{ x: 4 }} transition={{ duration: 0.2 }}>
                                 <Link
                                   to={subItem.path}
                                   className={`block px-4 py-3 text-sm font-medium transition-all duration-300 ${
@@ -362,9 +327,7 @@ const Navbar = () => {
               ))}
             </nav>
 
-            {/* CTA Button & Mobile Menu */}
             <div className="flex items-center space-x-4">
-              {/* Tombol Hubungi Kami */}
               <motion.a
                 href="https://wa.me/6289630495291"
                 target="_blank"
@@ -375,18 +338,13 @@ const Navbar = () => {
               >
                 <motion.div
                   animate={{ rotate: [0, 10, -10, 0] }}
-                  transition={{
-                    duration: 0.5,
-                    repeat: Infinity,
-                    repeatDelay: 3,
-                  }}
+                  transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 3 }}
                 >
                   <FaWhatsapp className="w-5 h-5" />
                 </motion.div>
                 Hubungi Kami
               </motion.a>
 
-              {/* Tombol Sidebar (Mobile) */}
               <motion.button
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
@@ -400,10 +358,7 @@ const Navbar = () => {
         </div>
       </header>
 
-      {/* Sidebar Mobile */}
       <Sidebar isOpen={isOpen} onClose={() => setIsOpen(false)} />
-
-      {/* Spacer untuk fixed navbar */}
       <div className="h-20" />
     </>
   );

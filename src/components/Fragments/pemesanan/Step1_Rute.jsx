@@ -3,9 +3,9 @@ import React from "react";
 
 function Step1_Rute({ formData, handleChange }) {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 bg-white rounded-2xl shadow-md">
+    <div className="bg-white p-8 rounded-xl border border-gray-200 shadow-md min-h-[400px] flex flex-col justify-between">
       {/* Header Section */}
-      <div className="flex justify-between items-start mb-8">
+      <div className="flex justify-between items-start mb-6">
         <div>
           <h3 className="text-xs uppercase font-semibold text-gray-500">Langkah 1</h3>
           <h2 className="text-2xl font-bold text-gray-800 mb-2">Rute Pengiriman</h2>
@@ -13,9 +13,9 @@ function Step1_Rute({ formData, handleChange }) {
         </div>
         <div className="hidden md:block">
           <img
-            src="/images/map-pin-icon.png"
-            alt="Map Pin"
-            className="w-16 h-16 object-contain"
+            src="/images/Map.png"
+            alt="Peta Lokasi"
+            className="w-40 h-40 object-contain"
           />
         </div>
       </div>
