@@ -2,9 +2,7 @@
 import React from "react";
 import Navbar from "../components/Fragments/Navbar";
 import Footer from "../components/Fragments/Footer";
-import Slider from "../components/Fragments/Hero/Slider";
-import Gallery from "../components/Fragments/Gallery";
-import QuickBooking from "../components/Fragments/QuickBooking";
+import Hero from "../components/Fragments/Hero";
 
 // Data gambar Anda (bisa dari API nanti)
 const galleryImages = [
@@ -18,12 +16,7 @@ function LandingPage() {
   return (
     <div className="font-sans">
       <Navbar />
-      <Slider />
-      <QuickBooking />
-      {/* 👇 WRAP GALLERY DENGAN ID "galeri" */}
-      <div id="galeri">
-        <Gallery images={galleryImages} />
-      </div>
+      <Hero />
       <Footer />
     </div>
   );

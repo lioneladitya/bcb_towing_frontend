@@ -1,6 +1,8 @@
 import React from "react";
 import Slider from "./hero/slider";
-import Gallery from "./gallery";
+import Gallery from "./hero/gallery";
+import QuickBooking from "./hero/QuickBooking";
+import Service from "./hero/services";
 
 // Data gambar galeri
 const galleryImages = [
@@ -16,6 +18,8 @@ const Hero = () => {
   return (
     <div className="bg-white">
       <Slider />
+      <QuickBooking />
+      <Service />
       <section id="galeri" className=" bg-gray-50">
         <Gallery images={galleryImages} />
       </section>
