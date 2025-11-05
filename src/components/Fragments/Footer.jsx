@@ -32,12 +32,42 @@ const MotionWrapper = ({ children, delay = 0, className = "" }) => (
 const Footer = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
-  // Load Montserrat font
+  // Load Montserrat font and add blob animations
   useEffect(() => {
-    const link = document.createElement('link');
-    link.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap';
-    link.rel = 'stylesheet';
+    const link = document.createElement("link");
+    link.href =
+      "https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap";
+    link.rel = "stylesheet";
     document.head.appendChild(link);
+
+    // Add blob animation styles
+    const style = document.createElement("style");
+    style.innerHTML = `
+      @keyframes blob {
+        0% { transform: translate(0px, 0px) scale(1); }
+        33% { transform: translate(30px, -50px) scale(1.1); }
+        66% { transform: translate(-20px, 20px) scale(0.9); }
+        100% { transform: translate(0px, 0px) scale(1); }
+      }
+      .animate-blob {
+        animation: blob 7s infinite;
+      }
+      .animation-delay-2000 {
+        animation-delay: 2s;
+      }
+      .animation-delay-4000 {
+        animation-delay: 4s;
+      }
+      .animation-delay-6000 {
+        animation-delay: 6s;
+      }
+    `;
+    document.head.appendChild(style);
+
+    return () => {
+      if (document.head.contains(link)) document.head.removeChild(link);
+      if (document.head.contains(style)) document.head.removeChild(style);
+    };
   }, []);
 
   const scrollToTop = () => {
@@ -95,15 +125,23 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 text-slate-700 relative overflow-hidden" style={{ fontFamily: 'Montserrat, sans-serif' }}>
-      {/* Animated Background Elements */}
+    <footer
+      className="bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 text-slate-700 relative overflow-hidden"
+      style={{ fontFamily: "Montserrat, sans-serif" }}
+    >
+      {/* Animated Background Elements - Decorative Blobs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -right-32 w-64 h-64 bg-blue-200 rounded-full opacity-20 blur-3xl" />
-        <div className="absolute -bottom-32 -left-32 w-64 h-64 bg-purple-200 rounded-full opacity-20 blur-3xl" />
+        <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+        <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+        <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
+        <div className="absolute top-1/2 right-1/4 w-72 h-72 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-blob animation-delay-6000"></div>
+
+        {/* Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/80 via-slate-50/80 to-purple-50/80"></div>
       </div>
 
       {/* Top Section - Services Highlight */}
-      <div className="border-t-4 border-gradient-to-r from-blue-600 via-purple-600 to-blue-600 relative">
+      <div className="relative">
         <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {serviceHighlights.map((service, index) => (
@@ -168,12 +206,14 @@ const Footer = () => {
                 <motion.h2
                   className="text-2xl md:text-3xl font-black tracking-tight leading-none"
                   style={{
-                    background: "linear-gradient(135deg, #1e3a8a 0%, #0ea5e9 50%, #06b6d4 100%)",
+                    background:
+                      "linear-gradient(135deg, #1e3a8a 0%, #0ea5e9 50%, #06b6d4 100%)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     backgroundClip: "text",
                     letterSpacing: "-0.02em",
-                    textShadow: "0 0 1px rgba(0, 0, 0, 0.15), 0.5px 0.5px 0 rgba(0, 0, 0, 0.1), -0.5px -0.5px 0 rgba(0, 0, 0, 0.1)",
+                    textShadow:
+                      "0 0 1px rgba(0, 0, 0, 0.15), 0.5px 0.5px 0 rgba(0, 0, 0, 0.1), -0.5px -0.5px 0 rgba(0, 0, 0, 0.1)",
                   }}
                   whileHover={{ scale: 1.05 }}
                 >
@@ -346,8 +386,8 @@ const Footer = () => {
         />
 
         <div className="max-w-7xl mx-auto px-4 py-8 relative z-10">
-         {/* CTA Content */}
-         <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
+          {/* CTA Content */}
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
             <div className="text-white">
               <h3 className="text-2xl font-bold mb-2">
                 Butuh Bantuan Sekarang?
