@@ -10,7 +10,8 @@ const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [dropdowns, setDropdowns] = useState({});
   const [activeSection, setActiveSection] = useState("home");
-  const [manuallySelectedSection, setManuallySelectedSection] = useState("home");
+  const [manuallySelectedSection, setManuallySelectedSection] =
+    useState("home");
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -45,7 +46,10 @@ const Navbar = () => {
       });
     };
 
-    const observer = new IntersectionObserver(observerCallback, observerOptions);
+    const observer = new IntersectionObserver(
+      observerCallback,
+      observerOptions
+    );
 
     const sections = ["home", "galeri"];
     sections.forEach((sectionId) => {
@@ -93,7 +97,11 @@ const Navbar = () => {
 
   const isActive = (path, sectionId = null) => {
     if (path && location.pathname === path) return true;
-    if (sectionId && location.pathname === "/" && manuallySelectedSection === sectionId) {
+    if (
+      sectionId &&
+      location.pathname === "/" &&
+      manuallySelectedSection === sectionId
+    ) {
       return true;
     }
     return false;
@@ -136,13 +144,6 @@ const Navbar = () => {
 
   return (
     <>
-      <style jsx>{`
-        @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap");
-        * {
-          font-family: "Montserrat", sans-serif;
-        }
-      `}</style>
-
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
@@ -185,12 +186,14 @@ const Navbar = () => {
                 <motion.h1
                   className="text-2xl md:text-3xl font-black tracking-tight leading-none"
                   style={{
-                    background: "linear-gradient(135deg, #1e3a8a 0%, #0ea5e9 50%, #06b6d4 100%)",
+                    background:
+                      "linear-gradient(135deg, #1e3a8a 0%, #0ea5e9 50%, #06b6d4 100%)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     backgroundClip: "text",
                     letterSpacing: "-0.02em",
-                    textShadow: "0 0 1px rgba(0, 0, 0, 0.15), 0.5px 0.5px 0 rgba(0, 0, 0, 0.1), -0.5px -0.5px 0 rgba(0, 0, 0, 0.1)",
+                    textShadow:
+                      "0 0 1px rgba(0, 0, 0, 0.15), 0.5px 0.5px 0 rgba(0, 0, 0, 0.1), -0.5px -0.5px 0 rgba(0, 0, 0, 0.1)",
                   }}
                   variants={{
                     initial: { scale: 1 },
@@ -219,8 +222,14 @@ const Navbar = () => {
               {menuItems.map((item) => (
                 <React.Fragment key={item.label}>
                   {item.type === "link" && (
-                    <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }}>
-                      <Link to={item.path} className="relative px-4 py-2 text-gray-700 font-medium text-sm group">
+                    <motion.div
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      <Link
+                        to={item.path}
+                        className="relative px-4 py-2 text-gray-700 font-medium text-sm group"
+                      >
                         <span className="relative z-10 group-hover:text-blue-600 transition-colors duration-300">
                           {item.label}
                         </span>
@@ -228,7 +237,11 @@ const Navbar = () => {
                           <motion.div
                             layoutId="navbar-indicator"
                             className="absolute inset-0 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg"
-                            transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                            transition={{
+                              type: "spring",
+                              bounce: 0.2,
+                              duration: 0.6,
+                            }}
                           />
                         )}
                         <motion.div
@@ -242,7 +255,10 @@ const Navbar = () => {
                   )}
 
                   {item.type === "scroll" && (
-                    <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }}>
+                    <motion.div
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
                       <div
                         onClick={item.action}
                         className="relative px-4 py-2 text-gray-700 font-medium text-sm cursor-pointer group"
@@ -254,7 +270,11 @@ const Navbar = () => {
                           <motion.div
                             layoutId="navbar-indicator"
                             className="absolute inset-0 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg"
-                            transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                            transition={{
+                              type: "spring",
+                              bounce: 0.2,
+                              duration: 0.6,
+                            }}
                           />
                         )}
                         <motion.div
@@ -270,8 +290,12 @@ const Navbar = () => {
                   {item.type === "dropdown" && (
                     <div
                       className="relative"
-                      onMouseEnter={() => setDropdowns((prev) => ({ ...prev, [item.key]: true }))}
-                      onMouseLeave={() => setDropdowns((prev) => ({ ...prev, [item.key]: false }))}
+                      onMouseEnter={() =>
+                        setDropdowns((prev) => ({ ...prev, [item.key]: true }))
+                      }
+                      onMouseLeave={() =>
+                        setDropdowns((prev) => ({ ...prev, [item.key]: false }))
+                      }
                     >
                       <motion.div
                         whileHover={{ y: -2 }}
@@ -290,7 +314,11 @@ const Navbar = () => {
                           <motion.div
                             layoutId="navbar-indicator"
                             className="absolute inset-0 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg"
-                            transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                            transition={{
+                              type: "spring",
+                              bounce: 0.2,
+                              duration: 0.6,
+                            }}
                           />
                         )}
                       </motion.div>
@@ -305,7 +333,11 @@ const Navbar = () => {
                             className="absolute left-0 mt-2 w-52 bg-white rounded-xl shadow-2xl overflow-hidden border border-gray-100 z-50"
                           >
                             {item.items.map((subItem, subIndex) => (
-                              <motion.div key={subIndex} whileHover={{ x: 4 }} transition={{ duration: 0.2 }}>
+                              <motion.div
+                                key={subIndex}
+                                whileHover={{ x: 4 }}
+                                transition={{ duration: 0.2 }}
+                              >
                                 <Link
                                   to={subItem.path}
                                   className={`block px-4 py-3 text-sm font-medium transition-all duration-300 ${
@@ -338,7 +370,11 @@ const Navbar = () => {
               >
                 <motion.div
                   animate={{ rotate: [0, 10, -10, 0] }}
-                  transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 3 }}
+                  transition={{
+                    duration: 0.5,
+                    repeat: Infinity,
+                    repeatDelay: 3,
+                  }}
                 >
                   <FaWhatsapp className="w-5 h-5" />
                 </motion.div>

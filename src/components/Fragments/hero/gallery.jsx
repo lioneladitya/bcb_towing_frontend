@@ -1,9 +1,10 @@
 // src/components/Fragments/Gallery.jsx
-import React, { useState } from 'react';
-import { X, ChevronLeft, ChevronRight, Maximize2, Camera } from 'lucide-react';
+import React, { useState } from "react";
+import { X, ChevronLeft, ChevronRight, Maximize2, Camera } from "lucide-react";
+import BackgroundBlob from "../../Elements/Background/BackgroundBlob";
 
 // Motion Wrapper Component
-const MotionWrapper = ({ children, delay = 0, className = '' }) => {
+const MotionWrapper = ({ children, delay = 0, className = "" }) => {
   const [isVisible, setIsVisible] = useState(false);
 
   React.useEffect(() => {
@@ -14,9 +15,7 @@ const MotionWrapper = ({ children, delay = 0, className = '' }) => {
   return (
     <div
       className={`transition-all duration-1000 ${
-        isVisible
-          ? 'opacity-100 translate-y-0'
-          : 'opacity-0 translate-y-12'
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12"
       } ${className}`}
     >
       {children}
@@ -36,16 +35,18 @@ const Gallery = ({ images = [] }) => {
         <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
         <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
         <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
-        
+
         {/* Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-br from-blue-50/80 via-slate-50/80 to-purple-50/80"></div>
-        
+
         <MotionWrapper>
           <div className="text-center relative z-10">
             <div className="w-24 h-24 mx-auto mb-6 bg-blue-50 rounded-2xl flex items-center justify-center">
               <Camera className="w-12 h-12 text-blue-500" />
             </div>
-            <p className="text-gray-600 text-lg">Tidak ada gambar untuk ditampilkan</p>
+            <p className="text-gray-600 text-lg">
+              Tidak ada gambar untuk ditampilkan
+            </p>
           </div>
         </MotionWrapper>
       </div>
@@ -79,15 +80,7 @@ const Gallery = ({ images = [] }) => {
 
   return (
     <div className="relative py-16 px-4 overflow-hidden">
-      {/* Decorative Background Blobs */}
-      <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-      <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-      <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
-      <div className="absolute top-1/2 right-1/4 w-72 h-72 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-blob animation-delay-6000"></div>
-      
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-50/80 via-slate-50/80 to-purple-50/80"></div>
-
+      <BackgroundBlob />
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Header Section */}
         <MotionWrapper delay={0}>
@@ -100,7 +93,8 @@ const Gallery = ({ images = [] }) => {
               Galeri <span className="text-blue-600">BCB Towing</span>
             </h2>
             <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-              Dokumentasi layanan towing terpercaya dan profesional untuk kendaraan Anda
+              Dokumentasi layanan towing terpercaya dan profesional untuk
+              kendaraan Anda
             </p>
           </div>
         </MotionWrapper>
@@ -127,8 +121,12 @@ const Gallery = ({ images = [] }) => {
                   </div>
                   <div className="absolute bottom-0 left-0 right-0 p-5 transform translate-y-full group-hover:translate-y-0 transition-transform duration-500">
                     <div className="bg-white/95 backdrop-blur-sm rounded-xl p-4 shadow-lg">
-                      <p className="text-gray-900 font-bold text-base">BCB Towing Service</p>
-                      <p className="text-gray-500 text-sm mt-1">Photo {index + 1} of {images.length}</p>
+                      <p className="text-gray-900 font-bold text-base">
+                        BCB Towing Service
+                      </p>
+                      <p className="text-gray-500 text-sm mt-1">
+                        Photo {index + 1} of {images.length}
+                      </p>
                     </div>
                   </div>
                   <div className="absolute top-4 left-4 bg-blue-600 text-white px-3 py-1 rounded-lg text-xs font-semibold opacity-0 group-hover:opacity-100 transition-all duration-500 transform -translate-y-2 group-hover:translate-y-0">
@@ -145,7 +143,7 @@ const Gallery = ({ images = [] }) => {
       {selectedImage && (
         <div
           className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center p-4"
-          style={{ animation: 'fadeIn 0.3s ease-out' }}
+          style={{ animation: "fadeIn 0.3s ease-out" }}
           onClick={closeLightbox}
         >
           <button
@@ -185,13 +183,15 @@ const Gallery = ({ images = [] }) => {
           <div
             className="max-w-6xl w-full max-h-[85vh] relative"
             onClick={(e) => e.stopPropagation()}
-            style={{ animation: 'scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)' }}
+            style={{
+              animation: "scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)",
+            }}
           >
             <img
               src={selectedImage}
               alt="Selected"
               className={`max-w-full max-h-[85vh] w-auto h-auto mx-auto object-contain rounded-xl shadow-2xl transition-transform duration-500 ${
-                isZoomed ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in'
+                isZoomed ? "scale-150 cursor-zoom-out" : "cursor-zoom-in"
               }`}
               onClick={() => setIsZoomed(!isZoomed)}
             />
@@ -205,70 +205,23 @@ const Gallery = ({ images = [] }) => {
 
           <div className="hidden md:flex absolute bottom-6 left-1/2 transform -translate-x-1/2 gap-6 text-white/50 text-sm">
             <div className="flex items-center gap-2">
-              <span className="bg-white/10 px-3 py-1.5 rounded-lg backdrop-blur-sm border border-white/20">←</span>
-              <span className="bg-white/10 px-3 py-1.5 rounded-lg backdrop-blur-sm border border-white/20">→</span>
+              <span className="bg-white/10 px-3 py-1.5 rounded-lg backdrop-blur-sm border border-white/20">
+                ←
+              </span>
+              <span className="bg-white/10 px-3 py-1.5 rounded-lg backdrop-blur-sm border border-white/20">
+                →
+              </span>
               <span>Navigate</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="bg-white/10 px-3 py-1.5 rounded-lg backdrop-blur-sm border border-white/20">ESC</span>
+              <span className="bg-white/10 px-3 py-1.5 rounded-lg backdrop-blur-sm border border-white/20">
+                ESC
+              </span>
               <span>Close</span>
             </div>
           </div>
         </div>
       )}
-
-      <style jsx>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-
-        @keyframes scaleIn {
-          from {
-            opacity: 0;
-            transform: scale(0.9);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-
-        @keyframes blob {
-          0% {
-            transform: translate(0px, 0px) scale(1);
-          }
-          33% {
-            transform: translate(30px, -50px) scale(1.1);
-          }
-          66% {
-            transform: translate(-20px, 20px) scale(0.9);
-          }
-          100% {
-            transform: translate(0px, 0px) scale(1);
-          }
-        }
-
-        .animate-blob {
-          animation: blob 7s infinite;
-        }
-
-        .animation-delay-2000 {
-          animation-delay: 2s;
-        }
-
-        .animation-delay-4000 {
-          animation-delay: 4s;
-        }
-
-        .animation-delay-6000 {
-          animation-delay: 6s;
-        }
-      `}</style>
     </div>
   );
 };
