@@ -1,8 +1,8 @@
 // src/pages/LandingPage.jsx
 import React from "react";
-import Navbar from "../components/Fragments/Navbar";
-import Footer from "../components/Fragments/Footer";
-import Hero from "../components/Fragments/Hero";
+import Navbar from "../../components/Fragments/Navbar";
+import Footer from "../../components/Fragments/Footer";
+import Hero from "../../components/Fragments/Hero";
 
 // Data gambar Anda (bisa dari API nanti)
 const galleryImages = [

@@ -285,7 +285,6 @@ const Footer = () => {
             <ul className="space-y-3 text-sm">
               {[
                 "Derek Mobil",
-                "Derek Motor",
                 "Bantuan Darurat",
                 "Layanan Antar Jemput",
                 "Kemitraan",

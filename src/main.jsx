@@ -8,15 +8,15 @@ import "aos/dist/aos.css";
 
 // Pages
 import ErrorPage from "./pages/404erorpage.jsx";
-import LandingPage from "./pages/landingpage.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
-import DashboardPage from "./pages/DashboardPage.jsx";
-import PemesananPage from "./pages/PemesananPage.jsx";
-import BengkelPage from "./pages/BengkelPage.jsx";
-import About from "./pages/About.jsx";
-import Legalitas from "./pages/Legalitas.jsx";
-import Contact from "./pages/contactpage.jsx";
-import cekPesananPage from "./pages/cekPesanan.jsx";
+import LandingPage from "./pages/landing/landingpage.jsx";
+import LoginPage from "./pages/login.jsx";
+import RegisterPage from "./pages/register.jsx";
+import PemesananPage from "./pages/landing/PemesananPage.jsx";
+import BengkelPage from "./pages/landing/BengkelPage.jsx";
+import About from "./pages/landing/About.jsx";
+import Legalitas from "./pages/landing/Legalitas.jsx";
+import Contact from "./pages/landing/contactpage.jsx";
+import CekPesananPage from "./pages/landing/cekPesananPage.jsx";
 
 // Inisialisasi AOS (Animate On Scroll)
 AOS.init({
@@ -36,11 +36,6 @@ const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginPage />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: "/dashboard",
-    element: <DashboardPage />,
     errorElement: <ErrorPage />,
   },
   {
@@ -69,10 +64,12 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-    path: "/cek-pesanan",
-    element: <cekPesananPage />,
+    path: "/cekpesanan",
+    element: <CekPesananPage />,
     errorElement: <ErrorPage />,
   },
+
+
 ]);
 
 // Render aplikasi

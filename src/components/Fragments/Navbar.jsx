@@ -120,7 +120,7 @@ const Navbar = () => {
       key: "pemesanan",
       items: [
         { label: "Pesan Sekarang", path: "/pemesanan" },
-        { label: "Cek Pemesanan", path: "/cek-pesanan" },
+        { label: "Cek Pemesanan", path: "/cekpesanan" },
       ],
     },
     { label: "Bengkel", path: "/bengkel", type: "link" },
@@ -155,7 +155,7 @@ const Navbar = () => {
           <div className="flex items-center justify-between h-20">
             <motion.div
               className="flex items-center space-x-2 cursor-pointer"
-              onClick={() => scrollToSection("home")}
+              onClick={() => navigate("/login")} // <-- Ubah ke sini
               whileHover="hover"
               initial="initial"
             >

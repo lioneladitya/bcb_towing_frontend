@@ -1,7 +1,7 @@
 import React from "react";
-import Navbar from "../components/Fragments/Navbar";
-import Footer from "../components/Fragments/Footer";
-import ContactContent from "../components/Fragments/ContactContent"; // ubah nama import agar tidak bentrok
+import Navbar from "../../components/Fragments/Navbar";
+import Footer from "../../components/Fragments/Footer";
+import ContactContent from "../../components/Fragments/ContactContent"; // ubah nama import agar tidak bentrok
 
 const ContactPage = () => {
   return (
