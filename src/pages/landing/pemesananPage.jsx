@@ -7,7 +7,7 @@ function PemesananPage() {
   return (
     <div className="font-sans">
       <Navbar />
-      <PemesananContent /> {/* ✅ huruf besar */}
+      <PemesananContent />    
       <Footer />
     </div>
   );
