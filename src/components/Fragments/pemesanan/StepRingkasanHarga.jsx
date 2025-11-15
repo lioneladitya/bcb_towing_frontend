@@ -93,7 +93,7 @@ const StepRingkasanHarga = ({
           Total Biaya Layanan Pengiriman
         </p>
       </div>
-      text
+
       {/* === SECTION DETAIL RUTE === */}
       <div className="mb-4">
         <div className="flex items-center mb-3">
@@ -155,6 +155,7 @@ const StepRingkasanHarga = ({
           </div>
         </div>
       </div>
+
       {/* === SECTION DETAIL LAYANAN === */}
       <div className="mb-4 pb-4 border-b border-blue-100">
         <div className="flex items-center mb-3">
@@ -195,6 +196,7 @@ const StepRingkasanHarga = ({
           </div>
         </div>
       </div>
+
       {/* === SECTION RINCIAN BIAYA === */}
       <div className="mb-3">
         <div className="flex items-center mb-3">
@@ -280,6 +282,7 @@ const StepRingkasanHarga = ({
           </div>
         </div>
       </div>
+
       {/* === CATATAN === */}
       <div className="p-3 bg-gradient-to-r from-blue-50 to-cyan-50 border-l-4 border-blue-600 rounded-lg">
         <div className="flex items-start">

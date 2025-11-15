@@ -12,24 +12,50 @@ const SelectField = ({
   placeholder,
 }) => (
   <div className="space-y-2">
-    <label className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+    <label className="block text-sm font-semibold text-gray-700 tracking-wide">
       {label}
     </label>
-    <select
-      value={value}
-      onChange={onChange}
-      disabled={disabled || loading}
-      className={`w-full px-5 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition-all duration-200 bg-gray-50 hover:bg-white ${
-        disabled ? "opacity-60 cursor-not-allowed" : ""
-      }`}
-    >
-      <option value="">{loading ? "Memuat..." : placeholder}</option>
-      {options.map((opt) => (
-        <option key={opt.id} value={opt.id}>
-          {opt.name}
+    <div className="relative">
+      <select
+        value={value}
+        onChange={onChange}
+        disabled={disabled || loading}
+        className={`w-full px-4 py-3.5 pr-10 text-gray-700 bg-white border-2 rounded-lg
+          transition-all duration-200 appearance-none
+          ${
+            disabled || loading
+              ? "border-gray-200 bg-gray-50 cursor-not-allowed opacity-60"
+              : "border-gray-200 hover:border-cyan-400 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100"
+          }
+          focus:outline-none`}
+      >
+        <option value="" className="text-gray-400">
+          {loading ? "Memuat..." : placeholder}
         </option>
-      ))}
-    </select>
+        {options.map((opt) => (
+          <option key={opt.id} value={opt.id} className="text-gray-700">
+            {opt.name}
+          </option>
+        ))}
+      </select>
+      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+        <svg
+          className={`w-5 h-5 transition-colors ${
+            disabled || loading ? "text-gray-400" : "text-cyan-500"
+          }`}
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M19 9l-7 7-7-7"
+          />
+        </svg>
+      </div>
+    </div>
   </div>
 );
 
@@ -375,21 +401,62 @@ const StepRutePengiriman = ({
   };
 
   return (
-    <div className="bg-white p-10 rounded-2xl shadow-xl border border-gray-100 min-h-[650px] flex flex-col justify-center transition-all duration-300">
-      <div className="mb-8 text-center">
-        <h3 className="text-2xl font-bold text-gray-800 mb-2">
+    <div className="bg-gradient-to-br from-white to-gray-50 p-8 lg:p-10 rounded-2xl shadow-lg border border-gray-100 min-h-[650px] flex flex-col justify-center">
+      {/* Header Section */}
+      <div className="mb-10 text-center space-y-2">
+        <div className="inline-flex items-center justify-center w-16 h-16 mb-4 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl shadow-lg">
+          <svg
+            className="w-8 h-8 text-white"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+            />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+            />
+          </svg>
+        </div>
+        <h3 className="text-3xl font-bold text-gray-800">
           Pilih Rute Pengiriman
         </h3>
-        <p className="text-gray-500">
-          Pilih lokasi asal dan tujuan secara detail
+        <p className="text-gray-500 max-w-xl mx-auto">
+          Tentukan lokasi asal dan tujuan secara detail untuk menghitung
+          estimasi biaya pengiriman
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      {/* Form Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
         {/* ASAL */}
-        <div className="space-y-6 p-6 bg-orange-50 rounded-xl">
-          <h4 className="font-bold text-orange-700 text-lg">Lokasi Asal</h4>
-          <div className="grid grid-cols-1 gap-4">
+        <div className="space-y-5 p-6 bg-gradient-to-br from-orange-50 to-orange-100/50 rounded-xl border border-orange-200 shadow-sm">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="flex items-center justify-center w-10 h-10 bg-orange-500 rounded-lg shadow-md">
+              <svg
+                className="w-5 h-5 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                />
+              </svg>
+            </div>
+            <h4 className="font-bold text-orange-800 text-xl">Lokasi Asal</h4>
+          </div>
+          <div className="space-y-4">
             <SelectField
               label="Provinsi"
               value={formData.provinsi_asal_id}
@@ -429,9 +496,26 @@ const StepRutePengiriman = ({
         </div>
 
         {/* TUJUAN */}
-        <div className="space-y-6 p-6 bg-green-50 rounded-xl">
-          <h4 className="font-bold text-green-700 text-lg">Lokasi Tujuan</h4>
-          <div className="grid grid-cols-1 gap-4">
+        <div className="space-y-5 p-6 bg-gradient-to-br from-green-50 to-emerald-100/50 rounded-xl border border-green-200 shadow-sm">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="flex items-center justify-center w-10 h-10 bg-green-600 rounded-lg shadow-md">
+              <svg
+                className="w-5 h-5 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
+                />
+              </svg>
+            </div>
+            <h4 className="font-bold text-green-800 text-xl">Lokasi Tujuan</h4>
+          </div>
+          <div className="space-y-4">
             <SelectField
               label="Provinsi"
               value={formData.provinsi_tujuan_id}
