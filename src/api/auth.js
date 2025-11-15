@@ -1,4 +1,4 @@
-import axiosInstance from './db';
+import axiosInstance from './axiosInstance';
 
 // ===== Login User =====
 export const loginUser = async (email, password) => {

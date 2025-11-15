@@ -1,17 +1,41 @@
 // src/components/Fragments/pemesanan/StepJenisPengiriman.jsx
-import React from "react";
+import React, { useEffect, useState } from "react";
+import getServiceTypes from "../../../api/landing/serviceTypeApi";
 
-/**
- * value untuk option adalah service_type_id (number)
- * Contoh: 1 -> Reguler, 2 -> Ekspres, 3 -> Car Carrier (sesuaikan DB)
- */
-const options = [
-  { id: 1, label: "Reguler" },
-  { id: 2, label: "Ekspres" },
-  { id: 3, label: "Car Carrier" },
-];
+const StepJenisPengiriman = ({ formData, setFormData }) => {
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-const StepJenisPengiriman = ({ formData, handleChange }) => {
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        const data = await getServiceTypes();
+        if (Array.isArray(data) && data.length > 0) {
+          setServices(data);
+        } else {
+          setError("Tidak ada layanan tersedia.");
+        }
+      } catch (err) {
+        setError("Gagal memuat layanan.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchServices();
+  }, []);
+
+  const handleSelect = (id) => {
+    setFormData(prev => ({
+      ...prev,
+      jenis_pengiriman: id.toString()
+    }));
+  };
+
+  if (loading) return <p className="text-center">Memuat layanan...</p>;
+  if (error) return <p className="text-red-500 text-center">{error}</p>;
+
   return (
     <div className="bg-white p-10 rounded-2xl shadow-xl border border-gray-100 min-h-[450px] flex flex-col justify-center transition-all duration-300">
       <div className="mb-8 text-center">
@@ -20,22 +44,26 @@ const StepJenisPengiriman = ({ formData, handleChange }) => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-        {options.map((opt) => (
+        {services.map((svc) => (
           <div
-            key={opt.id}
-            onClick={() => handleChange("jenis_pengiriman")({ target: { value: String(opt.id) } })}
+            key={svc.id}
+            onClick={() => handleSelect(svc.id)}
             className={`group p-10 border-2 rounded-2xl cursor-pointer transition-all duration-300 transform hover:scale-105 ${
-              String(formData.jenis_pengiriman) === String(opt.id)
+              formData.jenis_pengiriman === svc.id.toString()
                 ? "border-orange-500 bg-gradient-to-br from-orange-50 to-orange-100 shadow-lg"
                 : "border-gray-200 hover:border-orange-300 hover:shadow-md bg-white"
             }`}
           >
             <div className="flex items-center justify-center mb-5">
               <div className="w-20 h-20 rounded-2xl flex items-center justify-center text-4xl transition-all duration-300">
-                {opt.id === 1 ? "🚛" : opt.id === 2 ? "⚡" : "🚚"}
+                {svc.name.includes("Reguler") ? "Truck" : 
+                 svc.name.includes("Carrier") ? "Trailer" : "Package"}
               </div>
             </div>
-            <h4 className="font-bold text-center text-xl text-gray-800">{opt.label}</h4>
+            <h4 className="font-bold text-center text-xl text-gray-800">{svc.name}</h4>
+            {svc.description && (
+              <p className="text-sm text-gray-600 text-center mt-2">{svc.description}</p>
+            )}
           </div>
         ))}
       </div>

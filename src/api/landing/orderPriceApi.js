@@ -1,5 +1,5 @@
 // src/api/orderPriceApi.js
-import axiosInstance from "../db";
+import axiosInstance from "../axiosInstance";
 
 const orderPriceApi = {
   getActive: () => axiosInstance.get("/order-prices/active"),

@@ -16,7 +16,7 @@ import {
   FaCreditCard,
   FaArrowUp,
 } from "react-icons/fa";
-
+import BackgroundBlob from "../Elements/Background/BackgroundBlob";
 const MotionWrapper = ({ children, delay = 0, className = "" }) => (
   <motion.div
     initial={{ opacity: 0, y: 10 }}
@@ -32,7 +32,7 @@ const MotionWrapper = ({ children, delay = 0, className = "" }) => (
 const Footer = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
-  // Load Montserrat font and add blob animations
+  // Load Montserrat font
   useEffect(() => {
     const link = document.createElement("link");
     link.href =
@@ -40,33 +40,8 @@ const Footer = () => {
     link.rel = "stylesheet";
     document.head.appendChild(link);
 
-    // Add blob animation styles
-    const style = document.createElement("style");
-    style.innerHTML = `
-      @keyframes blob {
-        0% { transform: translate(0px, 0px) scale(1); }
-        33% { transform: translate(30px, -50px) scale(1.1); }
-        66% { transform: translate(-20px, 20px) scale(0.9); }
-        100% { transform: translate(0px, 0px) scale(1); }
-      }
-      .animate-blob {
-        animation: blob 7s infinite;
-      }
-      .animation-delay-2000 {
-        animation-delay: 2s;
-      }
-      .animation-delay-4000 {
-        animation-delay: 4s;
-      }
-      .animation-delay-6000 {
-        animation-delay: 6s;
-      }
-    `;
-    document.head.appendChild(style);
-
     return () => {
       if (document.head.contains(link)) document.head.removeChild(link);
-      if (document.head.contains(style)) document.head.removeChild(style);
     };
   }, []);
 
@@ -107,20 +82,40 @@ const Footer = () => {
       href: "#",
       color: "hover:bg-blue-700",
       bg: "bg-blue-600",
+      target: "_blank",
+      rel: "noopener noreferrer",
     },
     {
       icon: FaInstagram,
-      href: "#",
+      href: "https://www.instagram.com/bcbtowing?igsh=MTJ1YXFicWFudnJvOA==",
       color: "hover:bg-pink-600",
       bg: "bg-pink-500",
+      target: "_blank",
+      rel: "noopener noreferrer",
     },
-    { icon: FaTwitter, href: "#", color: "hover:bg-sky-600", bg: "bg-sky-500" },
-    { icon: FaYoutube, href: "#", color: "hover:bg-red-700", bg: "bg-red-600" },
+    {
+      icon: FaTwitter,
+      href: "#",
+      color: "hover:bg-sky-600",
+      bg: "bg-sky-500",
+      target: "_blank",
+      rel: "noopener noreferrer",
+    },
+    {
+      icon: FaYoutube,
+      href: "#",
+      color: "hover:bg-red-700",
+      bg: "bg-red-600",
+      target: "_blank",
+      rel: "noopener noreferrer",
+    },
     {
       icon: FaWhatsapp,
-      href: "#",
+      href: "https://wa.me/6282183651773",
       color: "hover:bg-green-600",
       bg: "bg-green-500",
+      target: "_blank",
+      rel: "noopener noreferrer",
     },
   ];
 
@@ -129,16 +124,8 @@ const Footer = () => {
       className="bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 text-slate-700 relative overflow-hidden"
       style={{ fontFamily: "Montserrat, sans-serif" }}
     >
-      {/* Animated Background Elements - Decorative Blobs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-        <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
-        <div className="absolute top-1/2 right-1/4 w-72 h-72 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-blob animation-delay-6000"></div>
-
-        {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/80 via-slate-50/80 to-purple-50/80"></div>
-      </div>
+      {/* Background Blob Component */}
+      <BackgroundBlob />
 
       {/* Top Section - Services Highlight */}
       <div className="relative">
@@ -235,6 +222,8 @@ const Footer = () => {
                     <motion.a
                       key={index}
                       href={social.href}
+                      target={social.target}
+                      rel={social.rel}
                       className={`${social.bg} ${social.color} text-white p-3 rounded-lg transition-colors`}
                       whileHover={{ scale: 1.2, rotate: 10 }}
                       whileTap={{ scale: 0.9 }}
@@ -285,6 +274,7 @@ const Footer = () => {
             <ul className="space-y-3 text-sm">
               {[
                 "Derek Mobil",
+                "Derek Alat Mini",
                 "Bantuan Darurat",
                 "Layanan Antar Jemput",
                 "Kemitraan",
@@ -318,12 +308,12 @@ const Footer = () => {
                 {
                   icon: FaMapMarkerAlt,
                   title: "Alamat",
-                  text: "Sukabumi, Kec. Buay Bahuga, Kabupaten Way Kanan, Lampung 32361",
+                  text: "Jl. Ryacudu, Harapan Jaya, Kec. Sukarame, Kota Bandar Lampung, Lampung 35131",
                 },
                 {
                   icon: FaPhoneAlt,
                   title: "Telepon",
-                  text: "+62 812-3456-7890",
+                  text: "+62 821-8365-1773",
                 },
                 {
                   icon: FaEnvelope,
@@ -367,7 +357,7 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* CTA Section with Copyright - ELEGANT VERSION */}
+      {/* CTA Section with Copyright */}
       <motion.div
         className="bg-slate-900 relative overflow-hidden"
         initial={{ opacity: 0 }}

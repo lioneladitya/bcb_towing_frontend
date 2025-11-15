@@ -1,3 +1,4 @@
+// src/components/Fragments/pemesanan/PemesananContent.jsx
 import React, { useState, useEffect } from "react";
 import ProgressBar from "../Fragments/pemesanan/ProgressBar";
 import StepRutePengiriman from "../Fragments/pemesanan/StepRutePengiriman";
@@ -8,28 +9,51 @@ import StepRingkasanHarga from "../Fragments/pemesanan/StepRingkasanHarga";
 import StepInformasiPemesan from "../Fragments/pemesanan/StepInformasiPemesan";
 import StepKonfirmasi from "../Fragments/pemesanan/StepKonfirmasi";
 import orderPriceApi from "../../api/landing/orderPriceApi";
+import BackgroundBlob from "../Elements/Background/BackgroundBlob";
+
+// KONSTANTA ASURANSI (ubah ke 0.002 untuk 0,2%)
+const INSURANCE_PERCENT = 0.002; // 0,2% dari harga kendaraan
+const MIN_INSURANCE = 100000; // premi minimal
 
 function PemesananContent() {
   const [step, setStep] = useState(1);
+
+  // === FORM DATA (STATE UTAMA) ===
   const [formData, setFormData] = useState({
-    daerah_asal: "",
-    daerah_tujuan: "",
-    jenis_kendaraan: "",
-    jenis_pengiriman: "",
+    provinsi_asal_id: "",
+    kabupaten_asal_id: "",
+    kecamatan_asal_id: "",
+    kelurahan_asal_id: "",
+    provinsi_tujuan_id: "",
+    kabupaten_tujuan_id: "",
+    kecamatan_tujuan_id: "",
+    kelurahan_tujuan_id: "",
+    jenis_kendaraan: "", // vehicle_type_id
+    jenis_pengiriman: "", // service_type_id
     asuransi: "",
     nama_pemesan: "",
     alamat_pemesan: "",
     telpon_pemesan: "",
     email_pemesan: "",
     catatan: "",
-    harga_final: 0,
-    harga_kendaraan: "",
+    harga_final: 0, // total biaya (ongkir + asuransi)
+    harga_kendaraan: "", // nilai kendaraan (untuk hitung asuransi)
   });
 
-  const [hargaList, setHargaList] = useState([]); // data dari API order-prices active
-  const [hargaKendaraan, setHargaKendaraan] = useState(0);
-  const [hargaPengiriman, setHargaPengiriman] = useState(0); // base_price
+  // === STATE TAMBAHAN (DERIVED / BANTUAN) ===
+  const [kabupatenAsalName, setKabupatenAsalName] = useState("");
+  const [kabupatenTujuanName, setKabupatenTujuanName] = useState("");
+  const [alamatAsal, setAlamatAsal] = useState(""); // alamat lengkap asal
+  const [alamatTujuan, setAlamatTujuan] = useState(""); // alamat lengkap tujuan
+
+  const [hargaList, setHargaList] = useState([]);
+  const [matchedPrice, setMatchedPrice] = useState(null);
+  const [hargaPengiriman, setHargaPengiriman] = useState(0);
   const [hargaAsuransi, setHargaAsuransi] = useState(0);
+  const [isHargaListLoaded, setIsHargaListLoaded] = useState(false);
+  const [isPriceLoaded, setIsPriceLoaded] = useState(false);
+
+  const hargaKendaraan = Number(formData.harga_kendaraan) || 0;
 
   const stepLabels = [
     "Rute Pengiriman",
@@ -41,84 +65,138 @@ function PemesananContent() {
     "Konfirmasi",
   ];
 
-  // ambil harga aktif dari backend
+  // === FETCH DATA HARGA DARI BACKEND (sekali di awal) ===
   useEffect(() => {
     const fetchHarga = async () => {
       try {
         const res = await orderPriceApi.getActive();
-        if (res.data?.success) setHargaList(res.data.data);
+        if (res.data?.success) {
+          setHargaList(res.data.data || []);
+        }
       } catch (err) {
-        console.error("Gagal memuat harga aktif:", err);
+        console.error("❌ Gagal memuat harga aktif:", err);
+      } finally {
+        setIsHargaListLoaded(true);
       }
     };
     fetchHarga();
   }, []);
 
-  // update hargaKendaraan ketika user mengisi harga_kendaraan (input asuransi)
+  // === CARI HARGA BERDASARKAN DATA (berbasis ID kabupaten) ===
   useEffect(() => {
-    const val = parseInt(formData.harga_kendaraan);
-    setHargaKendaraan(!isNaN(val) ? val : 0);
-  }, [formData.harga_kendaraan]);
+    const {
+      jenis_kendaraan,
+      jenis_pengiriman,
+      asuransi,
+      harga_kendaraan,
+      kabupaten_asal_id,
+      kabupaten_tujuan_id,
+    } = formData;
 
-  // jika pilihan kendaraan / layanan / rute berubah -> lookup base_price dari hargaList
-  useEffect(() => {
-    const { daerah_asal, daerah_tujuan, jenis_kendaraan, jenis_pengiriman, asuransi } = formData;
+    const vehicleId = jenis_kendaraan ? Number(jenis_kendaraan) : null;
+    const serviceId = jenis_pengiriman ? Number(jenis_pengiriman) : null;
+    const originDistrictId = kabupaten_asal_id
+      ? Number(kabupaten_asal_id)
+      : null;
+    const destinationDistrictId = kabupaten_tujuan_id
+      ? Number(kabupaten_tujuan_id)
+      : null;
 
-    // cast ids
-    const vehicleId = jenis_kendaraan ? parseInt(jenis_kendaraan) : null;
-    const serviceId = jenis_pengiriman ? parseInt(jenis_pengiriman) : null;
-
-    if (!vehicleId || !serviceId || !daerah_asal || !daerah_tujuan) {
+    if (
+      !vehicleId ||
+      !serviceId ||
+      !originDistrictId ||
+      !destinationDistrictId ||
+      !isHargaListLoaded
+    ) {
       setHargaPengiriman(0);
       setHargaAsuransi(0);
+      setMatchedPrice(null);
+      setIsPriceLoaded(false);
       return;
     }
 
-    // cari harga yang cocok: origin, destination, vehicle_type_id, service_type_id
-    const matched = hargaList.find((h) =>
-      h.origin === daerah_asal &&
-      h.destination === daerah_tujuan &&
-      Number(h.vehicle_type_id) === vehicleId &&
-      Number(h.service_type_id) === serviceId &&
-      h.is_active
-    );
+    const matched = hargaList.find((h) => {
+      return (
+        Number(h.vehicle_type_id) === vehicleId &&
+        Number(h.service_type_id) === serviceId &&
+        Number(h.origin_district_id) === originDistrictId &&
+        Number(h.destination_district_id) === destinationDistrictId &&
+        h.is_active
+      );
+    });
+
+    console.log("🔍 Cek pencocokan harga:", {
+      vehicleId,
+      serviceId,
+      originDistrictId,
+      destinationDistrictId,
+      matched,
+    });
+
+    setMatchedPrice(matched || null);
+    setIsPriceLoaded(true);
 
     if (matched) {
       const base = Number(matched.base_price) || 0;
       setHargaPengiriman(base);
 
-      // insurance calculation: if backend returns insurance_option & insurance_rate
       if (asuransi === "dengan") {
-        // if matched.insurance_option is boolean and matched.insurance_rate numeric
-        const rate = Number(matched.insurance_rate || 0);
-        const insuranceFromRate = rate > 0 ? base * rate : 0;
-        // plus insurance from vehicle value (some flows had 5% of vehicle price) — choose vehicle input if provided
-        const vehiclePrice = Number(formData.harga_kendaraan) || 0;
-        const insuranceFromVehicle = vehiclePrice > 0 && !insuranceFromRate ? vehiclePrice * 0.05 : 0;
-        const insurance = insuranceFromRate || insuranceFromVehicle;
-        setHargaAsuransi(Math.round(insurance));
+        const vehiclePrice = Number(harga_kendaraan) || 0;
+
+        // premi = 0,2% dari harga kendaraan, minimal MIN_INSURANCE
+        const insurance =
+          vehiclePrice > 0
+            ? Math.max(
+                MIN_INSURANCE,
+                Math.round(vehiclePrice * INSURANCE_PERCENT)
+              )
+            : 0;
+
+        setHargaAsuransi(insurance);
       } else {
         setHargaAsuransi(0);
       }
     } else {
-      // tidak ketemu price untuk rute/kombinasi
       setHargaPengiriman(0);
       setHargaAsuransi(0);
     }
-  }, [formData.daerah_asal, formData.daerah_tujuan, formData.jenis_kendaraan, formData.jenis_pengiriman, formData.asuransi, formData.harga_kendaraan, hargaList]);
+  }, [
+    formData.jenis_kendaraan,
+    formData.jenis_pengiriman,
+    formData.asuransi,
+    formData.harga_kendaraan,
+    formData.kabupaten_asal_id,
+    formData.kabupaten_tujuan_id,
+    hargaList,
+    isHargaListLoaded,
+  ]);
 
-  // hitung total
+  // === HITUNG TOTAL ===
   useEffect(() => {
-    const total = Number(hargaKendaraan || 0) + Number(hargaPengiriman || 0) + Number(hargaAsuransi || 0);
+    const total = hargaPengiriman + hargaAsuransi;
     setFormData((prev) => ({ ...prev, harga_final: Math.round(total) }));
-  }, [hargaKendaraan, hargaPengiriman, hargaAsuransi]);
+  }, [hargaPengiriman, hargaAsuransi]);
+
+  // === HANDLER UMUM UNTUK FIELD INPUT ===
+  const handleChange = (input) => (e) => {
+    const value = e?.target?.value ?? "";
+    setFormData((prev) => ({ ...prev, [input]: value }));
+  };
 
   const nextStep = () => setStep((s) => s + 1);
   const prevStep = () => setStep((s) => s - 1);
+
   const resetForm = () => {
     setFormData({
-      daerah_asal: "",
-      daerah_tujuan: "",
+      provinsi_asal_id: "",
+      kabupaten_asal_id: "",
+      kecamatan_asal_id: "",
+      kelurahan_asal_id: "",
+      provinsi_tujuan_id: "",
+      kabupaten_tujuan_id: "",
+      kecamatan_tujuan_id: "",
+      kelurahan_tujuan_id: "",
       jenis_kendaraan: "",
       jenis_pengiriman: "",
       asuransi: "",
@@ -130,94 +208,240 @@ function PemesananContent() {
       harga_final: 0,
       harga_kendaraan: "",
     });
-    setHargaKendaraan(0);
+    setKabupatenAsalName("");
+    setKabupatenTujuanName("");
+    setAlamatAsal("");
+    setAlamatTujuan("");
     setHargaPengiriman(0);
     setHargaAsuransi(0);
+    setMatchedPrice(null);
     setStep(1);
   };
 
-  const handleChange = (input) => (e) => {
-    const value = e?.target?.value;
-    setFormData((prev) => ({ ...prev, [input]: value }));
-  };
+  const isStep1Valid =
+    formData.provinsi_asal_id &&
+    formData.kabupaten_asal_id &&
+    formData.kecamatan_asal_id &&
+    formData.kelurahan_asal_id &&
+    formData.provinsi_tujuan_id &&
+    formData.kabupaten_tujuan_id &&
+    formData.kecamatan_tujuan_id &&
+    formData.kelurahan_tujuan_id;
 
+  // === RENDER STEP ===
   const renderStep = () => {
     switch (step) {
       case 1:
-        return <StepRutePengiriman formData={formData} handleChange={handleChange} />;
+        return (
+          <StepRutePengiriman
+            formData={formData}
+            setFormData={setFormData}
+            setKabupatenAsalName={setKabupatenAsalName}
+            setKabupatenTujuanName={setKabupatenTujuanName}
+            setAlamatAsal={setAlamatAsal}
+            setAlamatTujuan={setAlamatTujuan}
+          />
+        );
       case 2:
-        return <StepJenisKendaraan formData={formData} handleChange={handleChange} />;
+        return (
+          <StepJenisKendaraan formData={formData} setFormData={setFormData} />
+        );
       case 3:
-        return <StepJenisPengiriman formData={formData} handleChange={handleChange} />;
+        return (
+          <StepJenisPengiriman formData={formData} setFormData={setFormData} />
+        );
       case 4:
-        return <StepAsuransi formData={formData} handleChange={handleChange} />;
+        return (
+          <StepAsuransi
+            formData={formData}
+            setFormData={setFormData}
+            matchedPrice={matchedPrice}
+          />
+        );
       case 5:
-        return <StepRingkasanHarga formData={formData} hargaKendaraan={hargaKendaraan} hargaPengiriman={hargaPengiriman} hargaAsuransi={hargaAsuransi} />;
+        return (
+          <StepRingkasanHarga
+            formData={formData}
+            hargaKendaraan={hargaKendaraan}
+            hargaPengiriman={hargaPengiriman}
+            hargaAsuransi={hargaAsuransi}
+            matchedPrice={matchedPrice}
+            kabupatenAsalName={kabupatenAsalName}
+            kabupatenTujuanName={kabupatenTujuanName}
+            alamatAsal={alamatAsal}
+            alamatTujuan={alamatTujuan}
+          />
+        );
       case 6:
-        return <StepInformasiPemesan formData={formData} handleChange={handleChange} />;
+        return (
+          <StepInformasiPemesan
+            formData={formData}
+            handleChange={handleChange}
+          />
+        );
       case 7:
-        return <StepKonfirmasi formData={formData} resetForm={resetForm} onSuccess={(order)=> { console.log("order created", order); }} />;
+        return (
+          <StepKonfirmasi
+            formData={formData}
+            resetForm={resetForm}
+            onSuccess={(order) => console.log("✅ Order created:", order)}
+          />
+        );
       default:
         return null;
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-orange-50 to-gray-50">
-      <div className="max-w-7xl mx-auto px-6 py-12">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-gray-50 relative overflow-hidden">
+      {/* Background Blob Component */}
+      <BackgroundBlob />
+
+      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10">
         <ProgressBar step={step} stepLabels={stepLabels} />
         <div className="mb-12">{renderStep()}</div>
 
-        {/* Navigation Buttons (outer) */}
-        <div className="flex justify-between items-center bg-white p-6 rounded-2xl shadow-lg border border-gray-100">
+        {/* === NAVIGATION BUTTONS === */}
+        <div className="flex justify-between items-center bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-sm border border-gray-100/50">
           {step > 1 && step !== 5 ? (
             <button
               onClick={prevStep}
-              className="px-8 py-4 bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 rounded-xl font-semibold hover:from-gray-200 hover:to-gray-300 transition-all duration-300 transform hover:scale-105 shadow-md"
+              className="group relative px-8 py-3.5 bg-white text-gray-600 rounded-xl font-medium border border-gray-200 hover:border-gray-300 transition-all duration-300 shadow-sm hover:shadow-md overflow-hidden"
             >
-              ← Kembali
+              <span className="relative z-10 flex items-center gap-2">
+                <svg
+                  className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 19l-7-7 7-7"
+                  />
+                </svg>
+                Kembali
+              </span>
+              <div className="absolute inset-0 bg-gradient-to-r from-gray-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </button>
           ) : (
             <div />
           )}
 
-          {/* Next / Confirm buttons */}
           {step < 5 && (
             <button
               onClick={nextStep}
               disabled={
-                (step === 1 && (!formData.daerah_asal || !formData.daerah_tujuan)) ||
-                (step === 2 && !formData.jenis_kendaraan) ||
-                (step === 3 && !formData.jenis_pengiriman) ||
-                (step === 4 && !formData.asuransi) ||
-                false
-              }
-              className={`px-8 py-4 rounded-xl font-semibold text-white text-lg transition-all duration-300 transform hover:scale-105 shadow-lg ${
-                (step === 1 && (!formData.daerah_asal || !formData.daerah_tujuan)) ||
+                (step === 1 && !isStep1Valid) ||
                 (step === 2 && !formData.jenis_kendaraan) ||
                 (step === 3 && !formData.jenis_pengiriman) ||
                 (step === 4 && !formData.asuransi)
-                  ? "bg-gray-300 cursor-not-allowed"
-                  : "bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600"
-              }`}
+              }
+              className={`
+                group relative px-8 py-3.5 rounded-xl font-medium text-white
+                transition-all duration-300 overflow-hidden
+                ${
+                  (step === 1 && !isStep1Valid) ||
+                  (step === 2 && !formData.jenis_kendaraan) ||
+                  (step === 3 && !formData.jenis_pengiriman) ||
+                  (step === 4 && !formData.asuransi)
+                    ? "bg-gray-200 text-gray-400 cursor-not-allowed shadow-none"
+                    : "bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-md hover:shadow-lg shadow-blue-200/50"
+                }
+              `}
             >
-              {step === 1 ? "Konfirmasi Rute →" : step === 2 ? "Konfirmasi Kendaraan →" : step === 3 ? "Konfirmasi Pengiriman →" : "Konfirmasi Asuransi →"}
+              <span className="relative z-10 flex items-center gap-2">
+                {step === 1
+                  ? "Konfirmasi Rute"
+                  : step === 2
+                  ? "Konfirmasi Kendaraan"
+                  : step === 3
+                  ? "Konfirmasi Pengiriman"
+                  : "Konfirmasi Asuransi"}
+                <svg
+                  className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </span>
+              {!(
+                (step === 1 && !isStep1Valid) ||
+                (step === 2 && !formData.jenis_kendaraan) ||
+                (step === 3 && !formData.jenis_pengiriman) ||
+                (step === 4 && !formData.asuransi)
+              ) && (
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+              )}
             </button>
           )}
 
           {step === 5 && (
-            <div className="flex space-x-4 w-full justify-end">
+            <div className="flex gap-4 w-full justify-end">
+              {/* Secondary Button - Ubah Pemesanan */}
               <button
                 onClick={() => setStep(1)}
-                className="px-8 py-4 bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 rounded-xl font-semibold hover:from-gray-200 hover:to-gray-300 transition-all duration-300 transform hover:scale-105 shadow-md"
+                className="group relative px-8 py-3.5 bg-white/90 backdrop-blur-sm text-slate-600 rounded-xl font-medium border border-slate-200/60 hover:border-slate-300 transition-all duration-300 shadow-sm hover:shadow-md overflow-hidden"
               >
-                ✎ Ubah Pemesanan
+                {/* Hover Background Effect */}
+                <div className="absolute inset-0 bg-gradient-to-r from-slate-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                {/* Button Content */}
+                <span className="relative z-10 flex items-center gap-2.5">
+                  <svg
+                    className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2.5}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M11 17l-5-5m0 0l5-5m-5 5h12"
+                    />
+                  </svg>
+                  <span className="tracking-wide">Ubah Pemesanan</span>
+                </span>
               </button>
+
+              {/* Primary Button - Lanjutkan (Elegant Blue) */}
               <button
                 onClick={nextStep}
-                className="px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-semibold hover:from-green-600 hover:to-emerald-700 transition-all duration-300 transform hover:scale-105 shadow-lg"
+                className="group relative px-10 py-3.5 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 hover:from-blue-600 hover:via-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl shadow-blue-200/60 hover:shadow-blue-300/70 overflow-hidden"
               >
-                Lanjutkan →
+                {/* Shimmer Effect */}
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+
+                {/* Subtle Glow on Hover */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-t from-white/10 to-transparent" />
+
+                {/* Button Content */}
+                <span className="relative z-10 flex items-center gap-2.5">
+                  <span className="tracking-wide">Lanjutkan</span>
+                  <svg
+                    className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2.5}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M13 7l5 5m0 0l-5 5m5-5H6"
+                    />
+                  </svg>
+                </span>
               </button>
             </div>
           )}
@@ -226,23 +450,62 @@ function PemesananContent() {
             <button
               onClick={nextStep}
               disabled={!formData.nama_pemesan || !formData.telpon_pemesan}
-              className={`px-8 py-4 rounded-xl font-semibold text-white text-lg transition-all duration-300 transform hover:scale-105 shadow-lg ${
-                !formData.nama_pemesan || !formData.telpon_pemesan ? "bg-gray-300 cursor-not-allowed" : "bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600"
-              }`}
+              className={`
+                group relative px-8 py-3.5 rounded-xl font-medium text-white
+                transition-all duration-300 overflow-hidden
+                ${
+                  !formData.nama_pemesan || !formData.telpon_pemesan
+                    ? "bg-gray-200 text-gray-400 cursor-not-allowed shadow-none"
+                    : "bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-md hover:shadow-lg shadow-blue-200/50"
+                }
+              `}
             >
-              Lanjut ke Konfirmasi →
+              <span className="relative z-10 flex items-center gap-2">
+                Lanjut ke Konfirmasi
+                <svg
+                  className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </span>
+              {formData.nama_pemesan && formData.telpon_pemesan && (
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+              )}
             </button>
           )}
 
           {step === 7 && (
-            <div className="flex space-x-4 w-full justify-between">
+            <div className="flex w-full justify-between">
               <button
                 onClick={resetForm}
-                className="px-8 py-4 bg-gradient-to-r from-gray-400 to-gray-500 text-white rounded-xl font-semibold hover:from-gray-500 hover:to-gray-600 transition-all duration-300 transform hover:scale-105 shadow-md"
+                className="group relative px-8 py-3.5 bg-white text-gray-600 rounded-xl font-medium border border-gray-200 hover:border-gray-300 transition-all duration-300 shadow-sm hover:shadow-md overflow-hidden"
               >
-                ↺ Kembali ke Awal
+                <span className="relative z-10 flex items-center gap-2">
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                    />
+                  </svg>
+                  Kembali ke Awal
+                </span>
+                <div className="absolute inset-0 bg-gradient-to-r from-gray-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </button>
-              {/* Submit handled inside StepKonfirmasi */}
               <div />
             </div>
           )}

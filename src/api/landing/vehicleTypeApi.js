@@ -1,4 +1,4 @@
-import axiosInstance from "../db";
+import axiosInstance from "../axiosInstance";
 
 const getVehicleTypes = async () => {
   try {
