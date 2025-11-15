@@ -15,7 +15,7 @@ import {
   FaBox,
 } from "react-icons/fa";
 import BackgroundBlob from "../Elements/Background/BackgroundBlob";
-
+import orderApi from "../../api/landing/orderApi";
 
 // Motion Wrapper Component
 const MotionWrapper = ({ children, delay = 0, className = "" }) => {
@@ -38,86 +38,40 @@ const MotionWrapper = ({ children, delay = 0, className = "" }) => {
 };
 
 const CekPesanan = () => {
-  const [orderCode, setOrderCode] = useState("");
-  const [orderData, setOrderData] = useState(null);
+  const [nameQuery, setNameQuery] = useState("");
+  const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Data dummy untuk simulasi
-  const dummyOrders = {
-    "BCB001": {
-      code: "BCB001",
-      status: "completed",
-      customerName: "Ahmad Wijaya",
-      phone: "+62 812-3456-7890",
-      vehicleType: "Mobil - Toyota Avanza",
-      pickupLocation: "Jl. Raya Sukabumi No. 123, Lampung",
-      destination: "Bengkel Jaya Motor, Jl. Ahmad Yani No. 45",
-      orderDate: "2025-11-08 14:30",
-      completedDate: "2025-11-08 16:45",
-      driver: "Budi Santoso",
-      driverPhone: "+62 821-9876-5432",
-      price: "Rp 250.000",
-      paymentStatus: "Lunas",
-    },
-    "BCB002": {
-      code: "BCB002",
-      status: "in_progress",
-      customerName: "Siti Nurhaliza",
-      phone: "+62 813-2222-3333",
-      vehicleType: "Motor - Honda Beat",
-      pickupLocation: "Jl. Diponegoro No. 67, Way Kanan",
-      destination: "Rumah - Jl. Sudirman No. 89",
-      orderDate: "2025-11-09 10:15",
-      estimatedArrival: "15 menit",
-      driver: "Joko Prasetyo",
-      driverPhone: "+62 822-5555-6666",
-      price: "Rp 150.000",
-      paymentStatus: "Belum Bayar",
-    },
-    "BCB003": {
-      code: "BCB003",
-      status: "pending",
-      customerName: "Rina Susanti",
-      phone: "+62 814-7777-8888",
-      vehicleType: "Mobil - Daihatsu Xenia",
-      pickupLocation: "Jl. Gatot Subroto No. 234, Bandar Lampung",
-      destination: "Bengkel ABC, Jl. Pahlawan No. 12",
-      orderDate: "2025-11-09 13:00",
-      price: "Rp 200.000",
-      paymentStatus: "Belum Bayar",
-    },
-    "BCB004": {
-      code: "BCB004",
-      status: "cancelled",
-      customerName: "Dedi Irawan",
-      phone: "+62 815-9999-0000",
-      vehicleType: "Mobil - Suzuki Ertiga",
-      pickupLocation: "Jl. Kartini No. 45, Lampung Tengah",
-      destination: "Rumah Sakit Umum",
-      orderDate: "2025-11-08 09:00",
-      cancelledDate: "2025-11-08 09:30",
-      cancelReason: "Dibatalkan oleh pelanggan",
-      price: "Rp 300.000",
-      paymentStatus: "Tidak ada biaya",
-    },
-  };
-
-  const handleSearch = () => {
+  const handleSearch = async () => {
     setError("");
-    setLoading(true);
+    setOrders([]);
 
-    setTimeout(() => {
-      const found = dummyOrders[orderCode.toUpperCase()];
-      if (found) {
-        setOrderData(found);
-        setError("");
+    const q = nameQuery.trim();
+    if (!q) {
+      setError("Silakan masukkan nama pemesan terlebih dahulu.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const res = await orderApi.get({ customer_name: q });
+
+      if (res.data?.success && res.data?.data?.length) {
+        setOrders(res.data.data);
       } else {
-        setOrderData(null);
-        setError("Kode pesanan tidak ditemukan. Silakan periksa kembali.");
+        setError(
+          "Pesanan dengan nama tersebut tidak ditemukan. Silakan periksa kembali atau hubungi customer service."
+        );
       }
+    } catch (err) {
+      console.error(err);
+      setError(
+        "Terjadi kesalahan saat mengambil data pesanan. Silakan coba lagi."
+      );
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
 
   const getStatusConfig = (status) => {
@@ -155,49 +109,91 @@ const CekPesanan = () => {
         gradient: "from-red-500 to-red-600",
       },
     };
-    return configs[status];
+    return configs[status] || configs.pending;
+  };
+
+  // Helper untuk format lokasi secara human-readable (pakai nama hasil JOIN)
+  const formatLocation = (order, type) => {
+    if (type === "origin") {
+      // pakai kelurahan + kecamatan jika tersedia
+      if (order.origin_village_name && order.origin_subdistrict_name) {
+        return `${order.origin_village_name}, ${order.origin_subdistrict_name}`;
+      }
+
+      if (order.origin_district_name && order.origin_province_name) {
+        return `${order.origin_district_name}, ${order.origin_province_name}`;
+      }
+
+      if (order.origin_district_name) return order.origin_district_name;
+      if (order.origin_province_name) return order.origin_province_name;
+
+      return "-";
+    }
+
+    if (type === "destination") {
+      if (
+        order.destination_village_name &&
+        order.destination_subdistrict_name
+      ) {
+        return `${order.destination_village_name}, ${order.destination_subdistrict_name}`;
+      }
+
+      if (order.destination_district_name && order.destination_province_name) {
+        return `${order.destination_district_name}, ${order.destination_province_name}`;
+      }
+
+      if (order.destination_district_name) {
+        return order.destination_district_name;
+      }
+      if (order.destination_province_name) {
+        return order.destination_province_name;
+      }
+
+      return "-";
+    }
+
+    return "-";
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* Background Blobs */}
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-gray-50 via-blue-50 to-gray-50">
       <BackgroundBlob />
 
-      {/* Content */}
       <div className="relative z-10 py-20 px-4">
         <div className="max-w-5xl mx-auto">
           {/* Header */}
           <MotionWrapper delay={0}>
             <div className="text-center mb-16">
-              <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-600 px-4 py-2 rounded-full text-sm font-medium mb-6">
+              <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-600 px-4 py-2 rounded-full text-sm font-medium mb-6 shadow-sm">
                 <FaBox className="w-4 h-4" />
                 CEK PESANAN
               </div>
               <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-4">
                 Cek Status <span className="text-blue-600">Pesanan</span>
               </h1>
-              <div className="w-20 h-1 bg-blue-600 mx-auto mb-6"></div>
+              <div className="w-20 h-1 bg-blue-600 mx-auto mb-6 rounded-full" />
               <p className="text-gray-600 text-lg max-w-2xl mx-auto leading-relaxed">
-                Lacak pesanan derek kendaraan Anda dengan mudah dan cepat
+                Lacak pesanan derek kendaraan Anda menggunakan nama pemesan yang
+                tercantum saat melakukan pemesanan.
               </p>
             </div>
           </MotionWrapper>
 
           {/* Search Section */}
           <MotionWrapper delay={200}>
-            <div className="bg-white/70 backdrop-blur-sm rounded-3xl p-8 shadow-md border border-white/50 mb-8">
+            <div className="bg-white/80 backdrop-blur-sm rounded-3xl p-8 shadow-md border border-white/60 mb-8">
               <div className="space-y-4">
                 <div>
                   <label className="block text-gray-700 font-semibold mb-3 text-base">
-                    Masukkan Kode Pesanan
+                    Masukkan Nama Pemesan
                   </label>
                   <div className="relative">
                     <input
                       type="text"
-                      value={orderCode}
-                      onChange={(e) => setOrderCode(e.target.value)}
-                      placeholder="Contoh: BCB001"
-                      className="w-full px-6 py-4 pr-14 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors text-lg uppercase bg-white/50 backdrop-blur-sm"
+                      value={nameQuery}
+                      onChange={(e) => setNameQuery(e.target.value)}
+                      placeholder="Contoh: Ahmad Wijaya"
+                      className="w-full px-6 py-4 pr-14 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors text-lg bg-white/70"
                       onKeyPress={(e) => {
                         if (e.key === "Enter") {
                           handleSearch();
@@ -222,31 +218,20 @@ const CekPesanan = () => {
                 <FaInfoCircle className="text-blue-600 text-xl mt-0.5 flex-shrink-0" />
                 <div className="text-sm text-gray-700">
                   <p className="font-semibold text-gray-900 mb-2">
-                    Kode pesanan dapat ditemukan di:
+                    Tips pencarian:
                   </p>
                   <ul className="space-y-1 text-gray-600">
-                    <li>• SMS/WhatsApp konfirmasi pemesanan</li>
-                    <li>• Email konfirmasi</li>
-                    <li>• Struk pembayaran</li>
+                    <li>
+                      • Gunakan nama lengkap sesuai saat melakukan pemesanan.
+                    </li>
+                    <li>
+                      • Jika ada beberapa pesanan, semua akan ditampilkan.
+                    </li>
+                    <li>
+                      • Hubungi customer service jika kesulitan menemukan
+                      pesanan.
+                    </li>
                   </ul>
-                </div>
-              </div>
-
-              {/* Demo Codes */}
-              <div className="mt-4 p-5 bg-gray-50 rounded-2xl border border-gray-100">
-                <p className="text-sm text-gray-700 mb-3 font-medium">
-                  Coba kode demo:
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {Object.keys(dummyOrders).map((code) => (
-                    <button
-                      key={code}
-                      onClick={() => setOrderCode(code)}
-                      className="px-4 py-2 bg-white border-2 border-gray-200 rounded-xl text-sm font-medium hover:bg-blue-50 hover:border-blue-300 transition-all duration-300 transform hover:scale-105"
-                    >
-                      {code}
-                    </button>
-                  ))}
                 </div>
               </div>
             </div>
@@ -255,7 +240,7 @@ const CekPesanan = () => {
           {/* Error Message */}
           {error && (
             <MotionWrapper delay={0}>
-              <div className="mb-8 bg-red-50/70 backdrop-blur-sm border-l-4 border-red-500 p-5 rounded-2xl">
+              <div className="mb-8 bg-red-50/80 border-l-4 border-red-500 p-5 rounded-2xl shadow-sm">
                 <div className="flex items-center gap-3">
                   <FaTimesCircle className="text-red-500 text-xl flex-shrink-0" />
                   <p className="text-red-700 font-medium">{error}</p>
@@ -264,248 +249,156 @@ const CekPesanan = () => {
             </MotionWrapper>
           )}
 
-          {/* Order Details */}
-          {orderData && (
+          {/* Orders List */}
+          {orders.length > 0 && (
             <MotionWrapper delay={100}>
-              <div className="bg-white/70 backdrop-blur-sm rounded-3xl shadow-md overflow-hidden border border-white/50">
-                {/* Status Header */}
-                <div
-                  className={`p-8 ${
-                    getStatusConfig(orderData.status).bg
-                  } border-b-4 ${getStatusConfig(orderData.status).borderColor}`}
-                >
-                  <div className="flex items-center gap-4">
+              <div className="space-y-8">
+                {orders.map((order) => {
+                  const statusCfg = getStatusConfig(order.status);
+
+                  return (
                     <div
-                      className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${
-                        getStatusConfig(orderData.status).gradient
-                      } flex items-center justify-center shadow-lg`}
+                      key={order.id}
+                      className="bg-white p-10 rounded-2xl shadow-xl border border-gray-100 transition-all duration-300"
                     >
-                      {React.createElement(
-                        getStatusConfig(orderData.status).icon,
-                        {
-                          className: "text-3xl text-white",
-                        }
-                      )}
-                    </div>
-                    <div>
-                      <h2 className="text-3xl font-bold text-gray-900">
-                        {getStatusConfig(orderData.status).label}
-                      </h2>
-                      <p className="text-gray-600 text-base mt-1">
-                        Kode: <strong>{orderData.code}</strong>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Order Info Grid */}
-                <div className="p-8 space-y-8">
-                  {/* Customer Info */}
-                  <div>
-                    <h3 className="font-bold text-gray-900 mb-4 text-xl flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
-                        <FaUser className="text-blue-600" />
-                      </div>
-                      Informasi Pelanggan
-                    </h3>
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div className="bg-gray-50/70 backdrop-blur-sm p-5 rounded-2xl border border-gray-100">
-                        <p className="text-sm text-gray-600 mb-1 font-medium">
-                          Nama
-                        </p>
-                        <p className="font-semibold text-gray-900 text-base">
-                          {orderData.customerName}
-                        </p>
-                      </div>
-                      <div className="bg-gray-50/70 backdrop-blur-sm p-5 rounded-2xl border border-gray-100">
-                        <p className="text-sm text-gray-600 mb-1 font-medium">
-                          Telepon
-                        </p>
-                        <p className="font-semibold text-gray-900 text-base">
-                          {orderData.phone}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Vehicle Info */}
-                  <div>
-                    <h3 className="font-bold text-gray-900 mb-4 text-xl flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center">
-                        <FaCar className="text-purple-600" />
-                      </div>
-                      Informasi Kendaraan
-                    </h3>
-                    <div className="bg-gray-50/70 backdrop-blur-sm p-5 rounded-2xl border border-gray-100">
-                      <p className="font-semibold text-gray-900 text-base">
-                        {orderData.vehicleType}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Location Info */}
-                  <div>
-                    <h3 className="font-bold text-gray-900 mb-4 text-xl flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
-                        <FaMapMarkerAlt className="text-red-600" />
-                      </div>
-                      Lokasi
-                    </h3>
-                    <div className="space-y-4">
-                      <div className="bg-gray-50/70 backdrop-blur-sm p-5 rounded-2xl border border-gray-100">
-                        <p className="text-sm text-gray-600 mb-2 font-medium">
-                          Titik Jemput
-                        </p>
-                        <p className="font-semibold text-gray-900 text-base">
-                          {orderData.pickupLocation}
-                        </p>
-                      </div>
-                      <div className="bg-gray-50/70 backdrop-blur-sm p-5 rounded-2xl border border-gray-100">
-                        <p className="text-sm text-gray-600 mb-2 font-medium">
-                          Tujuan
-                        </p>
-                        <p className="font-semibold text-gray-900 text-base">
-                          {orderData.destination}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Driver Info */}
-                  {orderData.driver && (
-                    <div>
-                      <h3 className="font-bold text-gray-900 mb-4 text-xl flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
-                          <FaTruck className="text-green-600" />
+                      {/* HEADER STATUS */}
+                      <div className="text-center mb-10">
+                        <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center">
+                          {React.createElement(statusCfg.icon, {
+                            className: "text-4xl " + statusCfg.color,
+                          })}
                         </div>
-                        Informasi Driver
-                      </h3>
-                      <div className="grid md:grid-cols-2 gap-4">
-                        <div className="bg-gray-50/70 backdrop-blur-sm p-5 rounded-2xl border border-gray-100">
-                          <p className="text-sm text-gray-600 mb-1 font-medium">
-                            Nama Driver
-                          </p>
-                          <p className="font-semibold text-gray-900 text-base">
-                            {orderData.driver}
-                          </p>
-                        </div>
-                        <div className="bg-gray-50/70 backdrop-blur-sm p-5 rounded-2xl border border-gray-100">
-                          <p className="text-sm text-gray-600 mb-1 font-medium">
-                            Telepon Driver
-                          </p>
-                          <p className="font-semibold text-gray-900 text-base">
-                            {orderData.driverPhone}
-                          </p>
-                        </div>
+                        <h3 className="font-bold text-3xl text-gray-800 mb-2">
+                          {statusCfg.label}
+                        </h3>
+                        <p className="text-gray-500">
+                          Pesanan atas nama{" "}
+                          <span className="font-semibold">
+                            {order.customer_name || "-"}
+                          </span>
+                        </p>
                       </div>
-                    </div>
-                  )}
 
-                  {/* Time Info */}
-                  <div>
-                    <h3 className="font-bold text-gray-900 mb-4 text-xl flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center">
-                        <FaCalendarAlt className="text-orange-600" />
+                      {/* RINGKASAN RUTE & LAYANAN */}
+                      <div className="space-y-6 p-8 bg-gradient-to-br from-gray-50 to-blue-50 rounded-2xl border-2 border-gray-100 mb-8">
+                        <div className="flex justify-between items-center py-3 border-b border-gray-200">
+                          <span className="font-semibold text-gray-600">
+                            Rute Pengiriman
+                          </span>
+                          <span className="font-bold text-gray-800 text-right">
+                            {formatLocation(order, "origin")} →{" "}
+                            {formatLocation(order, "destination")}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between items-center py-3 border-b border-gray-200">
+                          <span className="font-semibold text-gray-600">
+                            Jenis Kendaraan
+                          </span>
+                          <span className="font-bold text-gray-800 text-right">
+                            {order.vehicle_type || "-"}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between items-center py-3 border-b border-gray-200">
+                          <span className="font-semibold text-gray-600">
+                            Jenis Layanan
+                          </span>
+                          <span className="font-bold text-gray-800 text-right">
+                            {order.service_type || "-"}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between items-center py-3 border-b border-gray-200">
+                          <span className="font-semibold text-gray-600">
+                            Status Pesanan
+                          </span>
+                          <span
+                            className={`font-bold text-right ${statusCfg.color}`}
+                          >
+                            {statusCfg.label}
+                          </span>
+                        </div>
+
+                        {order.created_at && (
+                          <div className="flex justify-between items-center py-3">
+                            <span className="font-semibold text-gray-600">
+                              Tanggal Pemesanan
+                            </span>
+                            <span className="font-medium text-gray-800 text-right">
+                              {new Date(order.created_at).toLocaleString(
+                                "id-ID"
+                              )}
+                            </span>
+                          </div>
+                        )}
                       </div>
-                      Waktu
-                    </h3>
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div className="bg-gray-50/70 backdrop-blur-sm p-5 rounded-2xl border border-gray-100">
-                        <p className="text-sm text-gray-600 mb-1 font-medium">
-                          Tanggal Pemesanan
-                        </p>
-                        <p className="font-semibold text-gray-900 text-base">
-                          {orderData.orderDate}
-                        </p>
+
+                      {/* INFORMASI PEMESAN */}
+                      <h4 className="font-bold text-2xl text-gray-800 mb-6">
+                        Informasi Kontak Pemesan
+                      </h4>
+                      <div className="space-y-4 p-8 bg-gradient-to-br from-orange-50 to-red-50 rounded-2xl border-2 border-orange-100 mb-8">
+                        <div className="flex items-start">
+                          <span className="font-semibold text-gray-600 w-32">
+                            Nama:
+                          </span>
+                          <span className="text-gray-800 font-medium flex-1">
+                            {order.customer_name || "-"}
+                          </span>
+                        </div>
+                        {order.phone && (
+                          <div className="flex items-start">
+                            <span className="font-semibold text-gray-600 w-32">
+                              Telepon:
+                            </span>
+                            <span className="text-gray-800 font-medium flex-1">
+                              {order.phone}
+                            </span>
+                          </div>
+                        )}
+                        {order.email && (
+                          <div className="flex items-start">
+                            <span className="font-semibold text-gray-600 w-32">
+                              Email:
+                            </span>
+                            <span className="text-gray-800 font-medium flex-1">
+                              {order.email}
+                            </span>
+                          </div>
+                        )}
                       </div>
-                      {orderData.completedDate && (
-                        <div className="bg-gray-50/70 backdrop-blur-sm p-5 rounded-2xl border border-gray-100">
-                          <p className="text-sm text-gray-600 mb-1 font-medium">
-                            Selesai pada
-                          </p>
-                          <p className="font-semibold text-gray-900 text-base">
-                            {orderData.completedDate}
+
+                      {/* TOTAL / ESTIMASI BIAYA */}
+                      <div className="p-6 bg-gradient-to-r from-blue-600 via-blue-700 to-blue-800 rounded-xl shadow-lg border border-blue-900">
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <p className="text-sm font-semibold text-blue-100 uppercase tracking-wide">
+                              Total Estimasi Biaya
+                            </p>
+                            {order.base_price && (
+                              <p className="text-xs text-blue-200 mt-1">
+                                Termasuk ongkir dasar Rp{" "}
+                                {Number(order.base_price || 0).toLocaleString(
+                                  "id-ID"
+                                )}
+                                {order.insurance_option === "Dengan Asuransi" &&
+                                  " + premi asuransi"}
+                              </p>
+                            )}
+                          </div>
+                          <p className="text-3xl font-bold text-white">
+                            {order.estimated_price
+                              ? `Rp ${Number(
+                                  order.estimated_price
+                                ).toLocaleString("id-ID")}`
+                              : "-"}
                           </p>
                         </div>
-                      )}
-                      {orderData.estimatedArrival && (
-                        <div className="bg-blue-50/70 backdrop-blur-sm p-5 rounded-2xl border-2 border-blue-200">
-                          <p className="text-sm text-blue-600 mb-1 font-semibold">
-                            Estimasi Tiba
-                          </p>
-                          <p className="font-bold text-blue-700 text-xl">
-                            {orderData.estimatedArrival}
-                          </p>
-                        </div>
-                      )}
-                      {orderData.cancelledDate && (
-                        <div className="bg-gray-50/70 backdrop-blur-sm p-5 rounded-2xl border border-gray-100">
-                          <p className="text-sm text-gray-600 mb-1 font-medium">
-                            Dibatalkan pada
-                          </p>
-                          <p className="font-semibold text-gray-900 text-base">
-                            {orderData.cancelledDate}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                    {orderData.cancelReason && (
-                      <div className="mt-4 bg-red-50/70 backdrop-blur-sm p-5 rounded-2xl border border-red-200">
-                        <p className="text-sm text-red-600 mb-1 font-medium">
-                          Alasan Pembatalan
-                        </p>
-                        <p className="font-semibold text-red-700">
-                          {orderData.cancelReason}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Payment Info */}
-                  <div>
-                    <h3 className="font-bold text-gray-900 mb-4 text-xl flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
-                        <FaMoneyBillWave className="text-green-600" />
-                      </div>
-                      Informasi Pembayaran
-                    </h3>
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div className="bg-gray-50/70 backdrop-blur-sm p-5 rounded-2xl border border-gray-100">
-                        <p className="text-sm text-gray-600 mb-1 font-medium">
-                          Total Biaya
-                        </p>
-                        <p className="font-bold text-gray-900 text-2xl">
-                          {orderData.price}
-                        </p>
-                      </div>
-                      <div className="bg-gray-50/70 backdrop-blur-sm p-5 rounded-2xl border border-gray-100">
-                        <p className="text-sm text-gray-600 mb-1 font-medium">
-                          Status Pembayaran
-                        </p>
-                        <p
-                          className={`font-semibold text-base ${
-                            orderData.paymentStatus === "Lunas"
-                              ? "text-green-600"
-                              : "text-orange-600"
-                          }`}
-                        >
-                          {orderData.paymentStatus}
-                        </p>
                       </div>
                     </div>
-                  </div>
-
-                  {/* Contact Driver Button */}
-                  {orderData.status === "in_progress" && (
-                    <a
-                      href={`tel:${orderData.driverPhone}`}
-                      className="block w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white py-4 rounded-xl font-semibold text-center transition-all duration-300 shadow-md hover:shadow-xl transform hover:scale-[1.02]"
-                    >
-                      <FaPhone className="inline mr-2 -mt-1" />
-                      Hubungi Driver
-                    </a>
-                  )}
-                </div>
+                  );
+                })}
               </div>
             </MotionWrapper>
           )}
