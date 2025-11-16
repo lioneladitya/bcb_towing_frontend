@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import ProgressBar from "../Fragments/pemesanan/ProgressBar";
 import StepRutePengiriman from "../Fragments/pemesanan/StepRutePengiriman";
 import StepJenisKendaraan from "../Fragments/pemesanan/StepJenisKendaraan";
@@ -11,16 +12,17 @@ import orderPriceApi from "../../api/landing/orderPriceApi";
 import customerGuestApi from "../../api/landing/customerGuestApi";
 import orderApi from "../../api/landing/orderApi";
 import BackgroundBlob from "../Elements/Background/BackgroundBlob";
-import Alert from "../Elements/Alert/Alert"; // import Alert
+import Alert from "../Elements/Alert/Alert";
 import { useAlert } from "../../hooks/UseAlert";
 
 const INSURANCE_PERCENT = 0.002;
 const MIN_INSURANCE = 100000;
 
 function PemesananContent() {
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const { alert, showAlert, hideAlert } = useAlert(); // gunakan hook
+  const { alert, showAlert, hideAlert } = useAlert();
 
   const [formData, setFormData] = useState({
     provinsi_asal_id: "",
@@ -31,8 +33,10 @@ function PemesananContent() {
     kabupaten_tujuan_id: "",
     kecamatan_tujuan_id: "",
     kelurahan_tujuan_id: "",
-    jenis_kendaraan: "",
-    jenis_pengiriman: "",
+    jenis_kendaraan: "", // ID
+    jenis_kendaraan_nama: "", // NAMA
+    jenis_pengiriman: "", // ID
+    jenis_pengiriman_nama: "", // NAMA
     asuransi: "",
     nama_pemesan: "",
     alamat_pemesan: "",
@@ -191,7 +195,9 @@ function PemesananContent() {
       kecamatan_tujuan_id: "",
       kelurahan_tujuan_id: "",
       jenis_kendaraan: "",
+      jenis_kendaraan_nama: "",
       jenis_pengiriman: "",
+      jenis_pengiriman_nama: "",
       asuransi: "",
       nama_pemesan: "",
       alamat_pemesan: "",
@@ -211,7 +217,7 @@ function PemesananContent() {
     setStep(1);
   };
 
-  // Fungsi submit final
+  // Submit final
   const handleFinalSubmit = async () => {
     try {
       setLoading(true);
@@ -246,7 +252,6 @@ function PemesananContent() {
         vehicle_price: Number(formData.harga_kendaraan) || 0,
         estimated_price: formData.harga_final,
         status: 1,
-
         origin_province: formData.provinsi_asal_id,
         origin_district: formData.kabupaten_asal_id,
         origin_subdistrict: formData.kecamatan_asal_id,
@@ -262,29 +267,29 @@ function PemesananContent() {
         throw new Error(orderRes.data?.message || "Gagal membuat pemesanan");
       }
 
-      // ✅ SUCCESS: tampilkan alert sukses
+      const order = orderRes.data.data;
+
+      // Alert sukses
       showAlert({
         type: "success",
         title: "Pemesanan Berhasil Dibuat!",
         message: `Terima kasih ${formData.nama_pemesan}, pesanan Anda telah diterima dan akan segera diproses.`,
-        duration: 6000,
+        duration: 2500,
       });
 
-      console.log("✅ Order created:", orderRes.data.data);
+      console.log("✅ Order created:", order);
 
-      // Reset form setelah 1.5 detik
+      // Redirect ke halaman sukses setelah sedikit delay
       setTimeout(() => {
         resetForm();
-      }, 1500);
+        navigate("/pesanan/sukses", { state: { order } });
+      }, 1800);
     } catch (err) {
       console.error(err);
-
-      // ❌ ERROR: tampilkan alert error
       showAlert({
         type: "error",
         title: "Terjadi Kesalahan",
-        message:
-          err.message || "Gagal membuat pemesanan. Silakan coba lagi.",
+        message: err.message || "Gagal membuat pemesanan. Silakan coba lagi.",
         duration: 7000,
       });
     } finally {
@@ -361,6 +366,8 @@ function PemesananContent() {
             kabupatenTujuanName={kabupatenTujuanName}
             alamatAsal={alamatAsal}
             alamatTujuan={alamatTujuan}
+            vehicleLabel={formData.jenis_kendaraan_nama}
+            serviceLabel={formData.jenis_pengiriman_nama}
           />
         );
       default:
@@ -370,7 +377,7 @@ function PemesananContent() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-gray-50 relative overflow-hidden">
-      {/* Alert Component */}
+      {/* Alert */}
       <Alert
         type={alert.type}
         title={alert.title}

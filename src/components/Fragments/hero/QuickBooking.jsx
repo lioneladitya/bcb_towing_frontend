@@ -7,10 +7,14 @@ import {
   CheckCircle,
   AlertCircle,
   Truck,
+  MessageCircle,
 } from "lucide-react";
 import BackgroundBlob from "../../Elements/Background/BackgroundBlob";
+import wilayahApi from "../../../api/landing/wilayahApi";
+import vehicleTypeApi from "../../../api/landing/vehicleTypeApi";
+import serviceTypeApi from "../../../api/landing/serviceTypeApi";
+import orderPriceApi from "../../../api/landing/orderPriceApi";
 
-// Motion Wrapper Component
 const MotionWrapper = ({ children, delay = 0, className = "" }) => {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -32,119 +36,234 @@ const MotionWrapper = ({ children, delay = 0, className = "" }) => {
 
 function QuickBooking() {
   const [formData, setFormData] = useState({
-    daerah_asal: "",
-    daerah_tujuan: "",
-    jenis_kendaraan: "",
-    jenis_pengiriman: "",
+    provinsi_asal_id: "",
+    kabupaten_asal_id: "",
+    provinsi_tujuan_id: "",
+    kabupaten_tujuan_id: "",
+    jenis_kendaraan: "", // vehicle_type_id
+    jenis_pengiriman: "", // service_type_id
     asuransi: "",
-    harga_kendaraan: "",
+    harga_kendaraan: "", // disimpan sebagai string angka, ditampilkan format rupiah
     harga_final: 0,
     found: null,
   });
 
-  const daerahList = [
-    "Jakarta",
-    "Bandung",
-    "Surabaya",
-    "Medan",
-    "Makassar",
-    "Semarang",
-    "Yogyakarta",
-    "Bali",
-    "Palembang",
-    "Balikpapan",
-    "Manado",
-    "Pontianak",
-  ];
+  const [provinsiList, setProvinsiList] = useState([]);
+  const [kabupatenAsalList, setKabupatenAsalList] = useState([]);
+  const [kabupatenTujuanList, setKabupatenTujuanList] = useState([]);
+  const [vehicleTypes, setVehicleTypes] = useState([]);
+  const [serviceTypes, setServiceTypes] = useState([]);
+  const [hargaList, setHargaList] = useState([]);
+  const [matchedPrice, setMatchedPrice] = useState(null);
 
-  const kendaraanOptions = [
-    {
-      id: "mobil_kecil",
-      label: "Mobil Kecil (Avanza, Xenia, dll)",
-      basePrice: 500000,
-    },
-    { id: "truk_engkel", label: "Truk / Engkel R4 & R6", basePrice: 700000 },
-    { id: "alat_mini", label: "ALAT MINI", basePrice: 800000 },
-  ];
+  const [loadingHarga, setLoadingHarga] = useState(false);
 
-  const pengirimanOptions = [
-    { id: "single_towing", label: "Single Towing", multiplier: 1.0 },
-    { id: "carcarrier", label: "Car Carrier Towing", multiplier: 1.3 },
-  ];
-
-  const asuransiOptions = [
-    { id: "dengan", label: "Dengan Asuransi" },
-    { id: "tanpa", label: "Tanpa Asuransi" },
-  ];
-
-  const calculateHargaFinal = () => {
-    if (
-      !formData.daerah_asal ||
-      !formData.daerah_tujuan ||
-      !formData.jenis_kendaraan ||
-      !formData.jenis_pengiriman
-    ) {
-      return 0;
-    }
-
-    const kendaraan = kendaraanOptions.find(
-      (k) => k.id === formData.jenis_kendaraan
-    );
-    const pengiriman = pengirimanOptions.find(
-      (p) => p.id === formData.jenis_pengiriman
-    );
-
-    let harga = kendaraan.basePrice * pengiriman.multiplier;
-
-    if (formData.asuransi === "dengan" && formData.harga_kendaraan) {
-      const asuransiFee = parseInt(formData.harga_kendaraan) * 0.05;
-      harga += asuransiFee;
-    }
-
-    return Math.round(harga);
-  };
-
+  // Load master: provinsi, vehicle type, service type, harga aktif
   useEffect(() => {
-    const harga = calculateHargaFinal();
-    setFormData((prev) => ({ ...prev, harga_final: harga }));
+    const loadMasters = async () => {
+      try {
+        const [provRes, vRes, sRes, priceRes] = await Promise.all([
+          wilayahApi.getProvinsi(),
+          vehicleTypeApi(),
+          serviceTypeApi(),
+          orderPriceApi.getActive(),
+        ]);
+
+        if (provRes.data?.success) setProvinsiList(provRes.data.data || []);
+        if (Array.isArray(vRes)) setVehicleTypes(vRes);
+        if (Array.isArray(sRes)) setServiceTypes(sRes);
+        if (priceRes.data?.success) setHargaList(priceRes.data.data || []);
+      } catch (e) {
+        console.error("Gagal load master quick booking:", e);
+      }
+    };
+    loadMasters();
+  }, []);
+
+  // Load kabupaten asal
+  useEffect(() => {
+    const loadKabAsal = async () => {
+      if (!formData.provinsi_asal_id) {
+        setKabupatenAsalList([]);
+        setFormData((prev) => ({ ...prev, kabupaten_asal_id: "" }));
+        return;
+      }
+      try {
+        const res = await wilayahApi.getKabupaten(formData.provinsi_asal_id);
+        if (res.data?.success) setKabupatenAsalList(res.data.data || []);
+      } catch (e) {
+        console.error("Gagal load kabupaten asal quick booking:", e);
+      }
+    };
+    loadKabAsal();
+  }, [formData.provinsi_asal_id]);
+
+  // Load kabupaten tujuan
+  useEffect(() => {
+    const loadKabTujuan = async () => {
+      if (!formData.provinsi_tujuan_id) {
+        setKabupatenTujuanList([]);
+        setFormData((prev) => ({ ...prev, kabupaten_tujuan_id: "" }));
+        return;
+      }
+      try {
+        const res = await wilayahApi.getKabupaten(formData.provinsi_tujuan_id);
+        if (res.data?.success) setKabupatenTujuanList(res.data.data || []);
+      } catch (e) {
+        console.error("Gagal load kabupaten tujuan quick booking:", e);
+      }
+    };
+    loadKabTujuan();
+  }, [formData.provinsi_tujuan_id]);
+
+  // Hitung harga dari t_order_price (sama seperti halaman utama)
+  useEffect(() => {
+    const {
+      jenis_kendaraan,
+      jenis_pengiriman,
+      kabupaten_asal_id,
+      kabupaten_tujuan_id,
+      asuransi,
+      harga_kendaraan,
+    } = formData;
+
+    const vehicleId = jenis_kendaraan ? Number(jenis_kendaraan) : null;
+    const serviceId = jenis_pengiriman ? Number(jenis_pengiriman) : null;
+    const originDistrictId = kabupaten_asal_id
+      ? Number(kabupaten_asal_id)
+      : null;
+    const destinationDistrictId = kabupaten_tujuan_id
+      ? Number(kabupaten_tujuan_id)
+      : null;
+
+    if (
+      !vehicleId ||
+      !serviceId ||
+      !originDistrictId ||
+      !destinationDistrictId ||
+      !hargaList.length
+    ) {
+      setMatchedPrice(null);
+      setFormData((prev) => ({ ...prev, harga_final: 0 }));
+      return;
+    }
+
+    setLoadingHarga(true);
+
+    const matched = hargaList.find((h) => {
+      return (
+        Number(h.vehicle_type_id) === vehicleId &&
+        Number(h.service_type_id) === serviceId &&
+        Number(h.origin_district_id) === originDistrictId &&
+        Number(h.destination_district_id) === destinationDistrictId &&
+        h.is_active
+      );
+    });
+
+    setMatchedPrice(matched || null);
+
+    if (matched) {
+      const base = Number(matched.base_price) || 0;
+      let total = base;
+
+      // 0,2% dari harga kendaraan
+      if (asuransi === "dengan") {
+        const vehiclePrice = Number(harga_kendaraan) || 0;
+        const insurance =
+          vehiclePrice > 0 ? Math.round(vehiclePrice * 0.002) : 0;
+        total += insurance;
+      }
+
+      setFormData((prev) => ({ ...prev, harga_final: total }));
+    } else {
+      setFormData((prev) => ({ ...prev, harga_final: 0 }));
+    }
+
+    setLoadingHarga(false);
   }, [
-    formData.daerah_asal,
-    formData.daerah_tujuan,
     formData.jenis_kendaraan,
     formData.jenis_pengiriman,
+    formData.kabupaten_asal_id,
+    formData.kabupaten_tujuan_id,
     formData.asuransi,
     formData.harga_kendaraan,
+    hargaList,
   ]);
 
-  const handleCekHarga = async () => {
-    if (
-      formData.daerah_asal &&
-      formData.daerah_tujuan &&
-      formData.daerah_asal !== formData.daerah_tujuan
-    ) {
-      setFormData((prev) => ({ ...prev, found: true }));
-    } else {
+  const canCheck =
+    formData.provinsi_asal_id &&
+    formData.kabupaten_asal_id &&
+    formData.provinsi_tujuan_id &&
+    formData.kabupaten_tujuan_id &&
+    formData.jenis_kendaraan &&
+    formData.jenis_pengiriman;
+
+  const handleCekHarga = () => {
+    if (!canCheck || !matchedPrice) {
       setFormData((prev) => ({ ...prev, found: false }));
+      return;
     }
+    if (formData.kabupaten_asal_id === formData.kabupaten_tujuan_id) {
+      setFormData((prev) => ({ ...prev, found: false }));
+      return;
+    }
+    setFormData((prev) => ({ ...prev, found: true }));
   };
 
   const handleChange = (input) => (e) => {
-    const value =
-      e.target.type === "checkbox" ? e.target.checked : e.target.value;
-    setFormData({ ...formData, [input]: value });
+    const value = e.target.value;
+    setFormData((prev) => ({ ...prev, [input]: value, found: null }));
+  };
+
+  // input harga kendaraan dengan format 100.000.000
+  const handleHargaKendaraanChange = (e) => {
+    const raw = e.target.value;
+    const numeric = raw.replace(/\D/g, ""); // buang semua non-digit
+    setFormData((prev) => ({
+      ...prev,
+      harga_kendaraan: numeric,
+      found: null,
+    }));
   };
 
   const handleBuatPesanan = () => {
-    window.storage.set("quickBookingData", JSON.stringify(formData));
+    window.storage?.set(
+      "quickBookingData",
+      JSON.stringify({ ...formData, matchedPrice })
+    );
     window.location.href = "/pemesanan";
   };
 
+  const handleWhatsApp = () => {
+    if (!matchedPrice) return;
+
+    const vt = vehicleTypes.find(
+      (v) => String(v.id) === String(formData.jenis_kendaraan)
+    );
+    const st = serviceTypes.find(
+      (s) => String(s.id) === String(formData.jenis_pengiriman)
+    );
+
+    const baseUrl = "https://wa.me/6281234567890"; // ganti nomor CS
+    const text = encodeURIComponent(
+      `Halo, saya ingin menanyakan estimasi derek:\n\n` +
+        `Asal Kab ID: ${formData.kabupaten_asal_id}\n` +
+        `Tujuan Kab ID: ${formData.kabupaten_tujuan_id}\n` +
+        `Jenis Kendaraan: ${vt?.name || formData.jenis_kendaraan}\n` +
+        `Jenis Layanan: ${st?.name || formData.jenis_pengiriman}\n` +
+        `Estimasi Biaya: Rp ${formData.harga_final.toLocaleString("id-ID")}`
+    );
+    window.open(`${baseUrl}?text=${text}`, "_blank");
+  };
+
+  const resetResultOnly = () =>
+    setFormData((prev) => ({ ...prev, found: null }));
+
   return (
     <div className="relative min-h-screen py-16 px-4 overflow-hidden">
-      {/* Decorative Background Blobs */}
       <BackgroundBlob />
       <div className="relative z-10 max-w-7xl mx-auto">
-        {/* Header Section */}
+        {/* Header */}
         <MotionWrapper delay={0}>
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-600 px-4 py-2 rounded-full text-sm font-medium mb-6">
@@ -155,57 +274,106 @@ function QuickBooking() {
               Cek <span className="text-blue-600">Estimasi Harga</span>
             </h2>
             <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-              Lihat estimasi harga pengiriman yang tersedia sesuai tujuan Anda
+              Gunakan quick booking untuk melihat estimasi biaya derek
+              berdasarkan rute dan jenis layanan yang tersedia.
             </p>
           </div>
         </MotionWrapper>
 
-        {/* Form Card */}
+        {/* Form */}
         <MotionWrapper delay={200}>
           <div className="bg-white/70 backdrop-blur-sm rounded-3xl shadow-lg p-8 border border-white/50 max-w-5xl mx-auto">
-            {/* Form Grid - Row 1 */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-              {/* Daerah Asal */}
+            {/* Rute asal & tujuan */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div>
                 <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                   <MapPin className="w-4 h-4 text-blue-600" />
-                  Daerah Asal
+                  Provinsi Asal
                 </label>
                 <select
-                  value={formData.daerah_asal}
-                  onChange={handleChange("daerah_asal")}
+                  value={formData.provinsi_asal_id}
+                  onChange={handleChange("provinsi_asal_id")}
                   className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white transition-all"
                 >
-                  <option value="">Pilih daerah asal...</option>
-                  {daerahList.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
+                  <option value="">Pilih provinsi asal...</option>
+                  {provinsiList.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
                     </option>
                   ))}
                 </select>
               </div>
-
-              {/* Daerah Tujuan */}
               <div>
                 <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                   <MapPin className="w-4 h-4 text-blue-600" />
-                  Daerah Tujuan
+                  Kabupaten/Kota Asal
                 </label>
                 <select
-                  value={formData.daerah_tujuan}
-                  onChange={handleChange("daerah_tujuan")}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white transition-all"
+                  value={formData.kabupaten_asal_id}
+                  onChange={handleChange("kabupaten_asal_id")}
+                  disabled={!kabupatenAsalList.length}
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white transition-all disabled:bg-gray-100 disabled:text-gray-400"
                 >
-                  <option value="">Pilih daerah tujuan...</option>
-                  {daerahList.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
+                  <option value="">
+                    {kabupatenAsalList.length
+                      ? "Pilih kabupaten/kota asal..."
+                      : "Pilih provinsi dulu"}
+                  </option>
+                  {kabupatenAsalList.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.name}
                     </option>
                   ))}
                 </select>
               </div>
+            </div>
 
-              {/* Jenis Kendaraan */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                  <MapPin className="w-4 h-4 text-blue-600" />
+                  Provinsi Tujuan
+                </label>
+                <select
+                  value={formData.provinsi_tujuan_id}
+                  onChange={handleChange("provinsi_tujuan_id")}
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white transition-all"
+                >
+                  <option value="">Pilih provinsi tujuan...</option>
+                  {provinsiList.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                  <MapPin className="w-4 h-4 text-blue-600" />
+                  Kabupaten/Kota Tujuan
+                </label>
+                <select
+                  value={formData.kabupaten_tujuan_id}
+                  onChange={handleChange("kabupaten_tujuan_id")}
+                  disabled={!kabupatenTujuanList.length}
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white transition-all disabled:bg-gray-100 disabled:text-gray-400"
+                >
+                  <option value="">
+                    {kabupatenTujuanList.length
+                      ? "Pilih kabupaten/kota tujuan..."
+                      : "Pilih provinsi dulu"}
+                  </option>
+                  {kabupatenTujuanList.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Jenis kendaraan, layanan, asuransi */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
               <div>
                 <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                   <Package className="w-4 h-4 text-blue-600" />
@@ -217,18 +385,14 @@ function QuickBooking() {
                   className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white transition-all"
                 >
                   <option value="">Pilih jenis kendaraan...</option>
-                  {kendaraanOptions.map((k) => (
-                    <option key={k.id} value={k.id}>
-                      {k.label}
+                  {vehicleTypes.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name}
                     </option>
                   ))}
                 </select>
               </div>
-            </div>
 
-            {/* Form Grid - Row 2 */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-              {/* Jenis Pengiriman */}
               <div>
                 <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                   <Truck className="w-4 h-4 text-blue-600" />
@@ -240,15 +404,14 @@ function QuickBooking() {
                   className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white transition-all"
                 >
                   <option value="">Pilih jenis pengiriman...</option>
-                  {pengirimanOptions.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.label}
+                  {serviceTypes.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Asuransi */}
               <div>
                 <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                   <Shield className="w-4 h-4 text-blue-600" />
@@ -260,25 +423,28 @@ function QuickBooking() {
                   className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white transition-all"
                 >
                   <option value="">Pilih asuransi...</option>
-                  {asuransiOptions.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.label}
-                    </option>
-                  ))}
+                  <option value="dengan">Dengan Asuransi</option>
+                  <option value="tanpa">Tanpa Asuransi</option>
                 </select>
               </div>
+            </div>
 
-              {/* Harga Kendaraan */}
+            {/* Harga kendaraan */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
               <div>
                 <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                   <DollarSign className="w-4 h-4 text-blue-600" />
                   Harga Kendaraan
                 </label>
                 <input
-                  type="number"
+                  type="text"
                   placeholder="Masukkan harga kendaraan"
-                  value={formData.harga_kendaraan}
-                  onChange={handleChange("harga_kendaraan")}
+                  value={
+                    formData.harga_kendaraan
+                      ? Number(formData.harga_kendaraan).toLocaleString("id-ID")
+                      : ""
+                  }
+                  onChange={handleHargaKendaraanChange}
                   disabled={formData.asuransi !== "dengan"}
                   className={`w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
                     formData.asuransi !== "dengan"
@@ -289,30 +455,22 @@ function QuickBooking() {
               </div>
             </div>
 
-            {/* Button */}
+            {/* Button cek harga */}
             <button
               onClick={handleCekHarga}
-              disabled={
-                !formData.daerah_asal ||
-                !formData.daerah_tujuan ||
-                !formData.jenis_kendaraan ||
-                !formData.jenis_pengiriman
-              }
+              disabled={!canCheck || loadingHarga}
               className={`w-full py-4 rounded-xl font-semibold text-white transition-all transform ${
-                !formData.daerah_asal ||
-                !formData.daerah_tujuan ||
-                !formData.jenis_kendaraan ||
-                !formData.jenis_pengiriman
+                !canCheck || loadingHarga
                   ? "bg-gray-300 cursor-not-allowed"
                   : "bg-blue-600 hover:bg-blue-700 hover:scale-105 shadow-lg hover:shadow-xl"
               }`}
             >
-              Cek Harga Sekarang
+              {loadingHarga ? "Menghitung..." : "Cek Harga Sekarang"}
             </button>
           </div>
         </MotionWrapper>
 
-        {/* Result Section - Success */}
+        {/* Hasil ditemukan */}
         {formData.found === true && (
           <MotionWrapper delay={400}>
             <div className="bg-white/70 backdrop-blur-sm rounded-3xl shadow-lg p-8 border border-white/50 max-w-5xl mx-auto mt-8">
@@ -324,31 +482,38 @@ function QuickBooking() {
                   Rp {formData.harga_final.toLocaleString("id-ID")}
                 </h3>
                 <p className="text-gray-600">
-                  Estimasi biaya untuk pengiriman ini
+                  Estimasi biaya untuk rute dan layanan yang kamu pilih.
                 </p>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <button
-                  onClick={handleBuatPesanan}
-                  className="px-8 py-4 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-all transform hover:scale-105 shadow-lg hover:shadow-xl"
+                  onClick={handleWhatsApp}
+                  className="flex-1 px-6 py-3 bg-emerald-500 text-white rounded-xl font-semibold hover:bg-emerald-600 transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
                 >
+                  <MessageCircle className="w-4 h-4" />
+                  Hubungi via WhatsApp
+                </button>
+                <button
+                  onClick={handleBuatPesanan}
+                  className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
+                >
+                  <Truck className="w-4 h-4" />
                   Buat Pesanan
                 </button>
                 <button
-                  onClick={() =>
-                    setFormData((prev) => ({ ...prev, found: null }))
-                  }
-                  className="px-8 py-4 bg-white text-blue-600 border-2 border-blue-600 rounded-xl font-semibold hover:bg-blue-50 transition-all transform hover:scale-105"
+                  onClick={resetResultOnly}
+                  className="flex-1 px-6 py-3 bg-white text-blue-600 border border-blue-500 rounded-xl font-semibold hover:bg-blue-50 transition-all flex items-center justify-center gap-2"
                 >
-                  Cek Rute Lain
+                  <AlertCircle className="w-4 h-4" />
+                  Cari Rute Lain
                 </button>
               </div>
             </div>
           </MotionWrapper>
         )}
 
-        {/* Result Section - Not Found */}
+        {/* Hasil tidak ditemukan */}
         {formData.found === false && (
           <MotionWrapper delay={400}>
             <div className="bg-white/70 backdrop-blur-sm rounded-3xl shadow-lg p-8 border border-white/50 max-w-5xl mx-auto mt-8">
@@ -357,26 +522,18 @@ function QuickBooking() {
                   <AlertCircle className="w-8 h-8 text-white" />
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-3">
-                  Pemesanan Tidak Ditemukan
+                  Rute Belum Tersedia
                 </h3>
                 <p className="text-gray-600 mb-4 max-w-2xl mx-auto">
-                  Rute pengiriman yang Anda inginkan belum tersedia atau belum
-                  dapat kami lakukan.
+                  Rute atau kombinasi kendaraan & layanan ini belum ada di
+                  sistem harga kami.
                 </p>
                 <p className="text-gray-600 mb-6">
-                  Jika ini adalah keadaan darurat, hubungi kami{" "}
-                  <a
-                    href="/kontak"
-                    className="text-blue-600 font-semibold hover:underline"
-                  >
-                    disini
-                  </a>{" "}
-                  untuk informasi lebih lengkap.
+                  Silakan hubungi kami untuk pengecekan manual atau coba pilih
+                  rute lain.
                 </p>
                 <button
-                  onClick={() =>
-                    setFormData((prev) => ({ ...prev, found: null }))
-                  }
+                  onClick={resetResultOnly}
                   className="px-8 py-4 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-all transform hover:scale-105 shadow-lg hover:shadow-xl"
                 >
                   Coba Rute Lain

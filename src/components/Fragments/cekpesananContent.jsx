@@ -38,7 +38,8 @@ const MotionWrapper = ({ children, delay = 0, className = "" }) => {
 };
 
 const CekPesanan = () => {
-  const [nameQuery, setNameQuery] = useState("");
+  const [searchMode, setSearchMode] = useState("name"); // "name" | "code"
+  const [query, setQuery] = useState("");
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -47,21 +48,31 @@ const CekPesanan = () => {
     setError("");
     setOrders([]);
 
-    const q = nameQuery.trim();
+    const q = query.trim();
     if (!q) {
-      setError("Silakan masukkan nama pemesan terlebih dahulu.");
+      setError(
+        searchMode === "name"
+          ? "Silakan masukkan nama pemesan terlebih dahulu."
+          : "Silakan masukkan kode pesanan terlebih dahulu."
+      );
       return;
     }
 
     try {
       setLoading(true);
-      const res = await orderApi.get({ customer_name: q });
+
+      const params =
+        searchMode === "name" ? { customer_name: q } : { order_code: q }; // BUTUH dukungan di backend
+
+      const res = await orderApi.get(params);
 
       if (res.data?.success && res.data?.data?.length) {
         setOrders(res.data.data);
       } else {
         setError(
-          "Pesanan dengan nama tersebut tidak ditemukan. Silakan periksa kembali atau hubungi customer service."
+          searchMode === "name"
+            ? "Pesanan dengan nama tersebut tidak ditemukan. Silakan periksa kembali atau hubungi customer service."
+            : "Pesanan dengan kode tersebut tidak ditemukan. Silakan periksa kembali atau hubungi customer service."
         );
       }
     } catch (err) {
@@ -115,18 +126,14 @@ const CekPesanan = () => {
   // Helper untuk format lokasi secara human-readable (pakai nama hasil JOIN)
   const formatLocation = (order, type) => {
     if (type === "origin") {
-      // pakai kelurahan + kecamatan jika tersedia
       if (order.origin_village_name && order.origin_subdistrict_name) {
         return `${order.origin_village_name}, ${order.origin_subdistrict_name}`;
       }
-
       if (order.origin_district_name && order.origin_province_name) {
         return `${order.origin_district_name}, ${order.origin_province_name}`;
       }
-
       if (order.origin_district_name) return order.origin_district_name;
       if (order.origin_province_name) return order.origin_province_name;
-
       return "-";
     }
 
@@ -137,18 +144,15 @@ const CekPesanan = () => {
       ) {
         return `${order.destination_village_name}, ${order.destination_subdistrict_name}`;
       }
-
       if (order.destination_district_name && order.destination_province_name) {
         return `${order.destination_district_name}, ${order.destination_province_name}`;
       }
-
       if (order.destination_district_name) {
         return order.destination_district_name;
       }
       if (order.destination_province_name) {
         return order.destination_province_name;
       }
-
       return "-";
     }
 
@@ -173,8 +177,10 @@ const CekPesanan = () => {
               </h1>
               <div className="w-20 h-1 bg-blue-600 mx-auto mb-6 rounded-full" />
               <p className="text-gray-600 text-lg max-w-2xl mx-auto leading-relaxed">
-                Lacak pesanan derek kendaraan Anda menggunakan nama pemesan yang
-                tercantum saat melakukan pemesanan.
+                Lacak pesanan derek kendaraan Anda menggunakan{" "}
+                {searchMode === "name"
+                  ? "nama pemesan"
+                  : "kode pesanan yang tercantum di halaman konfirmasi."}
               </p>
             </div>
           </MotionWrapper>
@@ -182,18 +188,60 @@ const CekPesanan = () => {
           {/* Search Section */}
           <MotionWrapper delay={200}>
             <div className="bg-white/80 backdrop-blur-sm rounded-3xl p-8 shadow-md border border-white/60 mb-8">
+              {/* Toggle mode */}
+              <div className="flex gap-3 mb-6">
+                <button
+                  onClick={() => {
+                    setSearchMode("name");
+                    setQuery("");
+                    setOrders([]);
+                    setError("");
+                  }}
+                  className={`flex-1 py-2.5 rounded-full text-sm font-semibold border transition-all ${
+                    searchMode === "name"
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "bg-white text-gray-600 border-gray-200 hover:border-blue-300"
+                  }`}
+                >
+                  Cari berdasarkan Nama
+                </button>
+                <button
+                  onClick={() => {
+                    setSearchMode("code");
+                    setQuery("");
+                    setOrders([]);
+                    setError("");
+                  }}
+                  className={`flex-1 py-2.5 rounded-full text-sm font-semibold border transition-all ${
+                    searchMode === "code"
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "bg-white text-gray-600 border-gray-200 hover:border-blue-300"
+                  }`}
+                >
+                  Cari berdasarkan Kode
+                </button>
+              </div>
+
               <div className="space-y-4">
                 <div>
                   <label className="block text-gray-700 font-semibold mb-3 text-base">
-                    Masukkan Nama Pemesan
+                    {searchMode === "name"
+                      ? "Masukkan Nama Pemesan"
+                      : "Masukkan Kode Pesanan"}
                   </label>
                   <div className="relative">
                     <input
                       type="text"
-                      value={nameQuery}
-                      onChange={(e) => setNameQuery(e.target.value)}
-                      placeholder="Contoh: Ahmad Wijaya"
-                      className="w-full px-6 py-4 pr-14 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors text-lg bg-white/70"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder={
+                        searchMode === "name"
+                          ? "Contoh: Ahmad Wijaya"
+                          : "Contoh: BCB000088XI"
+                      }
+                      className={`w-full px-6 py-4 pr-14 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors text-lg bg-white/70 ${
+                        searchMode === "code" ? "uppercase tracking-widest" : ""
+                      }`}
                       onKeyPress={(e) => {
                         if (e.key === "Enter") {
                           handleSearch();
@@ -217,21 +265,44 @@ const CekPesanan = () => {
               <div className="mt-6 p-5 bg-blue-50 rounded-2xl flex items-start gap-3 border border-blue-100">
                 <FaInfoCircle className="text-blue-600 text-xl mt-0.5 flex-shrink-0" />
                 <div className="text-sm text-gray-700">
-                  <p className="font-semibold text-gray-900 mb-2">
-                    Tips pencarian:
-                  </p>
-                  <ul className="space-y-1 text-gray-600">
-                    <li>
-                      • Gunakan nama lengkap sesuai saat melakukan pemesanan.
-                    </li>
-                    <li>
-                      • Jika ada beberapa pesanan, semua akan ditampilkan.
-                    </li>
-                    <li>
-                      • Hubungi customer service jika kesulitan menemukan
-                      pesanan.
-                    </li>
-                  </ul>
+                  {searchMode === "name" ? (
+                    <>
+                      <p className="font-semibold text-gray-900 mb-2">
+                        Tips pencarian:
+                      </p>
+                      <ul className="space-y-1 text-gray-600">
+                        <li>
+                          • Gunakan nama lengkap sesuai saat melakukan
+                          pemesanan.
+                        </li>
+                        <li>
+                          • Jika ada beberapa pesanan, semua akan ditampilkan.
+                        </li>
+                        <li>
+                          • Hubungi customer service jika kesulitan menemukan
+                          pesanan.
+                        </li>
+                      </ul>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold text-gray-900 mb-2">
+                        Cara menemukan kode:
+                      </p>
+                      <ul className="space-y-1 text-gray-600">
+                        <li>
+                          • Lihat di halaman konfirmasi setelah membuat pesanan.
+                        </li>
+                        <li>
+                          • Cek pesan WhatsApp / SMS / email yang kami kirimkan.
+                        </li>
+                        <li>
+                          • Kode biasanya berbentuk kombinasi huruf & angka,
+                          misalnya BCB000088XI.
+                        </li>
+                      </ul>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -277,6 +348,11 @@ const CekPesanan = () => {
                             {order.customer_name || "-"}
                           </span>
                         </p>
+                        {order.order_code && (
+                          <p className="text-xs text-gray-400 mt-1 tracking-[0.25em]">
+                            {order.order_code}
+                          </p>
+                        )}
                       </div>
 
                       {/* RINGKASAN RUTE & LAYANAN */}

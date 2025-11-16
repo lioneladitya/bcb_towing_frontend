@@ -7,9 +7,16 @@ const StepKonfirmasi = ({
   kabupatenTujuanName,
   alamatAsal,
   alamatTujuan,
+  vehicleLabel, // optional: nama jenis kendaraan (bukan ID)
+  serviceLabel, // optional: nama jenis layanan (bukan ID)
 }) => {
+  // fallback kalau belum kirim label dari parent
+  const kendaraanText = vehicleLabel || formData.jenis_kendaraan || "-";
+  const layananText = serviceLabel || formData.jenis_pengiriman || "-";
+
   return (
     <div className="bg-white p-10 rounded-2xl shadow-xl border border-gray-100 transition-all duration-300">
+      {/* Header */}
       <div className="text-center mb-10">
         <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-green-100 to-emerald-100 rounded-full flex items-center justify-center">
           <span className="text-5xl">📋</span>
@@ -24,6 +31,7 @@ const StepKonfirmasi = ({
 
       {/* Ringkasan rute & layanan */}
       <div className="space-y-6 p-8 bg-gradient-to-br from-gray-50 to-blue-50 rounded-2xl border-2 border-gray-100 mb-8">
+        {/* Rute */}
         <div className="flex justify-between items-center py-3 border-b border-gray-200">
           <span className="font-semibold text-gray-600">Rute Pengiriman</span>
           <span className="font-bold text-gray-800 text-right">
@@ -31,32 +39,32 @@ const StepKonfirmasi = ({
           </span>
         </div>
 
+        {/* Alamat detail */}
         <div className="flex justify-between items-start py-3 border-b border-gray-200">
           <span className="font-semibold text-gray-600">Detail Alamat</span>
-          <span className="text-right text-sm text-gray-700">
+          <span className="text-right text-sm text-gray-700 max-w-xs">
             <span className="block">Asal: {alamatAsal || "-"}</span>
             <span className="block">Tujuan: {alamatTujuan || "-"}</span>
           </span>
         </div>
 
+        {/* Jenis Kendaraan */}
         <div className="flex justify-between items-center py-3 border-b border-gray-200">
-          <span className="font-semibold text-gray-600">
-            Jenis Kendaraan (ID)
-          </span>
+          <span className="font-semibold text-gray-600">Jenis Kendaraan</span>
           <span className="font-bold text-gray-800 text-right">
-            {formData.jenis_kendaraan || "-"}
+            {kendaraanText}
           </span>
         </div>
 
+        {/* Jenis Layanan */}
         <div className="flex justify-between items-center py-3 border-b border-gray-200">
-          <span className="font-semibold text-gray-600">
-            Jenis Layanan (ID)
-          </span>
+          <span className="font-semibold text-gray-600">Jenis Layanan</span>
           <span className="font-bold text-gray-800 text-right">
-            {formData.jenis_pengiriman || "-"}
+            {layananText}
           </span>
         </div>
 
+        {/* Asuransi */}
         <div className="flex justify-between items-center py-3 border-b border-gray-200">
           <span className="font-semibold text-gray-600">Opsi Asuransi</span>
           <span className="font-bold text-gray-800 text-right">
@@ -66,6 +74,7 @@ const StepKonfirmasi = ({
           </span>
         </div>
 
+        {/* Nilai kendaraan */}
         {formData.asuransi === "dengan" && formData.harga_kendaraan && (
           <div className="flex justify-between items-center py-3">
             <span className="font-semibold text-gray-600">Nilai Kendaraan</span>

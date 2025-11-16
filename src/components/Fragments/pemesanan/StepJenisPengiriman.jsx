@@ -11,7 +11,6 @@ const ServiceIcon = ({ serviceName, isSelected, className = "w-10 h-10" }) => {
   const getIconByName = () => {
     const name = serviceName.toLowerCase();
 
-    // Icon untuk Regular/Standard Delivery - Delivery Van
     if (
       name.includes("reguler") ||
       name.includes("standard") ||
@@ -34,7 +33,6 @@ const ServiceIcon = ({ serviceName, isSelected, className = "w-10 h-10" }) => {
       );
     }
 
-    // Icon untuk Express/Fast Delivery - Rocket
     if (
       name.includes("express") ||
       name.includes("cepat") ||
@@ -57,7 +55,6 @@ const ServiceIcon = ({ serviceName, isSelected, className = "w-10 h-10" }) => {
       );
     }
 
-    // Icon untuk Carrier/Trailer - Container Ship
     if (
       name.includes("carrier") ||
       name.includes("trailer") ||
@@ -80,7 +77,6 @@ const ServiceIcon = ({ serviceName, isSelected, className = "w-10 h-10" }) => {
       );
     }
 
-    // Icon untuk Same Day Delivery - Plane
     if (
       name.includes("same day") ||
       name.includes("hari ini") ||
@@ -103,7 +99,6 @@ const ServiceIcon = ({ serviceName, isSelected, className = "w-10 h-10" }) => {
       );
     }
 
-    // Icon untuk Cargo/Heavy Duty - Globe/Worldwide
     if (
       name.includes("cargo") ||
       name.includes("berat") ||
@@ -126,7 +121,6 @@ const ServiceIcon = ({ serviceName, isSelected, className = "w-10 h-10" }) => {
       );
     }
 
-    // Icon untuk Paket/Package - Gift Box
     if (
       name.includes("paket") ||
       name.includes("package") ||
@@ -149,7 +143,6 @@ const ServiceIcon = ({ serviceName, isSelected, className = "w-10 h-10" }) => {
       );
     }
 
-    // Default Icon - Navigation/Location
     return (
       <svg
         className={`${className} ${iconColor}`}
@@ -201,9 +194,12 @@ const StepJenisPengiriman = ({ formData, setFormData }) => {
   }, []);
 
   const handleSelect = (id) => {
+    const selected = services.find((s) => s.id === id);
+
     setFormData((prev) => ({
       ...prev,
-      jenis_pengiriman: id.toString(),
+      jenis_pengiriman: id.toString(), // ID untuk backend
+      jenis_pengiriman_nama: selected?.name || "", // NAMA untuk UI
     }));
   };
 

@@ -34,7 +34,8 @@ const StepJenisKendaraan = ({ formData, setFormData }) => {
 
     setFormData((prev) => ({
       ...prev,
-      jenis_kendaraan: selectedId,
+      jenis_kendaraan: selectedId, // ID untuk backend
+      jenis_kendaraan_nama: selectedVehicle?.name || "", // NAMA untuk UI
       harga_kendaraan: selectedVehicle?.base_price || "",
     }));
   };

@@ -17,6 +17,7 @@ import About from "./pages/landing/About.jsx";
 import Legalitas from "./pages/landing/Legalitas.jsx";
 import Contact from "./pages/landing/contactpage.jsx";
 import CekPesananPage from "./pages/landing/cekPesananPage.jsx";
+import PesananSuksesPage from "./pages/landing/pesananSuksesPage.jsx";
 
 // Inisialisasi AOS (Animate On Scroll)
 AOS.init({
@@ -68,8 +69,16 @@ const router = createBrowserRouter([
     element: <CekPesananPage />,
     errorElement: <ErrorPage />,
   },
-
-
+  {
+    path: "/pesanan/sukses",
+    element: <PesananSuksesPage />,
+    errorElement: <ErrorPage />,
+  },
+  // {
+  //   path: "/register",
+  //   element: <RegisterPage />,
+  //   errorElement: <ErrorPage />,
+  // },
 ]);
 
 // Render aplikasi
