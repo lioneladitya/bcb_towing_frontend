@@ -1,14 +1,12 @@
-import React from "react"; 
+import React from "react";
+import AuthLayout from "../components/Layouts/AuthLayout";
 import FormRegister from "../components/Fragments/FormRegister";
-import AuthLayoutReusable from "../components/Layouts/AuthLayout";
 
 const RegisterPage = () => {
   return (
-    <div>
-      <AuthLayoutReusable title="UPT PUSKESMAS SUKABUMI" type="register">
-        <FormRegister/>
-      </AuthLayoutReusable>
-    </div>
+    <AuthLayout type="register">
+      <FormRegister />
+    </AuthLayout>
   );
 };
 

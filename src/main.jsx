@@ -19,7 +19,10 @@ import Contact from "./pages/landing/contactpage.jsx";
 import CekPesananPage from "./pages/landing/cekPesananPage.jsx";
 import PesananSuksesPage from "./pages/landing/pesananSuksesPage.jsx";
 
-// Inisialisasi AOS (Animate On Scroll)
+// Import admin routes config
+import adminRoutes from "./admin/routes/adminRoutes.jsx";
+
+// Inisialisasi AOS
 AOS.init({
   duration: 800,
   once: true,
@@ -27,7 +30,7 @@ AOS.init({
   offset: 100,
 });
 
-// Daftarkan semua rute (halaman) Anda di sini
+// Router
 const router = createBrowserRouter([
   {
     path: "/",
@@ -37,6 +40,11 @@ const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginPage />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: "/register",
+    element: <RegisterPage />,
     errorElement: <ErrorPage />,
   },
   {
@@ -60,7 +68,7 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-    path: "/contact", // ✅ Disarankan lowercase untuk konsistensi
+    path: "/contact",
     element: <Contact />,
     errorElement: <ErrorPage />,
   },
@@ -74,14 +82,11 @@ const router = createBrowserRouter([
     element: <PesananSuksesPage />,
     errorElement: <ErrorPage />,
   },
-  // {
-  //   path: "/register",
-  //   element: <RegisterPage />,
-  //   errorElement: <ErrorPage />,
-  // },
+
+  // Spread admin routes di sini
+  ...adminRoutes,
 ]);
 
-// Render aplikasi
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <RouterProvider router={router} />

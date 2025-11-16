@@ -1,14 +1,12 @@
-import React from "react"; 
-import FormLogin from "../components/Fragments/FormLogin.jsx";
-import AuthLayoutReusable from "../components/Layouts/AuthLayout";
+import React from "react";
+import AuthLayout from "../components/Layouts/AuthLayout";
+import FormLogin from "../components/Fragments/FormLogin";
 
 const LoginPage = () => {
   return (
-    <div>
-      <AuthLayoutReusable title="BCB TOWING" type="login">
-        <FormLogin/>
-      </AuthLayoutReusable>
-    </div>
+    <AuthLayout type="login">
+      <FormLogin />
+    </AuthLayout>
   );
 };
 

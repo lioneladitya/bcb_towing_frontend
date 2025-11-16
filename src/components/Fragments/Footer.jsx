@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, memo } from "react";
 import { motion } from "framer-motion";
 import {
   FaFacebookF,
@@ -17,7 +17,9 @@ import {
   FaArrowUp,
 } from "react-icons/fa";
 import BackgroundBlob from "../Elements/Background/BackgroundBlob";
-const MotionWrapper = ({ children, delay = 0, className = "" }) => (
+
+// Memoized wrapper to prevent unnecessary re-renders
+const MotionWrapper = memo(({ children, delay = 0, className = "" }) => (
   <motion.div
     initial={{ opacity: 0, y: 10 }}
     whileInView={{ opacity: 1, y: 0 }}
@@ -27,12 +29,104 @@ const MotionWrapper = ({ children, delay = 0, className = "" }) => (
   >
     {children}
   </motion.div>
-);
+));
+
+// Memoized service card component
+const ServiceCard = memo(({ service, index }) => (
+  <MotionWrapper delay={index * 0.1}>
+    <motion.div
+      className="relative group cursor-pointer"
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.98 }}
+    >
+      <div className="flex items-center gap-4 p-4 bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
+        <motion.div
+          className={`absolute inset-0 bg-gradient-to-br ${service.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
+        />
+        <motion.div
+          className={`bg-gradient-to-br ${service.color} p-3 rounded-full relative z-10`}
+          whileHover={{ rotate: 360 }}
+          transition={{ duration: 0.6 }}
+        >
+          <service.icon className="text-2xl text-white" />
+        </motion.div>
+        <div className="relative z-10">
+          <motion.h4
+            className="font-bold text-slate-800"
+            initial={{ x: 0 }}
+            whileHover={{ x: 5 }}
+          >
+            {service.title}
+          </motion.h4>
+          <p className="text-sm text-slate-600">{service.desc}</p>
+        </div>
+      </div>
+    </motion.div>
+  </MotionWrapper>
+));
+
+// Memoized social media button
+const SocialButton = memo(({ social, index }) => (
+  <motion.a
+    href={social.href}
+    target={social.target}
+    rel={social.rel}
+    className={`${social.bg} ${social.color} text-white p-3 rounded-lg transition-colors`}
+    whileHover={{ scale: 1.2, rotate: 10 }}
+    whileTap={{ scale: 0.9 }}
+  >
+    <social.icon />
+  </motion.a>
+));
+
+// Memoized link item
+const LinkItem = memo(({ item, index }) => (
+  <motion.li whileHover={{ x: 5 }}>
+    <a
+      href="#"
+      className="text-slate-600 hover:text-blue-600 transition-colors flex items-center gap-2 group"
+    >
+      <motion.span
+        className="w-1.5 h-1.5 bg-blue-600 rounded-full"
+        whileHover={{ scale: 1.5 }}
+      />
+      <span className="relative">
+        {item}
+        <motion.span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 group-hover:w-full transition-all duration-300" />
+      </span>
+    </a>
+  </motion.li>
+));
+
+// Memoized contact item
+const ContactItem = memo(({ contact, index }) => (
+  <motion.li
+    className="flex items-start gap-3 group cursor-pointer"
+    whileHover={{ x: 5 }}
+  >
+    <motion.div
+      className="bg-blue-100 p-2 rounded-lg mt-0.5 group-hover:bg-blue-200 transition-colors"
+      whileHover={{ rotate: 360, scale: 1.1 }}
+      transition={{ duration: 0.5 }}
+    >
+      <contact.icon className="text-blue-600" />
+    </motion.div>
+    <div>
+      <p className="font-semibold text-slate-800 mb-1">{contact.title}</p>
+      <p className="text-slate-600">{contact.text}</p>
+      {contact.extra && (
+        <p className="text-xs text-green-600 font-semibold mt-1">
+          {contact.extra}
+        </p>
+      )}
+    </div>
+  </motion.li>
+));
 
 const Footer = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
-  // Load Montserrat font
+  // Load Montserrat font once
   useEffect(() => {
     const link = document.createElement("link");
     link.href =
@@ -45,10 +139,12 @@ const Footer = () => {
     };
   }, []);
 
-  const scrollToTop = () => {
+  // Memoized scroll handler
+  const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  }, []);
 
+  // Move static data outside component or use useMemo
   const serviceHighlights = [
     {
       icon: FaTruck,
@@ -119,12 +215,53 @@ const Footer = () => {
     },
   ];
 
+  const quickLinks = [
+    "Home",
+    "Pemesanan",
+    "Cek Pemesanan",
+    "Bengkel",
+    "Tentang Kami",
+  ];
+
+  const services = [
+    "Derek Mobil",
+    "Derek Alat Mini",
+    "Bantuan Darurat",
+    "Layanan Antar Jemput",
+    "Kemitraan",
+  ];
+
+  const contactInfo = [
+    {
+      icon: FaMapMarkerAlt,
+      title: "Alamat",
+      text: "Jl. Ryacudu, Harapan Jaya, Kec. Sukarame, Kota Bandar Lampung, Lampung 35131",
+    },
+    {
+      icon: FaPhoneAlt,
+      title: "Telepon",
+      text: "+62 821-8365-1773",
+    },
+    {
+      icon: FaEnvelope,
+      title: "Email",
+      text: "info@bcbtowing.co.id",
+    },
+    {
+      icon: FaClock,
+      title: "Jam Operasional",
+      text: "24 Jam / 7 Hari",
+      extra: "● Siaga Setiap Saat",
+    },
+  ];
+
+  const footerLinks = ["Kebijakan Privasi", "Syarat & Ketentuan", "Legalitas"];
+
   return (
     <footer
       className="bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 text-slate-700 relative overflow-hidden"
       style={{ fontFamily: "Montserrat, sans-serif" }}
     >
-      {/* Background Blob Component */}
       <BackgroundBlob />
 
       {/* Top Section - Services Highlight */}
@@ -132,39 +269,7 @@ const Footer = () => {
         <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {serviceHighlights.map((service, index) => (
-              <MotionWrapper key={index} delay={index * 0.1}>
-                <motion.div
-                  className="relative group cursor-pointer"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <div className="flex items-center gap-4 p-4 bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
-                    {/* Hover Background Effect */}
-                    <motion.div
-                      className={`absolute inset-0 bg-gradient-to-br ${service.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
-                    />
-
-                    <motion.div
-                      className={`bg-gradient-to-br ${service.color} p-3 rounded-full relative z-10`}
-                      whileHover={{ rotate: 360 }}
-                      transition={{ duration: 0.6 }}
-                    >
-                      <service.icon className="text-2xl text-white" />
-                    </motion.div>
-
-                    <div className="relative z-10">
-                      <motion.h4
-                        className="font-bold text-slate-800"
-                        initial={{ x: 0 }}
-                        whileHover={{ x: 5 }}
-                      >
-                        {service.title}
-                      </motion.h4>
-                      <p className="text-sm text-slate-600">{service.desc}</p>
-                    </div>
-                  </div>
-                </motion.div>
-              </MotionWrapper>
+              <ServiceCard key={index} service={service} index={index} />
             ))}
           </div>
         </div>
@@ -173,198 +278,92 @@ const Footer = () => {
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 py-12 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-          {/* Company Info - 4 columns */}
+          {/* Company Info */}
           <MotionWrapper className="md:col-span-4" delay={0.2}>
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <div className="flex items-center space-x-3 mb-4">
-                <motion.img
-                  src="/images/logo_bcb1.png"
-                  alt="logo"
-                  className="h-14 w-auto object-contain"
-                  style={{ mixBlendMode: "multiply" }}
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                />
-                <motion.h2
-                  className="text-2xl md:text-3xl font-black tracking-tight leading-none"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, #1e3a8a 0%, #0ea5e9 50%, #06b6d4 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    backgroundClip: "text",
-                    letterSpacing: "-0.02em",
-                    textShadow:
-                      "0 0 1px rgba(0, 0, 0, 0.15), 0.5px 0.5px 0 rgba(0, 0, 0, 0.1), -0.5px -0.5px 0 rgba(0, 0, 0, 0.1)",
-                  }}
-                  whileHover={{ scale: 1.05 }}
-                >
-                  BCB TOWING
-                </motion.h2>
+            <div className="flex items-center space-x-3 mb-4">
+              <motion.img
+                src="/images/logo_bcb1.png"
+                alt="logo"
+                className="h-14 w-auto object-contain"
+                style={{ mixBlendMode: "multiply" }}
+                whileHover={{ scale: 1.1, rotate: 5 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              />
+              <motion.h2
+                className="text-2xl md:text-3xl font-black tracking-tight leading-none"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #1e3a8a 0%, #0ea5e9 50%, #06b6d4 100%)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                  letterSpacing: "-0.02em",
+                  textShadow:
+                    "0 0 1px rgba(0, 0, 0, 0.15), 0.5px 0.5px 0 rgba(0, 0, 0, 0.1), -0.5px -0.5px 0 rgba(0, 0, 0, 0.1)",
+                }}
+                whileHover={{ scale: 1.05 }}
+              >
+                BCB TOWING
+              </motion.h2>
+            </div>
+            <p className="mb-4">
+              BCB Towing adalah jasa derek kendaraan terbaik yang tersebar di
+              seluruh Indonesia. Kami cepat, murah dan profesional. Layanan
+              penarikan terbaik untuk kebutuhan Anda.
+            </p>
+            <div>
+              <h4 className="font-semibold text-slate-800 mb-3">Ikuti Kami</h4>
+              <div className="flex space-x-3">
+                {socialMedia.map((social, index) => (
+                  <SocialButton key={index} social={social} index={index} />
+                ))}
               </div>
-              <p className="mb-4">
-                BCB Towing adalah jasa derek kendaraan terbaik yang tersebar di
-                seluruh Indonesia. Kami cepat, murah dan profesional. Layanan
-                penarikan terbaik untuk kebutuhan Anda.
-              </p>
-              {/* Social Media */}
-              <div>
-                <h4 className="font-semibold text-slate-800 mb-3">
-                  Ikuti Kami
-                </h4>
-                <div className="flex space-x-3">
-                  {socialMedia.map((social, index) => (
-                    <motion.a
-                      key={index}
-                      href={social.href}
-                      target={social.target}
-                      rel={social.rel}
-                      className={`${social.bg} ${social.color} text-white p-3 rounded-lg transition-colors`}
-                      whileHover={{ scale: 1.2, rotate: 10 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      <social.icon />
-                    </motion.a>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
+            </div>
           </MotionWrapper>
 
-          {/* Quick Links - 2 columns */}
+          {/* Quick Links */}
           <MotionWrapper className="md:col-span-2" delay={0.3}>
             <h3 className="font-bold text-slate-800 mb-4 text-lg">
               AKSES CEPAT
             </h3>
             <ul className="space-y-3 text-sm">
-              {[
-                "Home",
-                "Pemesanan",
-                "Cek Pemesanan",
-                "Bengkel",
-                "Tentang Kami",
-              ].map((item, index) => (
-                <motion.li key={index} whileHover={{ x: 5 }}>
-                  <a
-                    href="#"
-                    className="text-slate-600 hover:text-blue-600 transition-colors flex items-center gap-2 group"
-                  >
-                    <motion.span
-                      className="w-1.5 h-1.5 bg-blue-600 rounded-full"
-                      whileHover={{ scale: 1.5 }}
-                    />
-                    <span className="relative">
-                      {item}
-                      <motion.span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 group-hover:w-full transition-all duration-300" />
-                    </span>
-                  </a>
-                </motion.li>
+              {quickLinks.map((item, index) => (
+                <LinkItem key={index} item={item} index={index} />
               ))}
             </ul>
           </MotionWrapper>
 
-          {/* Services - 2 columns */}
+          {/* Services */}
           <MotionWrapper className="md:col-span-2" delay={0.4}>
             <h3 className="font-bold text-slate-800 mb-4 text-lg">LAYANAN</h3>
             <ul className="space-y-3 text-sm">
-              {[
-                "Derek Mobil",
-                "Derek Alat Mini",
-                "Bantuan Darurat",
-                "Layanan Antar Jemput",
-                "Kemitraan",
-              ].map((item, index) => (
-                <motion.li key={index} whileHover={{ x: 5 }}>
-                  <a
-                    href="#"
-                    className="text-slate-600 hover:text-blue-600 transition-colors flex items-center gap-2 group"
-                  >
-                    <motion.span
-                      className="w-1.5 h-1.5 bg-blue-600 rounded-full"
-                      whileHover={{ scale: 1.5 }}
-                    />
-                    <span className="relative">
-                      {item}
-                      <motion.span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 group-hover:w-full transition-all duration-300" />
-                    </span>
-                  </a>
-                </motion.li>
+              {services.map((item, index) => (
+                <LinkItem key={index} item={item} index={index} />
               ))}
             </ul>
           </MotionWrapper>
 
-          {/* Contact Info - 4 columns */}
+          {/* Contact Info */}
           <MotionWrapper className="md:col-span-4" delay={0.5}>
             <h3 className="font-bold text-slate-800 mb-4 text-lg">
               HUBUNGI KAMI
             </h3>
             <ul className="space-y-4 text-sm">
-              {[
-                {
-                  icon: FaMapMarkerAlt,
-                  title: "Alamat",
-                  text: "Jl. Ryacudu, Harapan Jaya, Kec. Sukarame, Kota Bandar Lampung, Lampung 35131",
-                },
-                {
-                  icon: FaPhoneAlt,
-                  title: "Telepon",
-                  text: "+62 821-8365-1773",
-                },
-                {
-                  icon: FaEnvelope,
-                  title: "Email",
-                  text: "info@bcbtowing.co.id",
-                },
-                {
-                  icon: FaClock,
-                  title: "Jam Operasional",
-                  text: "24 Jam / 7 Hari",
-                  extra: "● Siaga Setiap Saat",
-                },
-              ].map((contact, index) => (
-                <motion.li
-                  key={index}
-                  className="flex items-start gap-3 group cursor-pointer"
-                  whileHover={{ x: 5 }}
-                >
-                  <motion.div
-                    className="bg-blue-100 p-2 rounded-lg mt-0.5 group-hover:bg-blue-200 transition-colors"
-                    whileHover={{ rotate: 360, scale: 1.1 }}
-                    transition={{ duration: 0.5 }}
-                  >
-                    <contact.icon className="text-blue-600" />
-                  </motion.div>
-                  <div>
-                    <p className="font-semibold text-slate-800 mb-1">
-                      {contact.title}
-                    </p>
-                    <p className="text-slate-600">{contact.text}</p>
-                    {contact.extra && (
-                      <p className="text-xs text-green-600 font-semibold mt-1">
-                        {contact.extra}
-                      </p>
-                    )}
-                  </div>
-                </motion.li>
+              {contactInfo.map((contact, index) => (
+                <ContactItem key={index} contact={contact} index={index} />
               ))}
             </ul>
           </MotionWrapper>
         </div>
       </div>
 
-      {/* CTA Section with Copyright */}
+      {/* CTA Section */}
       <motion.div
         className="bg-slate-900 relative overflow-hidden"
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
       >
-        {/* Subtle Background Pattern */}
         <div
           className="absolute inset-0 opacity-5"
           style={{
@@ -375,7 +374,6 @@ const Footer = () => {
         />
 
         <div className="max-w-7xl mx-auto px-4 py-8 relative z-10">
-          {/* CTA Content */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
             <div className="text-white">
               <h3 className="text-2xl font-bold mb-2">
@@ -426,19 +424,17 @@ const Footer = () => {
                 reserved.
               </p>
               <div className="flex gap-6">
-                {["Kebijakan Privasi", "Syarat & Ketentuan", "Legalitas"].map(
-                  (item, index) => (
-                    <motion.a
-                      key={index}
-                      href="#"
-                      className="text-slate-500 hover:text-white transition-colors relative group"
-                      whileHover={{ y: -2 }}
-                    >
-                      {item}
-                      <motion.span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 group-hover:w-full transition-all duration-300" />
-                    </motion.a>
-                  )
-                )}
+                {footerLinks.map((item, index) => (
+                  <motion.a
+                    key={index}
+                    href="#"
+                    className="text-slate-500 hover:text-white transition-colors relative group"
+                    whileHover={{ y: -2 }}
+                  >
+                    {item}
+                    <motion.span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 group-hover:w-full transition-all duration-300" />
+                  </motion.a>
+                ))}
               </div>
             </motion.div>
           </div>
@@ -464,4 +460,4 @@ const Footer = () => {
   );
 };
 
-export default Footer;
+export default memo(Footer);
