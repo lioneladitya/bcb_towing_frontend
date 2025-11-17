@@ -53,14 +53,23 @@ function LegalitasContent() {
     },
   ];
 
+  const waLink =
+    "https://api.whatsapp.com/send/?phone=6289630495291&text&type=phone_number&app_absent=0";
+
   return (
-    <div className="min-h-screen bg-white py-16 px-6 sm:px-10">
+    <div
+      className="
+        min-h-screen
+        bg-gradient-to-br from-slate-900 via-sky-900 to-slate-800
+        py-16 px-6 sm:px-10
+      "
+    >
       {/* Header */}
       <div className="max-w-7xl mx-auto text-center mb-16">
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-6">
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-sky-500/10 border border-sky-400/40 rounded-full mb-6">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className="h-8 w-8 text-blue-600"
+            className="h-8 w-8 text-sky-300"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -73,14 +82,14 @@ function LegalitasContent() {
             />
           </svg>
         </div>
-        <h1 className="text-4xl font-bold text-gray-800 mb-4">
+        <h1 className="text-4xl font-bold text-sky-100 mb-4">
           Legalitas Perusahaan
         </h1>
-        <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+        <p className="text-lg text-slate-100/85 max-w-3xl mx-auto">
           Indo Towing adalah perusahaan jasa derek kendaraan yang telah
           terdaftar secara resmi dan memenuhi seluruh persyaratan hukum di
-          Indonesia. Berikut dokumen legalitas kami yang dapat diverifikasi
-          secara publik.
+          Indonesia. Berikut dokumen legalitas yang dapat diverifikasi secara
+          publik.
         </p>
       </div>
 
@@ -90,10 +99,17 @@ function LegalitasContent() {
           {legalDocuments.map((doc) => (
             <div
               key={doc.id}
-              className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition"
+              className="
+                bg-white/10 rounded-xl overflow-hidden
+                border border-white/15
+                shadow-lg shadow-slate-900/50
+                backdrop-blur
+                hover:bg-white/15 hover:border-sky-400/60
+                transition
+              "
             >
               {/* Gambar Dokumen */}
-              <div className="h-48 bg-gray-100 flex items-center justify-center">
+              <div className="h-48 bg-slate-900/40 flex items-center justify-center">
                 <img
                   src={doc.image}
                   alt={doc.title}
@@ -109,17 +125,26 @@ function LegalitasContent() {
 
               {/* Konten */}
               <div className="p-6">
-                <h3 className="text-xl font-bold text-gray-800 mb-2">
+                <h3 className="text-xl font-bold text-sky-100 mb-2">
                   {doc.title}
                 </h3>
-                <p className="text-gray-600 text-sm mb-3">{doc.description}</p>
-                <p className="text-xs font-medium text-green-600">
+                <p className="text-slate-100/85 text-sm mb-3">
+                  {doc.description}
+                </p>
+                <p className="text-xs font-medium text-emerald-400">
                   {doc.validUntil}
                 </p>
 
                 <button
                   onClick={() => alert("Fitur unduh belum aktif.")}
-                  className="mt-4 w-full py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 transition"
+                  className="
+                    mt-4 w-full py-2
+                    bg-slate-900/60 text-sky-100
+                    rounded-lg text-sm font-medium
+                    border border-sky-500/50
+                    hover:bg-slate-900 hover:border-sky-300
+                    transition
+                  "
                 >
                   Lihat / Unduh Dokumen
                 </button>
@@ -131,17 +156,39 @@ function LegalitasContent() {
 
       {/* Info Tambahan */}
       <div className="max-w-7xl mx-auto mt-16 text-center">
-        <div className="bg-blue-50 p-6 rounded-xl border border-blue-100">
-          <h3 className="text-xl font-bold text-blue-800 mb-2">
+        <div
+          className="
+            bg-slate-900/60
+            p-6 rounded-xl
+            border border-sky-400/50
+            backdrop-blur
+          "
+        >
+          <h3 className="text-xl font-bold text-sky-100 mb-2">
             Butuh Verifikasi Resmi?
           </h3>
-          <p className="text-gray-700 mb-4">
+          <p className="text-slate-100/85 mb-4">
             Anda dapat menghubungi kami langsung untuk verifikasi dokumen
             legalitas atau mengajukan permohonan kerja sama resmi.
           </p>
-          <button className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition">
+
+          {/* Tombol ke WhatsApp */}
+          <a
+            href={waLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="
+              inline-block
+              px-6 py-2
+              bg-sky-500 text-white
+              rounded-lg font-medium text-sm
+              hover:bg-sky-600
+              shadow-md shadow-sky-900/50
+              transition
+            "
+          >
             Hubungi Tim Legal
-          </button>
+          </a>
         </div>
       </div>
     </div>
