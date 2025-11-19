@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback, memo } from "react";
-import { motion } from "framer-motion";
+import React, { useState, useEffect, useCallback, memo, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   FaFacebookF,
   FaInstagram,
@@ -125,6 +125,8 @@ const ContactItem = memo(({ contact, index }) => (
 
 const Footer = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [hasPassedGallery, setHasPassedGallery] = useState(false);
+  const galleryObserverRef = useRef(null);
 
   // Load Montserrat font once
   useEffect(() => {
@@ -139,12 +141,62 @@ const Footer = () => {
     };
   }, []);
 
+  // IntersectionObserver untuk deteksi gallery section
+  useEffect(() => {
+    const galleryElement = document.querySelector(
+      "#gallery, [data-gallery], .gallery-section"
+    );
+
+    if (!galleryElement) {
+      console.warn(
+        'Gallery element tidak ditemukan. Pastikan ada elemen dengan id="gallery", data-gallery, atau class="gallery-section"'
+      );
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // Cek apakah sudah melewati gallery (gallery berada di atas viewport)
+        const rect = entry.boundingClientRect;
+        const isAboveViewport = rect.bottom < 0;
+
+        if (entry.isIntersecting) {
+          // Gallery sedang terlihat
+          setHasPassedGallery(true);
+        } else if (isAboveViewport) {
+          // Gallery sudah melewati viewport (di atas)
+          setHasPassedGallery(true);
+        } else {
+          // Gallery masih di bawah viewport (belum sampai)
+          setHasPassedGallery(false);
+        }
+      },
+      {
+        threshold: 0,
+        rootMargin: "0px",
+      }
+    );
+
+    observer.observe(galleryElement);
+    galleryObserverRef.current = observer;
+
+    return () => {
+      if (galleryObserverRef.current) {
+        galleryObserverRef.current.disconnect();
+      }
+    };
+  }, []);
+
+  // Update showScrollTop berdasarkan hasPassedGallery
+  useEffect(() => {
+    setShowScrollTop(hasPassedGallery);
+  }, [hasPassedGallery]);
+
   // Memoized scroll handler
   const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  // Move static data outside component or use useMemo
   const serviceHighlights = [
     {
       icon: FaTruck,
@@ -442,20 +494,25 @@ const Footer = () => {
       </motion.div>
 
       {/* Scroll to Top Button */}
-      <motion.button
-        onClick={scrollToTop}
-        className="fixed bottom-8 right-8 bg-blue-600 text-white p-4 rounded-full shadow-lg z-50"
-        initial={{ opacity: 0, scale: 0 }}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{
-          scale: 1.1,
-          boxShadow: "0 10px 30px rgba(37, 99, 235, 0.4)",
-        }}
-        whileTap={{ scale: 0.9 }}
-        transition={{ duration: 0.3 }}
-      >
-        <FaArrowUp />
-      </motion.button>
+      <AnimatePresence>
+        {showScrollTop && (
+          <motion.button
+            onClick={scrollToTop}
+            className="fixed bottom-8 right-8 bg-blue-600 text-white p-4 rounded-full shadow-lg z-50"
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0 }}
+            whileHover={{
+              scale: 1.1,
+              boxShadow: "0 10px 30px rgba(37, 99, 235, 0.4)",
+            }}
+            whileTap={{ scale: 0.9 }}
+            transition={{ duration: 0.3 }}
+          >
+            <FaArrowUp />
+          </motion.button>
+        )}
+      </AnimatePresence>
     </footer>
   );
 };

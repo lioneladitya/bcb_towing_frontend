@@ -81,14 +81,14 @@ const Contact = () => {
     {
       icon: Users,
       title: "Tim Profesional",
-      value: "50+",
+      value: "5+",
       description: "Operator Berpengalaman",
       gradient: "from-purple-600 to-pink-600",
     },
     {
       icon: Shield,
       title: "Armada Siap",
-      value: "30+",
+      value: "5+",
       description: "Unit Towing Modern",
       gradient: "from-green-600 to-teal-600",
     },
@@ -351,7 +351,7 @@ const Contact = () => {
             <Shield className="w-5 h-5 text-green-600" />
             <span className="text-gray-700 font-semibold">
               Terpercaya oleh{" "}
-              <span className="text-blue-600 font-bold">10,000+</span>{" "}
+              <span className="text-blue-600 font-bold">1.000+</span>{" "}
               Pelanggan
             </span>
           </div>

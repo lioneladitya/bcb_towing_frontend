@@ -42,7 +42,10 @@ const Gallery = ({ images = [] }) => {
 
   if (!images || images.length === 0) {
     return (
-      <div className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50">
+      <div
+        id="gallery"
+        className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50"
+      >
         <BackgroundBlob />
         <MotionWrapper>
           <div className="text-center relative z-10">
@@ -86,7 +89,10 @@ const Gallery = ({ images = [] }) => {
   };
 
   return (
-    <div className="relative py-20 px-4 overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50">
+    <div
+      id="gallery"
+      className="relative py-20 px-4 overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50"
+    >
       <BackgroundBlob />
       <div className="relative z-10 max-w-7xl mx-auto">
         <MotionWrapper delay={0}>
@@ -97,9 +103,6 @@ const Gallery = ({ images = [] }) => {
             </div>
             <h2 className="text-5xl md:text-6xl font-bold text-gray-900 mb-5 tracking-tight">
               Galeri{" "}
-              <span className="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
-                BCB Towing
-              </span>
             </h2>
             <p className="text-gray-600 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
               Dokumentasi layanan towing terpercaya dan profesional untuk

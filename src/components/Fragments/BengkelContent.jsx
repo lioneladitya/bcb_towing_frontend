@@ -1,11 +1,44 @@
 // src/components/Bengkel/BengkelContent.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import BackgroundBlob from "../Elements/Background/BackgroundBlob";
+import { Wrench } from "lucide-react";
+
+const MotionWrapper = ({ children, delay = 0, className = "" }) => {
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsVisible(true), delay);
+    return () => clearTimeout(timer);
+  }, [delay]);
+
+  return (
+    <div
+      className={`transition-all duration-1000 ease-out ${
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-16"
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
 
 function BengkelContent() {
   const [selectedBengkel, setSelectedBengkel] = useState(null);
-  const [visibleCount, setVisibleCount] = useState(4); // awalnya tampil 4 bengkel
+  const [visibleCount, setVisibleCount] = useState(4);
 
-  // Data bengkel (6 bengkel total)
+  // Load Montserrat font
+  useEffect(() => {
+    const link = document.createElement("link");
+    link.href =
+      "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap";
+    link.rel = "stylesheet";
+    document.head.appendChild(link);
+
+    return () => {
+      if (document.head.contains(link)) document.head.removeChild(link);
+    };
+  }, []);
+
   const bengkelList = [
     {
       id: 1,
@@ -82,8 +115,7 @@ function BengkelContent() {
         "Dokter Mobil Lampung dikenal sebagai salah satu bengkel spesialis perawatan mobil modern dengan layanan tune up, ganti oli, service AC, radiator, rem, dan berbagai paket perawatan. Service di Dokter Mobil, Pasti Beres!",
       image: "/images/6content.jpg",
       buttonLabel: "Selengkapnya",
-      openHours:
-        "Senin – Sabtu 09.00 – 21.00, Minggu 10.00 – 21.00",
+      openHours: "Senin – Sabtu 09.00 – 21.00, Minggu 10.00 – 21.00",
       phone: "0878 3169 8245",
       address: "Jl. Teuku Umar No.64a, Bandar Lampung 35132",
       mapsUrl: "https://maps.app.goo.gl/BWa3AcgEyod9qiHj7",
@@ -92,197 +124,175 @@ function BengkelContent() {
 
   const handleOpenModal = (item) => {
     setSelectedBengkel(item);
+    document.body.style.overflow = "hidden";
   };
 
   const handleCloseModal = () => {
     setSelectedBengkel(null);
+    document.body.style.overflow = "unset";
   };
 
   const handleShowMore = () => {
-    setVisibleCount(bengkelList.length); // tampilkan semua (1–6)
+    setVisibleCount(bengkelList.length);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-sky-900 to-slate-800 py-10">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Judul Halaman */}
-        <div className="mb-10 text-center text-white">
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
-            Rekomendasi Bengkel Mobil di Bandar Lampung
-          </h1>
-          <p className="mt-3 text-sky-100 text-sm md:text-base max-w-2xl mx-auto">
-            Pilihan bengkel dan dealer mobil dengan layanan servis, body repair,
-            dan perawatan berkala yang bisa kamu pertimbangkan di Bandar Lampung.
-          </p>
-        </div>
+    <div
+      className="relative py-20 px-4 overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50"
+      style={{ fontFamily: "Montserrat, sans-serif" }}
+    >
+      <BackgroundBlob />
+
+      <div className="relative z-10 max-w-7xl mx-auto">
+        {/* Header */}
+        <MotionWrapper delay={0}>
+          <div className="text-center mb-20">
+            <div className="inline-flex items-center gap-2.5 bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-600 px-5 py-2.5 rounded-full text-sm font-semibold mb-6 shadow-sm border border-blue-200/50">
+              <Wrench className="w-4 h-4" />
+              REKOMENDASI BENGKEL
+            </div>
+            <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-5 tracking-tight">
+              Bengkel Mobil di{" "}
+              <span className="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+                Bandar Lampung
+              </span>
+            </h1>
+            <p className="text-gray-600 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+              Pilihan bengkel dan dealer mobil dengan layanan servis, body
+              repair, dan perawatan berkala terbaik di Bandar Lampung
+            </p>
+          </div>
+        </MotionWrapper>
 
         {/* List Bengkel */}
-        <div className="space-y-6">
-          {bengkelList.slice(0, visibleCount).map((item) => (
-            <div
-              key={item.id}
-              className="
-                flex flex-col md:flex-row items-start gap-6
-                p-6 rounded-2xl
-                bg-white/10 border border-white/10
-                shadow-lg shadow-sky-900/40
-                backdrop-blur-md
-                hover:bg-white/15 hover:border-sky-400/60
-                transition
-              "
-            >
-              {/* Kolom Kiri */}
-              <div className="md:w-2/3 space-y-3">
-                <h3 className="text-xl md:text-2xl font-semibold text-sky-100">
-                  {item.title}
-                </h3>
-                <p className="text-slate-100/80 leading-relaxed line-clamp-3">
-                  {item.description}
-                </p>
-                <button
-                  onClick={() => handleOpenModal(item)}
-                  className="
-                    inline-flex items-center gap-2
-                    px-4 py-2 rounded-full text-sm font-medium
-                    bg-sky-500 hover:bg-sky-600
-                    text-white shadow-md shadow-sky-900/40
-                    transition
-                  "
-                >
-                  {item.buttonLabel}
-                  <span className="text-xs">➜</span>
-                </button>
-              </div>
+        <div className="space-y-6 mb-12">
+          {bengkelList.slice(0, visibleCount).map((item, index) => (
+            <MotionWrapper key={item.id} delay={100 + index * 60}>
+              <div className="flex flex-col md:flex-row items-start gap-6 p-6 rounded-2xl bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                {/* Kolom Kiri */}
+                <div className="md:w-2/3 space-y-3">
+                  <h3 className="text-xl md:text-2xl font-bold text-gray-900">
+                    {item.title}
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed line-clamp-3">
+                    {item.description}
+                  </p>
+                  <button
+                    onClick={() => handleOpenModal(item)}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white shadow-md hover:shadow-lg transition-all"
+                  >
+                    {item.buttonLabel}
+                    <span className="text-xs">→</span>
+                  </button>
+                </div>
 
-              {/* Kolom Kanan: Gambar */}
-              <div className="md:w-1/3 flex justify-center md:justify-end">
-                <div className="bg-slate-900/40 rounded-2xl p-4 border border-white/10">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="w-full max-w-[160px] h-auto object-contain drop-shadow-md"
-                  />
+                {/* Kolom Kanan: Gambar */}
+                <div className="md:w-1/3 flex justify-center md:justify-end">
+                  <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-4 border border-gray-100">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full max-w-[160px] h-auto object-contain"
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
+            </MotionWrapper>
           ))}
         </div>
 
-        {/* Tombol Lebih Banyak: hanya muncul kalau belum tampil semua */}
+        {/* Tombol Lebih Banyak */}
         {visibleCount < bengkelList.length && (
-          <div className="mt-10 flex justify-center">
-            <button
-              onClick={handleShowMore}
-              className="
-                px-6 py-2 text-sm rounded-full font-medium
-                bg-slate-900/60 text-sky-100
-                border border-sky-500/60
-                hover:bg-slate-900 hover:border-sky-300
-                shadow-md shadow-sky-900/40
-                transition
-              "
-            >
-              Lebih Banyak
-            </button>
-          </div>
+          <MotionWrapper delay={500}>
+            <div className="flex justify-center">
+              <button
+                onClick={handleShowMore}
+                className="px-8 py-3 text-sm rounded-lg font-semibold bg-white text-blue-600 border-2 border-blue-600 hover:bg-blue-50 shadow-md hover:shadow-lg transition-all"
+              >
+                Tampilkan Lebih Banyak
+              </button>
+            </div>
+          </MotionWrapper>
         )}
       </div>
 
       {/* MODAL DETAIL BENGKEL */}
       {selectedBengkel && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+          onClick={handleCloseModal}
+        >
           <div
-            className="
-              bg-gradient-to-br from-slate-900 via-slate-800 to-sky-900
-              border border-sky-500/50
-              rounded-2xl shadow-2xl shadow-sky-900/70
-              max-w-2xl w-full mx-4
-              max-h-[80vh] overflow-y-auto
-              text-sky-50
-            "
+            className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-sky-500/40 bg-slate-900/60 sticky top-0 z-10">
-              <h2 className="text-lg md:text-xl font-semibold">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 sticky top-0 bg-white z-10 rounded-t-2xl">
+              <h2 className="text-xl md:text-2xl font-bold text-gray-900">
                 {selectedBengkel.title}
               </h2>
               <button
                 onClick={handleCloseModal}
-                className="
-                  w-8 h-8 flex items-center justify-center
-                  rounded-full
-                  bg-slate-800 hover:bg-sky-600
-                  text-sky-100 text-xl
-                  transition
-                "
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 text-2xl transition-all"
               >
                 ×
               </button>
             </div>
 
             {/* Body */}
-            <div className="p-5 space-y-4">
+            <div className="p-6 space-y-4">
               <div className="flex justify-center">
-                <div className="bg-slate-900/60 rounded-2xl p-4 border border-sky-500/40">
+                <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 border border-gray-100">
                   <img
                     src={selectedBengkel.image}
                     alt={selectedBengkel.title}
-                    className="w-full max-w-[260px] h-auto object-contain drop-shadow-lg"
+                    className="w-full max-w-[280px] h-auto object-contain"
                   />
                 </div>
               </div>
 
-              <p className="text-sky-100/90 leading-relaxed text-sm md:text-base">
+              <p className="text-gray-600 leading-relaxed text-sm md:text-base">
                 {selectedBengkel.description}
               </p>
 
-              <div className="mt-4 space-y-2 text-sm text-sky-100/85">
-                <p>
-                  <span className="font-semibold">Jam Operasional:</span>{" "}
-                  {selectedBengkel.openHours}
-                </p>
-                <p>
-                  <span className="font-semibold">Alamat:</span>{" "}
-                  {selectedBengkel.address}
-                </p>
-                <p>
-                  <span className="font-semibold">Kontak:</span>{" "}
-                  {selectedBengkel.phone}
-                </p>
+              <div className="mt-6 space-y-3 text-sm text-gray-700">
+                <div className="flex items-start gap-3">
+                  <span className="font-semibold min-w-[140px]">
+                    Jam Operasional:
+                  </span>
+                  <span>{selectedBengkel.openHours}</span>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="font-semibold min-w-[140px]">Alamat:</span>
+                  <span>{selectedBengkel.address}</span>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="font-semibold min-w-[140px]">Kontak:</span>
+                  <span>{selectedBengkel.phone}</span>
+                </div>
               </div>
 
               {/* Tombol ke Google Maps */}
               {selectedBengkel.mapsUrl && (
-                <div className="mt-4">
+                <div className="pt-4">
                   <a
                     href={selectedBengkel.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="
-                      inline-flex items-center gap-2
-                      px-4 py-2 rounded-full text-sm font-medium
-                      bg-emerald-500 hover:bg-emerald-600
-                      text-white shadow-md shadow-emerald-900/50
-                      transition
-                    "
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white shadow-md hover:shadow-lg transition-all"
                   >
                     Buka di Google Maps
-                    <span className="text-xs">📍</span>
+                    <span className="text-base">📍</span>
                   </a>
                 </div>
               )}
             </div>
 
             {/* Footer */}
-            <div className="px-5 py-4 border-t border-sky-500/40 bg-slate-900/70 flex justify-end">
+            <div className="px-6 py-4 border-t border-gray-200 flex justify-end bg-gray-50 rounded-b-2xl">
               <button
                 onClick={handleCloseModal}
-                className="
-                  px-4 py-2 text-sm rounded-full font-medium
-                  bg-sky-500 hover:bg-sky-600
-                  text-white shadow-md shadow-sky-900/60
-                  transition
-                "
+                className="px-6 py-2.5 text-sm rounded-lg font-semibold bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white shadow-md hover:shadow-lg transition-all"
               >
                 Tutup
               </button>
