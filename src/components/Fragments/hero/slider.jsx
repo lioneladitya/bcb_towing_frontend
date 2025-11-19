@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, MapPin, Clock } from "lucide-react";
 
-// Komponen MotionWrapper sederhana
+// Komponen MotionWrapper
 const MotionWrapper = ({ children, delay = 0, direction = "up" }) => {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -13,14 +14,14 @@ const MotionWrapper = ({ children, delay = 0, direction = "up" }) => {
     up: "translate-y-8",
     down: "-translate-y-8",
     left: "translate-x-8",
-    right: "-translate-x-8"
+    right: "-translate-x-8",
   };
 
   return (
     <div
       className={`transition-all duration-1000 ${
-        isVisible 
-          ? "opacity-100 translate-y-0 translate-x-0" 
+        isVisible
+          ? "opacity-100 translate-y-0 translate-x-0"
           : `opacity-0 ${directionClasses[direction]}`
       }`}
     >
@@ -30,139 +31,200 @@ const MotionWrapper = ({ children, delay = 0, direction = "up" }) => {
 };
 
 const slides = [
-  "https://github.com/lioneladitya/IF22A-ElGasing/blob/master/public/towing1.jpg?raw=true",
-  "http://www.ljs-towing.com/images/photogallery/ljs-towing-surabaya.jpg",
-  "https://github.com/lioneladitya/IF22A-ElGasing/blob/master/public/towing5.jpg?raw=true",
+  {
+    image:
+      "https://github.com/lioneladitya/IF22A-ElGasing/blob/master/public/towing1.jpg?raw=true",
+    title: "Derek Kendaraan 24/7",
+    subtitle: "Layanan Cepat & Profesional",
+  },
+  {
+    image:
+      "http://www.ljs-towing.com/images/photogallery/ljs-towing-surabaya.jpg",
+    title: "Armada Modern & Terawat",
+    subtitle: "Teknologi Terkini untuk Keamanan Anda",
+  },
+  {
+    image:
+      "https://github.com/lioneladitya/IF22A-ElGasing/blob/master/public/towing5.jpg?raw=true",
+    title: "Tim Berpengalaman",
+    subtitle: "Lebih dari 10 Tahun Melayani Indonesia",
+  },
 ];
 
 const Slider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isAutoPlay, setIsAutoPlay] = useState(true);
+
+  // Load Montserrat font
+  useEffect(() => {
+    const link = document.createElement("link");
+    link.href =
+      "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap";
+    link.rel = "stylesheet";
+    document.head.appendChild(link);
+
+    return () => {
+      if (document.head.contains(link)) document.head.removeChild(link);
+    };
+  }, []);
 
   useEffect(() => {
+    if (!isAutoPlay) return;
+
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 6000);
+
     return () => clearInterval(interval);
-  }, []);
+  }, [isAutoPlay]);
 
   const goToPrevSlide = () => {
     setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+    setIsAutoPlay(false);
   };
 
   const goToNextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % slides.length);
+    setIsAutoPlay(false);
+  };
+
+  const goToSlide = (index) => {
+    setCurrentSlide(index);
+    setIsAutoPlay(false);
   };
 
   return (
-    <div className="pt-[80px] relative w-full min-h-[calc(100vh-50px)] md:min-h-[calc(100vh-70px)] overflow-hidden">
-
-      {/* Gambar Slider */}
-      {slides.map((img, index) => (
-        <img
+    <div
+      className="pt-[80px] relative w-full min-h-[calc(100vh-50px)] md:min-h-[calc(100vh-70px)] overflow-hidden"
+      style={{ fontFamily: "Montserrat, sans-serif" }}
+    >
+      {/* Gambar Slider dengan Ken Burns Effect */}
+      {slides.map((slide, index) => (
+        <div
           key={index}
-          src={img}
-          alt={`Slide ${index + 1}`}
-          className={`absolute top-0 left-0 w-full h-full object-cover object-center transition-opacity duration-[1200ms] ease-in-out ${
+          className={`absolute top-0 left-0 w-full h-full transition-opacity duration-[1500ms] ease-in-out ${
             index === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"
           }`}
-        />
+        >
+          <img
+            src={slide.image}
+            alt={slide.title}
+            className={`w-full h-full object-cover object-center transition-transform duration-[8000ms] ease-out ${
+              index === currentSlide ? "scale-105" : "scale-100"
+            }`}
+          />
+        </div>
       ))}
 
-      {/* Overlay Gelap Elegant - Tanpa Gradient Biru */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex flex-col items-start justify-center text-white px-6 md:px-12 lg:px-24 z-20">
+      {/* Overlay dengan Multiple Gradients untuk depth */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/30 z-20" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent z-20" />
 
-        {/* Judul Besar */}
-        <MotionWrapper delay={0.3} direction="up">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-4 leading-tight drop-shadow-2xl">
-            BCB TOWING
+      {/* Content Container */}
+      <div className="absolute inset-0 flex flex-col items-start justify-center text-white px-6 md:px-12 lg:px-24 z-30 max-w-7xl">
+        {/* Badge */}
+        <MotionWrapper delay={0.2} direction="up">
+          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 px-4 py-2 rounded-full mb-6">
+            <Clock className="w-4 h-4 " />
+            <span className="text-sm font-semibold text-white/90">
+              24/7 Emergency Service
+            </span>
+          </div>
+        </MotionWrapper>
+
+        {/* Main Title - Animated per slide */}
+        <MotionWrapper key={currentSlide} delay={0.3} direction="up">
+          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight mb-4 leading-none">
+            <span className="block text-white drop-shadow-2xl">BCB TOWING</span>
           </h1>
         </MotionWrapper>
 
-        {/* Subjudul / Lokasi */}
-        <MotionWrapper delay={0.5} direction="up">
-          <div className="flex items-center gap-3 mb-6 text-lg md:text-xl">
-            <div className="bg-yellow-400/20 backdrop-blur-sm p-2 rounded-full border border-yellow-400/30">
-              <svg
-                className="w-6 h-6 text-yellow-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M17.657 16.657L13.414 20.9a1.995 1.995 0 01-2.828 0l-4.244-4.244a8 8 0 1111.314 0z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
-            </div>
-            <span className="font-semibold text-white/95 drop-shadow-lg">Siap Membantu Anda 24 Jam</span>
-          </div>
+        {/* Subtitle - Changes per slide */}
+        <MotionWrapper
+          key={`subtitle-${currentSlide}`}
+          delay={0.4}
+          direction="up"
+        >
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 text-blue-400 drop-shadow-lg">
+            {slides[currentSlide].title}
+          </h2>
         </MotionWrapper>
 
-        {/* Deskripsi */}
-        <MotionWrapper delay={0.7} direction="up">
-          <p className="text-base sm:text-lg md:text-xl max-w-2xl mb-10 leading-relaxed text-white/90 drop-shadow-lg font-light">
-            Dengan armada modern dan tim profesional, kami siap mengangkat
-            kendaraan Anda kapan saja, di mana saja. Keamanan dan kenyamanan
-            Anda adalah prioritas utama kami.
+        <MotionWrapper key={`desc-${currentSlide}`} delay={0.5} direction="up">
+          <p className="text-lg md:text-xl text-white/80 mb-8 drop-shadow-lg font-medium">
+            {slides[currentSlide].subtitle}
           </p>
         </MotionWrapper>
 
-        {/* Tombol Aksi */}
-        <MotionWrapper delay={0.9} direction="up">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <button className="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-bold py-4 px-10 rounded-full shadow-2xl shadow-blue-500/40 hover:shadow-cyan-500/50 transition-all duration-300 hover:scale-105 text-lg">
-              Pesan Sekarang
-            </button>
+        {/* Location Badge */}
+        <MotionWrapper delay={0.6} direction="up">
+          <div className="flex items-center gap-3 mb-8 bg-white/10 backdrop-blur-md border border-white/20 px-5 py-3 rounded-full">
+            <MapPin className="w-5 h-5 text-blue-400" />
+            <span className="font-semibold text-white">
+              Bandar Lampung • Melayani Seluruh Indonesia
+            </span>
           </div>
         </MotionWrapper>
       </div>
 
-      {/* Navigation Buttons - Elegant Style */}
-      <div className="absolute bottom-8 right-8 z-30 flex items-center gap-4">
-        <button
-          onClick={goToPrevSlide}
-          className="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white p-3 rounded-full shadow-xl shadow-blue-500/30 transition-all duration-300 hover:scale-110"
-          aria-label="Previous slide"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
+      {/* Bottom Controls Container */}
+      <div className="absolute bottom-8 left-0 right-0 z-30 px-6 md:px-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          {/* Dot Indicators - Left/Center */}
+          <div className="flex items-center gap-3 bg-black/30 backdrop-blur-md px-6 py-3 rounded-full border border-white/10">
+            {slides.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => goToSlide(index)}
+                className={`transition-all duration-500 rounded-full ${
+                  index === currentSlide
+                    ? "w-12 h-3 bg-gradient-to-r from-blue-600 to-cyan-600 shadow-lg shadow-blue-500/50"
+                    : "w-3 h-3 bg-white/40 hover:bg-white/60 hover:scale-125"
+                }`}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
+          </div>
 
-        <button
-          onClick={goToNextSlide}
-          className="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white p-3 rounded-full shadow-xl shadow-blue-500/30 transition-all duration-300 hover:scale-110"
-          aria-label="Next slide"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
+          {/* Navigation Buttons - Right */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={goToPrevSlide}
+              className="group bg-white/10 backdrop-blur-md hover:bg-white/20 text-white p-3 rounded-full border border-white/20 shadow-xl transition-all duration-300 hover:scale-110"
+              aria-label="Previous slide"
+            >
+              <ChevronLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-300" />
+            </button>
+
+            <button
+              onClick={goToNextSlide}
+              className="group bg-white/10 backdrop-blur-md hover:bg-white/20 text-white p-3 rounded-full border border-white/20 shadow-xl transition-all duration-300 hover:scale-110"
+              aria-label="Next slide"
+            >
+              <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Dot Indicators - Bottom Center */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-30 flex items-center gap-3">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setCurrentSlide(index)}
-            className={`transition-all duration-300 rounded-full ${
-              index === currentSlide
-                ? "w-12 h-3 bg-gradient-to-r from-blue-600 to-cyan-600 shadow-lg shadow-blue-500/50"
-                : "w-3 h-3 bg-white/60 hover:bg-white/80"
-            }`}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
+      {/* Progress Bar */}
+      <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/10 z-30">
+        <div
+          key={currentSlide}
+          className="h-full bg-gradient-to-r from-blue-600 to-cyan-500 animate-progress"
+          style={{ animationDuration: "6000ms" }}
+        />
       </div>
+
+      <style>{`
+        @keyframes progress {
+          from { width: 0%; }
+          to { width: 100%; }
+        }
+        .animate-progress {
+          animation: progress linear;
+        }
+      `}</style>
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import BackgroundBlob from "../Elements/Background/BackgroundBlob";
 import {
   MapPin,
   Mail,
@@ -6,292 +7,273 @@ import {
   Clock,
   MessageCircle,
   Shield,
-  Users,
-  Zap,
 } from "lucide-react";
+
+const MotionWrapper = ({ children, delay = 0, className = "" }) => {
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsVisible(true), delay);
+    return () => clearTimeout(timer);
+  }, [delay]);
+
+  return (
+    <div
+      className={`transition-all duration-1000 ease-out ${
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-16"
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
 
 const Contact = () => {
   const [activeCard, setActiveCard] = useState(null);
-  const [mounted, setMounted] = useState(false);
 
+  // Load Montserrat font
   useEffect(() => {
-    // Trigger animasi langsung setelah komponen dimuat
-    setTimeout(() => setMounted(true), 50);
+    const link = document.createElement("link");
+    link.href =
+      "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap";
+    link.rel = "stylesheet";
+    document.head.appendChild(link);
+
+    return () => {
+      if (document.head.contains(link)) document.head.removeChild(link);
+    };
   }, []);
 
   const contactInfo = [
     {
       icon: Phone,
-      title: "Hotline 24/7",
-      primary: "+62 812-3456-7890",
-      secondary: "Siap Melayani Kapan Saja",
+      title: "Telepon",
+      primary: "+62 821-8365-1773",
+      secondary: "Layanan 24/7",
       color: "from-blue-500 to-blue-600",
       iconBg: "bg-blue-100",
       iconColor: "text-blue-600",
-      link: "tel:+6281234567890",
-      features: ["Respon Cepat", "Emergency Call", "Gratis Konsultasi"],
+      link: "tel:+6282183651773",
     },
     {
       icon: MessageCircle,
       title: "WhatsApp",
-      primary: "+62 896-3049-5291",
-      secondary: "Chat Langsung dengan Tim",
-      color: "from-green-500 to-green-600",
+      primary: "+62 821-8365-1773",
+      secondary: "Chat Langsung",
+      color: "from-green-500 to-emerald-600",
       iconBg: "bg-green-100",
       iconColor: "text-green-600",
-      link: "https://wa.me/6289630495291",
-      features: ["Booking Instant", "Tracking Real-time", "Update Status"],
+      link: "https://wa.me/6282183651773",
       highlight: true,
+      isWhatsApp: true,
     },
     {
       icon: Mail,
-      title: "Email Support",
-      primary: "info@bcbtowing.com",
-      secondary: "Untuk Pertanyaan & Kerjasama",
-      color: "from-purple-500 to-purple-600",
+      title: "Email",
+      primary: "info@bcbtowing.co.id",
+      secondary: "Pertanyaan & Kerjasama",
+      color: "from-purple-500 to-pink-600",
       iconBg: "bg-purple-100",
       iconColor: "text-purple-600",
-      link: "mailto:info@bcbtowing.com",
-      features: ["Corporate Service", "Partnership", "Complaint Handling"],
+      link: "mailto:info@bcbtowing.co.id",
     },
     {
       icon: MapPin,
-      title: "Lokasi Kantor",
-      primary: "Jakarta Pusat",
-      secondary: "Jl. Thamrin No. 123",
-      color: "from-orange-500 to-orange-600",
+      title: "Lokasi",
+      primary: "Bandar Lampung",
+      secondary: "Jl. Ryacudu, Harapan Jaya",
+      color: "from-orange-500 to-red-600",
       iconBg: "bg-orange-100",
       iconColor: "text-orange-600",
-      features: [
-        "Area Parkir Luas",
-        "Ruang Tunggu AC",
-        "Fasilitas Lengkap",
-      ],
-    },
-  ];
-
-  const operationalInfo = [
-    {
-      icon: Clock,
-      title: "Jam Operasional",
-      value: "24/7",
-      description: "Siaga Setiap Hari",
-      gradient: "from-blue-600 to-cyan-600",
-    },
-    {
-      icon: Users,
-      title: "Tim Profesional",
-      value: "5+",
-      description: "Operator Berpengalaman",
-      gradient: "from-purple-600 to-pink-600",
-    },
-    {
-      icon: Shield,
-      title: "Armada Siap",
-      value: "5+",
-      description: "Unit Towing Modern",
-      gradient: "from-green-600 to-teal-600",
+      link: "https://maps.app.goo.gl/your-location",
     },
   ];
 
   const serviceAreas = [
-    "Jakarta & Sekitarnya",
-    "Bogor - Depok - Tangerang",
-    "Bekasi - Karawang",
-    "Bandung & Jawa Barat",
-    "Semarang & Jawa Tengah",
-    "Surabaya & Jawa Timur",
+    "Lampung",
+    "Jakarta & Jabodetabek",
+    "Palembang",
+    "Jambi",
+    "Bengkulu",
+    "Sumatera Barat",
+    "Sumatera Utara",
+    "Jawa Barat",
+    "Jawa Tengah",
+    "Jawa Timur",
+    "Kalimantan",
     "Seluruh Indonesia",
   ];
 
   return (
-    <section className="relative py-24 overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100">
-      {/* Background Animation */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div
-          className="absolute top-20 left-10 w-72 h-72 bg-blue-400/20 rounded-full blur-3xl animate-pulse"
-          style={{ animationDuration: '8s' }}
-        />
-        <div
-          className="absolute bottom-20 right-10 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl animate-pulse"
-          style={{ animationDuration: '10s', animationDelay: '1s' }}
-        />
-      </div>
+    <section
+      className="relative py-20 px-4 overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50"
+      style={{ fontFamily: "Montserrat, sans-serif" }}
+    >
+      <BackgroundBlob />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
+      <div className="relative z-10 max-w-7xl mx-auto">
         {/* Header */}
-        <div
-          className={`text-center mb-16 transition-all duration-700 ${
-            mounted ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'
-          }`}
-          style={{ transitionDelay: '100ms' }}
-        >
-          <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-full text-sm font-bold mb-6 shadow-lg hover:scale-105 transition-transform cursor-pointer">
-            <Zap className="w-4 h-4" />
-            HUBUNGI KAMI SEKARANG
+        <MotionWrapper delay={0}>
+          <div className="text-center mb-20">
+            <div className="inline-flex items-center gap-2.5 bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-600 px-5 py-2.5 rounded-full text-sm font-semibold mb-6 shadow-sm border border-blue-200/50">
+              <MessageCircle className="w-4 h-4" />
+              HUBUNGI KAMI
+            </div>
+            <h2 className="text-5xl md:text-6xl font-bold text-gray-900 mb-5 tracking-tight">
+              Kontak{" "}
+              <span className="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+                BCB Towing
+              </span>
+            </h2>
+            <p className="text-gray-600 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+              Siap membantu Anda kapan saja dengan layanan derek yang cepat dan
+              profesional
+            </p>
           </div>
-          <h2 className="text-5xl md:text-6xl font-black text-gray-900 mb-6">
-            Kontak{" "}
-            <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
-              BCB Towing
-            </span>
-          </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            Layanan{" "}
-            <span className="font-bold text-blue-600">
-              Derek Mobil Profesional
-            </span>{" "}
-            dengan respons cepat dan harga terjangkau. Tim kami siap membantu
-            Anda 24 jam sehari, 7 hari seminggu di seluruh Indonesia.
-          </p>
-        </div>
+        </MotionWrapper>
 
         {/* Contact Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
           {contactInfo.map((contact, index) => {
             const Icon = contact.icon;
             return (
-              <div
-                key={index}
-                className={`relative bg-white rounded-3xl p-7 shadow-xl hover:shadow-2xl hover:-translate-y-2 transition-all duration-700 cursor-pointer overflow-hidden group ${
-                  contact.highlight ? "ring-2 ring-green-500 ring-offset-4" : ""
-                } ${mounted ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-10 scale-90'}`}
-                style={{ transitionDelay: `${200 + index * 100}ms` }}
-                onMouseEnter={() => setActiveCard(index)}
-                onMouseLeave={() => setActiveCard(null)}
-              >
-                {/* Overlay */}
+              <MotionWrapper key={index} delay={100 + index * 60}>
                 <div
-                  className={`absolute inset-0 bg-gradient-to-br ${contact.color} transition-opacity duration-300 ${
-                    activeCard === index ? 'opacity-5' : 'opacity-0'
+                  className={`relative bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 border overflow-hidden group cursor-pointer ${
+                    contact.highlight
+                      ? "border-green-500 ring-2 ring-green-100"
+                      : "border-gray-100"
                   }`}
-                />
-
-                {/* Highlight Badge */}
-                {contact.highlight && (
-                  <div
-                    className={`absolute top-4 right-4 px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-500 text-white text-xs font-bold rounded-full shadow-lg transition-all duration-500 ${
-                      mounted ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
-                    }`}
-                    style={{ transitionDelay: '800ms' }}
-                  >
-                    POPULER
-                  </div>
-                )}
-
-                {/* Icon */}
-                <div
-                  className={`w-16 h-16 ${contact.iconBg} ${contact.iconColor} rounded-2xl flex items-center justify-center mb-5 shadow-md group-hover:rotate-[360deg] transition-transform duration-600`}
+                  onMouseEnter={() => setActiveCard(index)}
+                  onMouseLeave={() => setActiveCard(null)}
                 >
-                  <Icon className="w-7 h-7" />
-                </div>
-
-                {/* Content */}
-                <h3 className="text-lg font-bold text-gray-900 mb-3">
-                  {contact.title}
-                </h3>
-
-                {contact.link ? (
-                  <a
-                    href={contact.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`text-xl font-extrabold bg-gradient-to-r ${contact.color} bg-clip-text text-transparent hover:opacity-80 transition-opacity block mb-2`}
-                  >
-                    {contact.primary}
-                  </a>
-                ) : (
-                  <p className="text-xl font-extrabold text-gray-900 mb-2">
-                    {contact.primary}
-                  </p>
-                )}
-
-                <p className="text-sm text-gray-600 mb-4 font-medium">
-                  {contact.secondary}
-                </p>
-
-                {/* Features */}
-                <div className="space-y-2.5">
-                  {contact.features.map((feature, idx) => (
-                    <div
-                      key={idx}
-                      className={`flex items-center text-sm text-gray-700 transition-all duration-500 ${
-                        mounted ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-3'
-                      }`}
-                      style={{ transitionDelay: `${600 + index * 100 + idx * 50}ms` }}
-                    >
-                      <div
-                        className={`w-1.5 h-1.5 rounded-full bg-gradient-to-r ${contact.color} mr-2.5`}
-                      />
-                      {feature}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Operational Info */}
-        <div
-          className={`grid grid-cols-1 md:grid-cols-3 gap-8 mb-16 transition-all duration-700 ${
-            mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-          style={{ transitionDelay: '600ms' }}
-        >
-          {operationalInfo.map((info, index) => {
-            const Icon = info.icon;
-            return (
-              <div
-                key={index}
-                className={`relative bg-white rounded-3xl p-8 shadow-xl overflow-hidden group hover:scale-105 transition-all duration-500 ${
-                  mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
-                }`}
-                style={{ transitionDelay: `${700 + index * 100}ms` }}
-              >
-                <div
-                  className={`absolute inset-0 bg-gradient-to-br ${info.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-500`}
-                />
-
-                <div className="relative z-10">
+                  {/* Overlay Animation */}
                   <div
-                    className={`w-20 h-20 bg-gradient-to-br ${info.gradient} rounded-2xl flex items-center justify-center mb-6 text-white shadow-xl`}
+                    className={`absolute inset-0 bg-gradient-to-br ${
+                      contact.color
+                    } transition-opacity duration-300 ${
+                      activeCard === index ? "opacity-5" : "opacity-0"
+                    }`}
+                  />
+
+                  {/* Highlight Badge - Fixed positioning */}
+                  {contact.highlight && (
+                    <div className="absolute top-3 right-3 px-2.5 py-1 bg-green-500 text-white text-xs font-bold rounded-full shadow-md">
+                      POPULER
+                    </div>
+                  )}
+
+                  {/* Icon with Rotation Animation */}
+                  <div
+                    className={`w-14 h-14 ${contact.iconBg} ${contact.iconColor} rounded-xl flex items-center justify-center mb-4 shadow-md group-hover:rotate-[360deg] transition-transform duration-500`}
                   >
-                    <Icon className="w-8 h-8" />
+                    {contact.isWhatsApp ? (
+                      // WhatsApp SVG Icon
+                      <svg
+                        className="w-7 h-7"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                      >
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+                      </svg>
+                    ) : (
+                      <Icon className="w-7 h-7" />
+                    )}
                   </div>
 
-                  <h3 className="text-lg font-bold text-gray-700 mb-3">
-                    {info.title}
+                  {/* Content */}
+                  <h3 className="text-lg font-bold text-gray-900 mb-2 relative z-10">
+                    {contact.title}
                   </h3>
-                  <p
-                    className={`text-5xl font-black bg-gradient-to-r ${info.gradient} bg-clip-text text-transparent mb-2`}
-                  >
-                    {info.value}
+
+                  {contact.link ? (
+                    <a
+                      href={contact.link}
+                      target={
+                        contact.link.startsWith("http") ? "_blank" : undefined
+                      }
+                      rel={
+                        contact.link.startsWith("http")
+                          ? "noopener noreferrer"
+                          : undefined
+                      }
+                      className={`text-lg font-semibold bg-gradient-to-r ${contact.color} bg-clip-text text-transparent hover:opacity-80 transition-opacity block mb-1 relative z-10`}
+                    >
+                      {contact.primary}
+                    </a>
+                  ) : (
+                    <p className="text-lg font-semibold text-gray-900 mb-1 relative z-10">
+                      {contact.primary}
+                    </p>
+                  )}
+
+                  <p className="text-sm text-gray-600 relative z-10">
+                    {contact.secondary}
                   </p>
-                  <p className="text-gray-600 font-medium">{info.description}</p>
                 </div>
-              </div>
+              </MotionWrapper>
             );
           })}
         </div>
 
-        {/* Service Area */}
-        <div
-          className={`bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 rounded-3xl p-10 shadow-2xl relative overflow-hidden transition-all duration-700 ${
-            mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-          style={{ transitionDelay: '900ms' }}
-        >
-          <div className="relative z-10">
+        {/* Info Section */}
+        <MotionWrapper delay={400}>
+          <div className="bg-white rounded-2xl p-8 md:p-12 shadow-lg border border-gray-100 mb-16">
+            <div className="grid md:grid-cols-2 gap-8">
+              {/* Jam Operasional */}
+              <div className="flex items-start gap-4 group">
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md group-hover:scale-110 transition-transform duration-300">
+                  <Clock className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">
+                    Jam Operasional
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    <span className="font-semibold text-gray-900">
+                      24 Jam / 7 Hari
+                    </span>
+                    <br />
+                    Siap melayani kapan saja Anda membutuhkan
+                  </p>
+                </div>
+              </div>
+              {/* Area Layanan Preview */}
+              <div className="flex items-start gap-4 group">
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md group-hover:scale-110 transition-transform duration-300">
+                  <MapPin className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">
+                    Area Layanan
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    <span className="font-semibold text-gray-900">
+                      Seluruh Indonesia
+                    </span>
+                    <br />
+                    Berkantor di Bandar Lampung
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </MotionWrapper>
+
+        {/* Service Area Detail - More Elegant */}
+        <MotionWrapper delay={500}>
+          <div className="bg-white rounded-2xl p-10 shadow-lg border border-gray-100 mb-16">
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-md">
                 <MapPin className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-white">
+                <h3 className="text-2xl font-bold text-gray-900">
                   Area Jangkauan Layanan
                 </h3>
-                <p className="text-blue-200">Melayani di seluruh Indonesia</p>
+                <p className="text-gray-600">
+                  Berkantor di Lampung, melayani seluruh Indonesia
+                </p>
               </div>
             </div>
 
@@ -299,63 +281,67 @@ const Contact = () => {
               {serviceAreas.map((area, index) => (
                 <div
                   key={index}
-                  className={`flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hover:scale-105 hover:bg-white/15 transition-all duration-500 ${
-                    mounted ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-5'
-                  }`}
-                  style={{ transitionDelay: `${1000 + index * 80}ms` }}
+                  className="flex items-center gap-3 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-4 border border-blue-100 hover:shadow-md hover:-translate-y-1 transition-all duration-300 group"
                 >
-                  <div className="w-2 h-2 rounded-full bg-gradient-to-r from-cyan-400 to-blue-400" />
-                  <span className="text-white font-medium text-sm">
+                  <div className="w-2 h-2 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 group-hover:scale-150 transition-transform duration-300" />
+                  <span className="text-gray-900 font-medium text-sm">
                     {area}
                   </span>
                 </div>
               ))}
             </div>
           </div>
-        </div>
+        </MotionWrapper>
 
-        {/* CTA Buttons */}
-        <div
-          className={`flex flex-col sm:flex-row gap-6 justify-center items-center mt-16 transition-all duration-700 ${
-            mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-          style={{ transitionDelay: '1300ms' }}
-        >
-          <a
-            href="https://wa.me/6289630495291"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative inline-flex items-center gap-3 px-10 py-5 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-2xl font-bold text-lg shadow-2xl overflow-hidden hover:scale-105 transition-transform"
-          >
-            <MessageCircle className="w-6 h-6" />
-            Chat via WhatsApp
-          </a>
+        {/* CTA Section - More Elegant */}
+        <MotionWrapper delay={600}>
+          <div className="bg-gradient-to-r from-blue-600 to-cyan-500 rounded-2xl shadow-xl p-12 text-center text-white">
+            <h3 className="text-3xl md:text-4xl font-bold mb-4">
+              Butuh Bantuan Sekarang?
+            </h3>
+            <p className="text-blue-50 text-lg mb-8 max-w-2xl mx-auto">
+              Hubungi kami untuk layanan derek yang cepat dan profesional
+            </p>
 
-          <a
-            href="tel:+6281234567890"
-            className="group relative inline-flex items-center gap-3 px-10 py-5 bg-white text-gray-900 rounded-2xl font-bold text-lg shadow-xl border-2 border-gray-200 overflow-hidden hover:scale-105 transition-transform"
-          >
-            <Phone className="w-6 h-6 text-blue-600" />
-            Telepon Sekarang
-          </a>
-        </div>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <a
+                href="https://wa.me/6282183651773"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center justify-center gap-3 px-8 py-4 bg-white text-blue-600 rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105"
+              >
+                <svg
+                  className="w-5 h-5 group-hover:rotate-12 transition-transform duration-300"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+                </svg>
+                Chat WhatsApp
+              </a>
+
+              <a
+                href="tel:+6282183651773"
+                className="group inline-flex items-center justify-center gap-3 px-8 py-4 border-2 border-white text-white rounded-lg font-semibold hover:bg-white/10 transition-all hover:scale-105"
+              >
+                <Phone className="w-5 h-5 group-hover:rotate-12 transition-transform duration-300" />
+                Telepon Sekarang
+              </a>
+            </div>
+          </div>
+        </MotionWrapper>
 
         {/* Trust Badge */}
-        <div
-          className={`mt-12 text-center transition-all duration-700 ${
-            mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-          style={{ transitionDelay: '1500ms' }}
-        >
-          <div className="inline-flex items-center gap-2 px-6 py-3 bg-white rounded-full shadow-lg">
-            <Shield className="w-5 h-5 text-green-600" />
-            <span className="text-gray-700 font-semibold">
-              Terpercaya oleh{" "}
-              <span className="text-blue-600 font-bold">1.000+</span>{" "}
-              Pelanggan
-            </span>
+        <MotionWrapper delay={700}>
+          <div className="mt-12 text-center">
+            <div className="inline-flex items-center gap-3 px-6 py-3 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-105 cursor-pointer border border-gray-100">
+              <Shield className="w-5 h-5 text-green-600" />
+              <span className="text-gray-700 font-semibold">
+                Terpercaya & Profesional sejak 2015
+              </span>
+            </div>
           </div>
-        </div>
+        </MotionWrapper>
       </div>
     </section>
   );

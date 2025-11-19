@@ -184,13 +184,8 @@ const Navbar = () => {
                 transition={{ duration: 0.3 }}
               >
                 <motion.h1
-                  className="text-2xl md:text-3xl font-black tracking-tight leading-none"
+                  className="text-2xl md:text-3xl font-black tracking-tight leading-none bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent"
                   style={{
-                    background:
-                      "linear-gradient(135deg, #1e3a8a 0%, #0ea5e9 50%, #06b6d4 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    backgroundClip: "text",
                     letterSpacing: "-0.02em",
                     textShadow:
                       "0 0 1px rgba(0, 0, 0, 0.15), 0.5px 0.5px 0 rgba(0, 0, 0, 0.1), -0.5px -0.5px 0 rgba(0, 0, 0, 0.1)",
@@ -202,6 +197,7 @@ const Navbar = () => {
                 >
                   BCB TOWING
                 </motion.h1>
+
                 <motion.p
                   className="text-[9px] md:text-[10px] font-medium tracking-wide mt-0.5"
                   style={{

@@ -342,18 +342,16 @@ const Footer = () => {
                 transition={{ type: "spring", stiffness: 300 }}
               />
               <motion.h2
-                className="text-2xl md:text-3xl font-black tracking-tight leading-none"
+                className="text-2xl md:text-3xl font-black tracking-tight leading-none bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent"
                 style={{
-                  background:
-                    "linear-gradient(135deg, #1e3a8a 0%, #0ea5e9 50%, #06b6d4 100%)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  backgroundClip: "text",
                   letterSpacing: "-0.02em",
                   textShadow:
                     "0 0 1px rgba(0, 0, 0, 0.15), 0.5px 0.5px 0 rgba(0, 0, 0, 0.1), -0.5px -0.5px 0 rgba(0, 0, 0, 0.1)",
                 }}
-                whileHover={{ scale: 1.05 }}
+                variants={{
+                  initial: { scale: 1 },
+                  hover: { scale: 1.02 },
+                }}
               >
                 BCB TOWING
               </motion.h2>
@@ -450,7 +448,7 @@ const Footer = () => {
               </motion.a>
               <motion.a
                 href="https://wa.me/6281234567890"
-                className="bg-blue-600 text-white hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2"
+                className="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2"
                 whileHover={{
                   scale: 1.05,
                   boxShadow: "0 10px 30px rgba(37, 99, 235, 0.3)",

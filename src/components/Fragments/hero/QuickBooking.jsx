@@ -268,13 +268,13 @@ function QuickBooking() {
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-600 px-4 py-2 rounded-full text-sm font-medium mb-6">
               <Truck className="w-4 h-4" />
-              QUICK BOOKING
+              PEMESANAN CEPAT
             </div>
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
               Cek <span className="text-blue-600">Estimasi Harga</span>
             </h2>
             <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-              Gunakan quick booking untuk melihat estimasi biaya derek
+              Gunakan pemesanan cepat untuk melihat estimasi biaya derek
               berdasarkan rute dan jenis layanan yang tersedia.
             </p>
           </div>

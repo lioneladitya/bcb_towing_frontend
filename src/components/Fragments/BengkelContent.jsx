@@ -1,44 +1,12 @@
 // src/components/Bengkel/BengkelContent.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import BackgroundBlob from "../Elements/Background/BackgroundBlob";
-import { Wrench } from "lucide-react";
-
-const MotionWrapper = ({ children, delay = 0, className = "" }) => {
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsVisible(true), delay);
-    return () => clearTimeout(timer);
-  }, [delay]);
-
-  return (
-    <div
-      className={`transition-all duration-1000 ease-out ${
-        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-16"
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-};
 
 function BengkelContent() {
   const [selectedBengkel, setSelectedBengkel] = useState(null);
-  const [visibleCount, setVisibleCount] = useState(4);
+  const [visibleCount, setVisibleCount] = useState(4); // awalnya tampil 4 bengkel
 
-  // Load Montserrat font
-  useEffect(() => {
-    const link = document.createElement("link");
-    link.href =
-      "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap";
-    link.rel = "stylesheet";
-    document.head.appendChild(link);
-
-    return () => {
-      if (document.head.contains(link)) document.head.removeChild(link);
-    };
-  }, []);
-
+  // Data bengkel (6 bengkel total)
   const bengkelList = [
     {
       id: 1,
@@ -124,175 +92,199 @@ function BengkelContent() {
 
   const handleOpenModal = (item) => {
     setSelectedBengkel(item);
-    document.body.style.overflow = "hidden";
   };
 
   const handleCloseModal = () => {
     setSelectedBengkel(null);
-    document.body.style.overflow = "unset";
   };
 
   const handleShowMore = () => {
-    setVisibleCount(bengkelList.length);
+    setVisibleCount(bengkelList.length); // tampilkan semua (1–6)
   };
 
   return (
-    <div
-      className="relative py-20 px-4 overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50"
-      style={{ fontFamily: "Montserrat, sans-serif" }}
-    >
+    <div className="relative min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 py-10 overflow-hidden">
       <BackgroundBlob />
-
-      <div className="relative z-10 max-w-7xl mx-auto">
-        {/* Header */}
-        <MotionWrapper delay={0}>
-          <div className="text-center mb-20">
-            <div className="inline-flex items-center gap-2.5 bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-600 px-5 py-2.5 rounded-full text-sm font-semibold mb-6 shadow-sm border border-blue-200/50">
-              <Wrench className="w-4 h-4" />
-              REKOMENDASI BENGKEL
-            </div>
-            <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-5 tracking-tight">
-              Bengkel Mobil di{" "}
-              <span className="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
-                Bandar Lampung
-              </span>
-            </h1>
-            <p className="text-gray-600 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-              Pilihan bengkel dan dealer mobil dengan layanan servis, body
-              repair, dan perawatan berkala terbaik di Bandar Lampung
-            </p>
-          </div>
-        </MotionWrapper>
+      
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
+        {/* Judul Halaman */}
+        <div className="mb-10 text-center text-slate-900">
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
+            Rekomendasi Bengkel Mobil di Bandar Lampung
+          </h1>
+          <p className="mt-3 text-slate-700 text-sm md:text-base max-w-2xl mx-auto">
+            Pilihan bengkel dan dealer mobil dengan layanan servis, body repair,
+            dan perawatan berkala yang bisa kamu pertimbangkan di Bandar Lampung.
+          </p>
+        </div>
 
         {/* List Bengkel */}
-        <div className="space-y-6 mb-12">
-          {bengkelList.slice(0, visibleCount).map((item, index) => (
-            <MotionWrapper key={item.id} delay={100 + index * 60}>
-              <div className="flex flex-col md:flex-row items-start gap-6 p-6 rounded-2xl bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
-                {/* Kolom Kiri */}
-                <div className="md:w-2/3 space-y-3">
-                  <h3 className="text-xl md:text-2xl font-bold text-gray-900">
-                    {item.title}
-                  </h3>
-                  <p className="text-gray-600 leading-relaxed line-clamp-3">
-                    {item.description}
-                  </p>
-                  <button
-                    onClick={() => handleOpenModal(item)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white shadow-md hover:shadow-lg transition-all"
-                  >
-                    {item.buttonLabel}
-                    <span className="text-xs">→</span>
-                  </button>
-                </div>
+        <div className="space-y-6">
+          {bengkelList.slice(0, visibleCount).map((item) => (
+            <div
+              key={item.id}
+              className="
+                flex flex-col md:flex-row items-start gap-6
+                p-6 rounded-2xl
+                bg-white/90 border border-gray-200
+                shadow-lg
+                backdrop-blur-md
+                hover:bg-white hover:shadow-xl
+                transition
+              "
+            >
+              {/* Kolom Kiri */}
+              <div className="md:w-2/3 space-y-3">
+                <h3 className="text-xl md:text-2xl font-semibold text-slate-900">
+                  {item.title}
+                </h3>
+                <p className="text-slate-700 leading-relaxed line-clamp-3">
+                  {item.description}
+                </p>
+                <button
+                  onClick={() => handleOpenModal(item)}
+                  className="
+                    inline-flex items-center gap-2
+                    px-4 py-2 rounded-full text-sm font-medium
+                    bg-blue-600 hover:bg-blue-700
+                    text-white shadow-md
+                    transition
+                  "
+                >
+                  {item.buttonLabel}
+                  <span className="text-xs">➜</span>
+                </button>
+              </div>
 
-                {/* Kolom Kanan: Gambar */}
-                <div className="md:w-1/3 flex justify-center md:justify-end">
-                  <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-4 border border-gray-100">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="w-full max-w-[160px] h-auto object-contain"
-                    />
-                  </div>
+              {/* Kolom Kanan: Gambar */}
+              <div className="md:w-1/3 flex justify-center md:justify-end">
+                <div className="bg-blue-50 rounded-2xl p-4 border border-gray-200">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-full max-w-[160px] h-auto object-contain drop-shadow-md"
+                  />
                 </div>
               </div>
-            </MotionWrapper>
+            </div>
           ))}
         </div>
 
-        {/* Tombol Lebih Banyak */}
+        {/* Tombol Lebih Banyak: hanya muncul kalau belum tampil semua */}
         {visibleCount < bengkelList.length && (
-          <MotionWrapper delay={500}>
-            <div className="flex justify-center">
-              <button
-                onClick={handleShowMore}
-                className="px-8 py-3 text-sm rounded-lg font-semibold bg-white text-blue-600 border-2 border-blue-600 hover:bg-blue-50 shadow-md hover:shadow-lg transition-all"
-              >
-                Tampilkan Lebih Banyak
-              </button>
-            </div>
-          </MotionWrapper>
+          <div className="mt-10 flex justify-center">
+            <button
+              onClick={handleShowMore}
+              className="
+                px-6 py-2 text-sm rounded-full font-medium
+                bg-white text-blue-600
+                border border-blue-600
+                hover:bg-blue-50
+                shadow-md
+                transition
+              "
+            >
+              Lebih Banyak
+            </button>
+          </div>
         )}
       </div>
 
       {/* MODAL DETAIL BENGKEL */}
       {selectedBengkel && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-          onClick={handleCloseModal}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm">
           <div
-            className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[85vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
+            className="
+              bg-white
+              border border-gray-200
+              rounded-2xl shadow-2xl
+              max-w-2xl w-full mx-4
+              max-h-[80vh] overflow-y-auto
+              text-slate-900
+            "
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 sticky top-0 bg-white z-10 rounded-t-2xl">
-              <h2 className="text-xl md:text-2xl font-bold text-gray-900">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 bg-gray-50 sticky top-0 z-10">
+              <h2 className="text-lg md:text-xl font-semibold">
                 {selectedBengkel.title}
               </h2>
               <button
                 onClick={handleCloseModal}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 text-2xl transition-all"
+                className="
+                  w-8 h-8 flex items-center justify-center
+                  rounded-full
+                  bg-gray-200 hover:bg-gray-300
+                  text-slate-900 text-xl
+                  transition
+                "
               >
                 ×
               </button>
             </div>
 
             {/* Body */}
-            <div className="p-6 space-y-4">
+            <div className="p-5 space-y-4">
               <div className="flex justify-center">
-                <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 border border-gray-100">
+                <div className="bg-blue-50 rounded-2xl p-4 border border-gray-200">
                   <img
                     src={selectedBengkel.image}
                     alt={selectedBengkel.title}
-                    className="w-full max-w-[280px] h-auto object-contain"
+                    className="w-full max-w-[260px] h-auto object-contain drop-shadow-lg"
                   />
                 </div>
               </div>
 
-              <p className="text-gray-600 leading-relaxed text-sm md:text-base">
+              <p className="text-slate-700 leading-relaxed text-sm md:text-base">
                 {selectedBengkel.description}
               </p>
 
-              <div className="mt-6 space-y-3 text-sm text-gray-700">
-                <div className="flex items-start gap-3">
-                  <span className="font-semibold min-w-[140px]">
-                    Jam Operasional:
-                  </span>
-                  <span>{selectedBengkel.openHours}</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="font-semibold min-w-[140px]">Alamat:</span>
-                  <span>{selectedBengkel.address}</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="font-semibold min-w-[140px]">Kontak:</span>
-                  <span>{selectedBengkel.phone}</span>
-                </div>
+              <div className="mt-4 space-y-2 text-sm text-slate-700">
+                <p>
+                  <span className="font-semibold">Jam Operasional:</span>{" "}
+                  {selectedBengkel.openHours}
+                </p>
+                <p>
+                  <span className="font-semibold">Alamat:</span>{" "}
+                  {selectedBengkel.address}
+                </p>
+                <p>
+                  <span className="font-semibold">Kontak:</span>{" "}
+                  {selectedBengkel.phone}
+                </p>
               </div>
 
               {/* Tombol ke Google Maps */}
               {selectedBengkel.mapsUrl && (
-                <div className="pt-4">
+                <div className="mt-4">
                   <a
                     href={selectedBengkel.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white shadow-md hover:shadow-lg transition-all"
+                    className="
+                      inline-flex items-center gap-2
+                      px-4 py-2 rounded-full text-sm font-medium
+                      bg-emerald-500 hover:bg-emerald-600
+                      text-white shadow-md
+                      transition
+                    "
                   >
                     Buka di Google Maps
-                    <span className="text-base">📍</span>
+                    <span className="text-xs">📍</span>
                   </a>
                 </div>
               )}
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-gray-200 flex justify-end bg-gray-50 rounded-b-2xl">
+            <div className="px-5 py-4 border-t border-gray-200 bg-gray-50 flex justify-end">
               <button
                 onClick={handleCloseModal}
-                className="px-6 py-2.5 text-sm rounded-lg font-semibold bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white shadow-md hover:shadow-lg transition-all"
+                className="
+                  px-4 py-2 text-sm rounded-full font-medium
+                  bg-blue-600 hover:bg-blue-700
+                  text-white shadow-md
+                  transition
+                "
               >
                 Tutup
               </button>
