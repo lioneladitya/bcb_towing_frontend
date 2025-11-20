@@ -42,14 +42,14 @@ const BCBTowingServices = () => {
       subtitle: "Derek Individual Profesional",
       description:
         "Layanan derek untuk satu kendaraan dengan penanganan khusus dan aman. Armada modern dilengkapi lift hidrolik dan pengaman roda untuk memastikan kendaraan Anda tiba dengan kondisi sempurna.",
-      icon: Truck,
+      image:
+        "https://github.com/lioneladitya/IF22A-ElGasing/blob/master/public/towing6.jpg?raw=true", // ✅ Link eksternal
       features: [
         "Layanan 24/7 Siaga",
         "Respons Maksimal 30 Menit",
         "Penanganan Extra Hati-hati",
         "Driver Bersertifikat",
         "Tarif Transparan",
-        "GPS Tracking Real-time",
       ],
       color: "from-blue-500 to-blue-600",
       iconColor: "bg-blue-600",
@@ -60,7 +60,7 @@ const BCBTowingServices = () => {
       subtitle: "Transportasi Multi-Kendaraan",
       description:
         "Solusi efisien untuk pengiriman hingga 8 kendaraan sekaligus. Cocok untuk dealer, rental mobil, atau relokasi kendaraan dengan sistem pengamanan berlapis dan asuransi all risk.",
-      icon: Package,
+      image: "https://live.staticflickr.com/65535/50926637261_5fc098df57_b.jpg", // ✅ Link eksternal
       features: [
         "Kapasitas Hingga 8 Unit",
         "Sistem Pengamanan Berlapis",
@@ -155,14 +155,13 @@ const BCBTowingServices = () => {
                       />
 
                       <div className="relative z-10">
-                        {/* Icon */}
+                        {/* Icon/Image */}
                         <div className="flex justify-center mb-8">
-                          <div
-                            className={`w-20 h-20 rounded-2xl ${service.iconColor} flex items-center justify-center transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 shadow-lg group-hover:shadow-xl`}
-                          >
-                            <service.icon
-                              className="w-10 h-10 text-white"
-                              strokeWidth={2}
+                          <div className="w-48 h-48 rounded-2xl overflow-hidden shadow-lg transform group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
+                            <img
+                              src={service.image}
+                              alt={service.title}
+                              className="w-full h-full object-cover"
                             />
                           </div>
                         </div>

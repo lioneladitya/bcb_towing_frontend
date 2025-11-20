@@ -124,15 +124,7 @@ const Navbar = () => {
       ],
     },
     { label: "Bengkel", path: "/bengkel", type: "link" },
-    {
-      label: "Perusahaan",
-      type: "dropdown",
-      key: "perusahaan",
-      items: [
-        { label: "Tentang Kami", path: "/tentang-kami" },
-        { label: "Legalitas", path: "/legalitas" },
-      ],
-    },
+    { label: "Tentang Kami", path: "/tentang-kami", type: "link" },
     {
       label: "Galeri",
       action: () => scrollToSection("galeri"),

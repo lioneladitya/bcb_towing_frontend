@@ -14,7 +14,6 @@ import RegisterPage from "./pages/register.jsx";
 import PemesananPage from "./pages/landing/PemesananPage.jsx";
 import BengkelPage from "./pages/landing/BengkelPage.jsx";
 import About from "./pages/landing/About.jsx";
-import Legalitas from "./pages/landing/Legalitas.jsx";
 import Contact from "./pages/landing/contactpage.jsx";
 import CekPesananPage from "./pages/landing/cekPesananPage.jsx";
 import PesananSuksesPage from "./pages/landing/pesananSuksesPage.jsx";
@@ -60,11 +59,6 @@ const router = createBrowserRouter([
   {
     path: "/tentang-kami",
     element: <About />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: "/legalitas",
-    element: <Legalitas />,
     errorElement: <ErrorPage />,
   },
   {
