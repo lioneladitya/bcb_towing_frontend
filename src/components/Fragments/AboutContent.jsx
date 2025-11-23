@@ -1,6 +1,7 @@
 // src/components/Fragments/AboutUs.jsx
 import React from "react";
 import { motion } from "framer-motion";
+import BackgroundBlob from "../Elements/Background/BackgroundBlob";
 import {
   Building2,
   Shield,
@@ -46,20 +47,13 @@ function AboutUs() {
   return (
     <div
       id="tentang-kami"
-      className="relative py-24 px-4 bg-gradient-to-b from-slate-50 via-white to-slate-50 overflow-hidden"
+      className="relative py-24 px-4 overflow-hidden"
     >
-      {/* Enhanced Background Pattern */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.05),transparent_50%),radial-gradient(circle_at_70%_80%,rgba(147,197,253,0.08),transparent_50%)]" />
-      <div
-        className="absolute inset-0 opacity-[0.02]"
-        style={{
-          backgroundImage: `radial-gradient(circle at 2px 2px, rgb(59, 130, 246) 1px, transparent 0)`,
-          backgroundSize: "48px 48px",
-        }}
-      />
+      {/* Background Blob Component */}
+      <BackgroundBlob />
 
       <div className="relative z-10 max-w-6xl mx-auto">
-        {/* Enhanced Header - FIXED */}
+        {/* Enhanced Header */}
         <motion.div
           initial="hidden"
           whileInView="visible"
