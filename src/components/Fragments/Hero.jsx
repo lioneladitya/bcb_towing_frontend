@@ -12,7 +12,6 @@ const galleryImages = [
   "https://github.com/lioneladitya/IF22A-ElGasing/blob/master/public/towing2.jpg?raw=true",
   "https://github.com/lioneladitya/IF22A-ElGasing/blob/master/public/towing3.jpg?raw=true",
   "https://github.com/lioneladitya/IF22A-ElGasing/blob/master/public/towing4.jpg?raw=true",
-
 ];
 
 const Hero = () => {
@@ -20,8 +19,10 @@ const Hero = () => {
     <div className="bg-white">
       <Slider />
       <QuickBooking />
-      <Service />
-      <section id="galeri" className=" bg-gray-50">
+      <section id="layanan">
+        <Service />
+      </section>
+      <section id="galeri">
         <Gallery images={galleryImages} />
       </section>
     </div>

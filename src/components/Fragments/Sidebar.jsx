@@ -5,13 +5,10 @@ import {
   FaTimes,
   FaHome,
   FaFileAlt,
-  FaQrcode,
   FaSearch,
-  FaNewspaper,
   FaTools,
   FaInfoCircle,
   FaEnvelope,
-  FaShieldAlt,
   FaTruck,
   FaImages,
   FaWhatsapp,
@@ -20,17 +17,70 @@ import {
 const Sidebar = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
   const menuItems = [
-    { icon: FaHome, label: "Home", link: "/", iconBg: "bg-blue-100", iconColor: "text-blue-600", isSection: false },
-    { icon: FaInfoCircle, label: "Tentang", link: "/tentangkami", iconBg: "bg-green-100", iconColor: "text-green-600", isSection: false },
-    { icon: FaFileAlt, label: "Pemesanan", link: "/pemesanan", iconBg: "bg-blue-100", iconColor: "text-blue-600", isSection: false },
-    { icon: FaQrcode, label: "Cek Harga", link: "/cek-harga", iconBg: "bg-blue-100", iconColor: "text-blue-600", isSection: false },
-    { icon: FaSearch, label: "Cari Pemesanan", link: "/cari-pemesanan", iconBg: "bg-blue-100", iconColor: "text-blue-600", isSection: false },
-    { icon: FaNewspaper, label: "Berita", link: "/berita", iconBg: "bg-blue-100", iconColor: "text-blue-600", isSection: false },
-    { icon: FaTools, label: "Bengkel", link: "/bengkel", iconBg: "bg-blue-100", iconColor: "text-blue-600", isSection: false },
-    { icon: FaEnvelope, label: "Hubungi Kami", link: "/hubungi-kami", iconBg: "bg-pink-100", iconColor: "text-pink-600", isSection: false },
-    { icon: FaShieldAlt, label: "Legalitas", link: "/legalitas", iconBg: "bg-blue-100", iconColor: "text-blue-600", isSection: false },
-    { icon: FaTruck, label: "Layanan", link: "/layanan", iconBg: "bg-blue-100", iconColor: "text-blue-600", isSection: false },
-    { icon: FaImages, label: "Galeri", link: "#galeri", iconBg: "bg-blue-100", iconColor: "text-blue-600", isSection: true },
+    {
+      icon: FaHome,
+      label: "Home",
+      link: "/",
+      iconBg: "bg-blue-100",
+      iconColor: "text-blue-600",
+      isSection: false,
+    },
+    {
+      icon: FaInfoCircle,
+      label: "Tentang",
+      link: "/tentang-kami",
+      iconBg: "bg-green-100",
+      iconColor: "text-green-600",
+      isSection: false,
+    },
+    {
+      icon: FaFileAlt,
+      label: "Pemesanan",
+      link: "/pemesanan",
+      iconBg: "bg-blue-100",
+      iconColor: "text-blue-600",
+      isSection: false,
+    },
+    {
+      icon: FaSearch,
+      label: "Cek Pemesanan",
+      link: "/cekpesanan",
+      iconBg: "bg-blue-100",
+      iconColor: "text-blue-600",
+      isSection: false,
+    },
+    {
+      icon: FaTools,
+      label: "Bengkel",
+      link: "/bengkel",
+      iconBg: "bg-blue-100",
+      iconColor: "text-blue-600",
+      isSection: false,
+    },
+    {
+      icon: FaEnvelope,
+      label: "Hubungi Kami",
+      link: "/contact",
+      iconBg: "bg-pink-100",
+      iconColor: "text-pink-600",
+      isSection: false,
+    },
+    {
+      icon: FaTruck,
+      label: "Layanan",
+      link: "#layanan",
+      iconBg: "bg-blue-100",
+      iconColor: "text-blue-600",
+      isSection: true,
+    },
+    {
+      icon: FaImages,
+      label: "Galeri",
+      link: "#galeri",
+      iconBg: "bg-blue-100",
+      iconColor: "text-blue-600",
+      isSection: true,
+    },
   ];
 
   // Fungsi untuk menutup sidebar saat klik menu
@@ -42,27 +92,27 @@ const Sidebar = ({ isOpen, onClose }) => {
   const handleSectionClick = (e, sectionId) => {
     e.preventDefault();
     onClose();
-    
+
     // Cek apakah sudah di halaman home
-    const isHomePage = window.location.pathname === '/';
-    
+    const isHomePage = window.location.pathname === "/";
+
     if (isHomePage) {
       // Jika sudah di home, langsung scroll
       setTimeout(() => {
         const element = document.querySelector(sectionId);
         if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          element.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }, 300);
     } else {
       // Jika di halaman lain, navigasi ke home dulu dengan hash
-      navigate('/', { replace: false });
-      
+      navigate("/", { replace: false });
+
       // Tunggu halaman home ter-render, lalu scroll
       setTimeout(() => {
         const element = document.querySelector(sectionId);
         if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          element.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }, 500);
     }
@@ -86,7 +136,9 @@ const Sidebar = ({ isOpen, onClose }) => {
       {/* Sidebar Modal - DI TENGAH */}
       <div
         className={`fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-white/95 backdrop-blur-lg rounded-3xl shadow-2xl z-50 transition-all duration-300 ease-in-out flex flex-col max-h-[90vh] ${
-          isOpen ? "scale-100 opacity-100" : "scale-95 opacity-0 pointer-events-none"
+          isOpen
+            ? "scale-100 opacity-100"
+            : "scale-95 opacity-0 pointer-events-none"
         }`}
         onClick={handleModalClick}
       >
@@ -105,7 +157,7 @@ const Sidebar = ({ isOpen, onClose }) => {
           <div className="space-y-2">
             {menuItems.map((item, index) => {
               const Icon = item.icon;
-              
+
               // Jika item adalah section, gunakan anchor link
               if (item.isSection) {
                 return (
@@ -115,7 +167,9 @@ const Sidebar = ({ isOpen, onClose }) => {
                     onClick={(e) => handleSectionClick(e, item.link)}
                     className="flex items-center gap-4 px-4 py-3.5 rounded-2xl hover:bg-gray-50 transition-all duration-200 group cursor-pointer"
                   >
-                    <div className={`w-11 h-11 rounded-full ${item.iconBg} flex items-center justify-center flex-shrink-0`}>
+                    <div
+                      className={`w-11 h-11 rounded-full ${item.iconBg} flex items-center justify-center flex-shrink-0`}
+                    >
                       <Icon className={`${item.iconColor} text-xl`} />
                     </div>
                     <span className="text-gray-700 text-base font-medium">
@@ -124,7 +178,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                   </a>
                 );
               }
-              
+
               // Jika item adalah route, gunakan Link
               return (
                 <Link
@@ -133,7 +187,9 @@ const Sidebar = ({ isOpen, onClose }) => {
                   onClick={handleMenuClick}
                   className="flex items-center gap-4 px-4 py-3.5 rounded-2xl hover:bg-gray-50 transition-all duration-200 group"
                 >
-                  <div className={`w-11 h-11 rounded-full ${item.iconBg} flex items-center justify-center flex-shrink-0`}>
+                  <div
+                    className={`w-11 h-11 rounded-full ${item.iconBg} flex items-center justify-center flex-shrink-0`}
+                  >
                     <Icon className={`${item.iconColor} text-xl`} />
                   </div>
                   <span className="text-gray-700 text-base font-medium">

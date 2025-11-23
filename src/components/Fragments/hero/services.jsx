@@ -157,7 +157,7 @@ const BCBTowingServices = () => {
                       <div className="relative z-10">
                         {/* Icon/Image */}
                         <div className="flex justify-center mb-8">
-                          <div className="w-48 h-48 rounded-2xl overflow-hidden shadow-lg transform group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
+                          <div className="w-56 h-56 rounded-2xl overflow-hidden shadow-lg transform group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
                             <img
                               src={service.image}
                               alt={service.title}
