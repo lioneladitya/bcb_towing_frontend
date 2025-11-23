@@ -1,10 +1,11 @@
 // src/admin/pages/DashboardPage.jsx
 import React, { useState, useEffect } from "react";
-import AdminLayout from "../components/adminLayout";
-import DataTable from "../components/dataTable";
-import Alert from "../components/alertAdmin";
-import Badge from "../components/badge";
-import StatCard from "../components/statCard";
+import { motion } from "framer-motion";
+import AdminLayout from "../components/Layouts/adminLayout";
+import DataTable from "../components/Elements/dataTable";
+import Alert from "../components/Elements/alertAdmin";
+import Badge from "../components/Elements/badge";
+import StatCard from "../components/Elements/statCard";
 import {
   ShoppingCart,
   Users,
@@ -16,94 +17,304 @@ import {
   MapPin,
   Calendar,
   Activity,
+  ArrowRight,
 } from "lucide-react";
+import { getDashboard } from "../../api/admin/dashboardApi";
+import { getRecentOrders } from "../../api/admin/orderAdminApi";
+import { Link } from "react-router-dom";
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.4, ease: "easeOut" },
+  },
+};
 
 const DashboardPage = () => {
-  const [showAlert, setShowAlert] = useState(true);
-  const [currentTime, setCurrentTime] = useState(new Date());
+  // ✅ Alert hanya muncul sekali per session
+  const [showAlert, setShowAlert] = useState(() => {
+    return !sessionStorage.getItem("dashboardAlertShown");
+  });
 
-  // Update time every minute
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [loading, setLoading] = useState(true);
+  const [overview, setOverview] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [recentActivity, setRecentActivity] = useState([]);
+  const [error, setError] = useState("");
+
+  // ✅ Tandai alert sudah ditampilkan
+  useEffect(() => {
+    if (showAlert) {
+      sessionStorage.setItem("dashboardAlertShown", "true");
+    }
+  }, [showAlert]);
+
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 60000);
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadDashboard() {
+      try {
+        setLoading(true);
+
+        const [dashboardData, recentOrders] = await Promise.all([
+          getDashboard(),
+          getRecentOrders(5),
+        ]);
+
+        if (cancelled) return;
+
+        setOverview(dashboardData.overview);
+
+        const mappedOrders = recentOrders.map((o) => {
+          let statusLabel = "Pending";
+          let statusVariant = "warning";
+
+          switch (o.status) {
+            case 2:
+              statusLabel = "Completed";
+              statusVariant = "success";
+              break;
+            case 1:
+              statusLabel = "In Progress";
+              statusVariant = "info";
+              break;
+            case 3:
+              statusLabel = "Cancelled";
+              statusVariant = "danger";
+              break;
+            default:
+              statusLabel = "Pending";
+              statusVariant = "warning";
+          }
+
+          const customerName = o.customer_name || "-";
+          const serviceName = o.service_type || "-";
+
+          const origin =
+            o.origin_district_name ||
+            o.origin_subdistrict_name ||
+            o.origin_province_name ||
+            "-";
+
+          const destination =
+            o.destination_district_name ||
+            o.destination_subdistrict_name ||
+            o.destination_province_name ||
+            "-";
+
+          const location = `${origin} → ${destination}`;
+
+          const insuranceValue = String(o.insurance_option || "").toLowerCase();
+          const insurance = insuranceValue.includes("dengan") ? "Ya" : "Tidak";
+
+          const amount = `Rp ${Number(o.estimated_price || 0).toLocaleString(
+            "id-ID"
+          )}`;
+
+          return {
+            raw: o,
+            id: o.id,
+            customer: customerName,
+            service: serviceName,
+            location,
+            insurance,
+            status: statusLabel,
+            statusVariant,
+            amount,
+            createdAt: o.created_at,
+          };
+        });
+
+        setOrders(mappedOrders);
+
+        const mappedActivity = recentOrders.slice(0, 5).map((o) => {
+          let action = "New order created";
+          let icon = ShoppingCart;
+          let color = "text-blue-600";
+
+          if (o.status === 2) {
+            action = "Order completed";
+            icon = CheckCircle;
+            color = "text-green-600";
+          } else if (o.status === 1) {
+            action = "Order in progress";
+            icon = Clock;
+            color = "text-indigo-600";
+          } else if (o.status === 3) {
+            action = "Order cancelled";
+            icon = AlertCircle;
+            color = "text-red-600";
+          }
+
+          const customerName = o.customer_name || "Unknown customer";
+
+          let timeLabel = "Recently";
+          if (o.created_at) {
+            const created = new Date(o.created_at);
+            const now = new Date();
+            const diffMs = now - created;
+            const diffMin = Math.floor(diffMs / 60000);
+
+            if (diffMin < 1) {
+              timeLabel = "Just now";
+            } else if (diffMin < 60) {
+              timeLabel = `${diffMin} min ago`;
+            } else {
+              const diffHour = Math.floor(diffMin / 60);
+              timeLabel = `${diffHour} hour${diffHour > 1 ? "s" : ""} ago`;
+            }
+          }
+
+          return {
+            action,
+            customer: customerName,
+            time: timeLabel,
+            icon,
+            color,
+          };
+        });
+
+        setRecentActivity(mappedActivity);
+      } catch (err) {
+        if (cancelled) return;
+        console.error("Gagal load dashboard:", err);
+        setError(
+          err?.response?.data?.message || "Gagal memuat data dashboard"
+        );
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadDashboard();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const o = overview || {};
+  const ordersByStatus = o.ordersByStatus || {};
+
   const stats = [
     {
       icon: ShoppingCart,
       label: "Total Orders",
-      value: "1,234",
+      value: (o.totalOrders ?? 0).toLocaleString("id-ID"),
       trend: "up",
-      trendValue: "12.5",
+      trendValue: "0",
       gradient: "from-blue-500 to-blue-600",
       bgGradient: "from-blue-50 to-blue-100",
     },
     {
       icon: Users,
       label: "Customers",
-      value: "856",
+      value: (o.totalCustomers ?? 0).toLocaleString("id-ID"),
       trend: "up",
-      trendValue: "8.2",
+      trendValue: "0",
       gradient: "from-purple-500 to-purple-600",
       bgGradient: "from-purple-50 to-purple-100",
     },
     {
       icon: DollarSign,
       label: "Revenue",
-      value: "$45,678",
+      value: `Rp ${Number(o.totalRevenue ?? 0).toLocaleString("id-ID")}`,
       trend: "up",
-      trendValue: "15.3",
+      trendValue: "0",
       gradient: "from-green-500 to-green-600",
       bgGradient: "from-green-50 to-green-100",
     },
     {
       icon: TrendingUp,
-      label: "Growth",
-      value: "+23%",
+      label: "Orders Today",
+      value: (o.todayOrders ?? 0).toLocaleString("id-ID"),
       trend: "up",
-      trendValue: "5.1",
+      trendValue: "0",
       gradient: "from-orange-500 to-orange-600",
       bgGradient: "from-orange-50 to-orange-100",
     },
   ];
 
-  // Quick Stats for Today
   const todayStats = [
     {
       icon: CheckCircle,
       label: "Completed",
-      value: "24",
+      value: String(ordersByStatus["2"] ?? 0),
       color: "text-green-600",
-      bg: "bg-green-100",
+      iconBg: "bg-green-500",
     },
     {
       icon: Clock,
       label: "In Progress",
-      value: "8",
+      value: String(ordersByStatus["1"] ?? 0),
       color: "text-blue-600",
-      bg: "bg-blue-100",
+      iconBg: "bg-blue-500",
     },
     {
       icon: AlertCircle,
       label: "Pending",
-      value: "12",
-      color: "text-yellow-600",
-      bg: "bg-yellow-100",
+      value: String(ordersByStatus["0"] ?? 0),
+      color: "text-amber-600",
+      iconBg: "bg-amber-500",
     },
   ];
 
+  // ✅ Columns tanpa Order ID
   const columns = [
-    { label: "Order ID", key: "id" },
-    { label: "Customer", key: "customer" },
-    { label: "Service", key: "service" },
+    {
+      label: "Customer",
+      key: "customer",
+      render: (row) => (
+        <div className="font-medium text-gray-900">{row.customer}</div>
+      ),
+    },
+    {
+      label: "Service",
+      key: "service",
+      render: (row) => (
+        <div className="text-sm text-gray-700">{row.service}</div>
+      ),
+    },
     {
       label: "Location",
       key: "location",
       render: (row) => (
-        <div className="flex items-center gap-1 text-sm text-gray-600">
-          <MapPin className="w-3 h-3" />
-          {row.location}
+        <div className="flex items-center gap-2 text-xs text-gray-600 max-w-xs">
+          <MapPin className="w-3 h-3 text-blue-600 flex-shrink-0" />
+          <span className="truncate" title={row.location}>
+            {row.location}
+          </span>
         </div>
+      ),
+    },
+    {
+      label: "Insurance",
+      key: "insurance",
+      render: (row) => (
+        <span
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
+            row.insurance === "Ya"
+              ? "bg-green-100 text-green-700"
+              : "bg-gray-100 text-gray-600"
+          }`}
+        >
+          {row.insurance}
+        </span>
       ),
     },
     {
@@ -111,233 +322,256 @@ const DashboardPage = () => {
       key: "status",
       render: (row) => <Badge variant={row.statusVariant}>{row.status}</Badge>,
     },
-    { label: "Amount", key: "amount" },
-  ];
-
-  const orders = [
     {
-      id: "#12345",
-      customer: "John Doe",
-      service: "Towing Service",
-      location: "Jakarta",
-      status: "Completed",
-      statusVariant: "success",
-      amount: "$150",
-    },
-    {
-      id: "#12346",
-      customer: "Jane Smith",
-      service: "Emergency Towing",
-      location: "Bandung",
-      status: "Pending",
-      statusVariant: "warning",
-      amount: "$200",
-    },
-    {
-      id: "#12347",
-      customer: "Bob Johnson",
-      service: "Car Transport",
-      location: "Surabaya",
-      status: "In Progress",
-      statusVariant: "info",
-      amount: "$350",
-    },
-    {
-      id: "#12348",
-      customer: "Alice Brown",
-      service: "Roadside Assistance",
-      location: "Medan",
-      status: "Completed",
-      statusVariant: "success",
-      amount: "$120",
-    },
-    {
-      id: "#12349",
-      customer: "Charlie Wilson",
-      service: "Towing Service",
-      location: "Semarang",
-      status: "In Progress",
-      statusVariant: "info",
-      amount: "$180",
+      label: "Amount",
+      key: "amount",
+      render: (row) => (
+        <div className="font-semibold text-gray-900">{row.amount}</div>
+      ),
     },
   ];
 
-  // Recent Activity
-  const recentActivity = [
-    {
-      action: "New order received",
-      customer: "John Doe",
-      time: "5 min ago",
-      icon: ShoppingCart,
-      color: "text-blue-600",
-    },
-    {
-      action: "Payment confirmed",
-      customer: "Jane Smith",
-      time: "12 min ago",
-      icon: DollarSign,
-      color: "text-green-600",
-    },
-    {
-      action: "Service completed",
-      customer: "Bob Johnson",
-      time: "25 min ago",
-      icon: CheckCircle,
-      color: "text-purple-600",
-    },
-    {
-      action: "New customer registered",
-      customer: "Alice Brown",
-      time: "1 hour ago",
-      icon: Users,
-      color: "text-orange-600",
-    },
-  ];
-
-  const formatDate = (date) => {
-    return new Intl.DateTimeFormat("id-ID", {
+  const formatDate = (date) =>
+    new Intl.DateTimeFormat("id-ID", {
       weekday: "long",
       year: "numeric",
       month: "long",
       day: "numeric",
     }).format(date);
-  };
 
-  const formatTime = (date) => {
-    return new Intl.DateTimeFormat("id-ID", {
+  const formatTime = (date) =>
+    new Intl.DateTimeFormat("id-ID", {
       hour: "2-digit",
       minute: "2-digit",
     }).format(date);
-  };
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
-        {/* Alert */}
-        {showAlert && (
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        variants={containerVariants}
+        className="space-y-6"
+      >
+        {/* Alerts */}
+        {error && (
+          <Alert type="error" message={error} onClose={() => setError("")} />
+        )}
+
+        {/* ✅ Alert hanya muncul sekali per session */}
+        {showAlert && !error && (
           <Alert
             type="success"
-            message="Welcome back! You have 5 new orders today."
+            message="Welcome back! Dashboard berhasil dimuat."
             onClose={() => setShowAlert(false)}
           />
         )}
 
-        {/* Page Header with Date/Time */}
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-            <p className="text-gray-500 mt-1">
-              Welcome to BCB Towing Admin Panel
-            </p>
-          </div>
-          <div className="flex items-center gap-4 bg-white rounded-xl shadow-sm border border-gray-200 px-4 py-3">
-            <div className="flex items-center gap-2 text-gray-600">
-              <Calendar className="w-5 h-5" />
-              <span className="text-sm font-medium">
-                {formatDate(currentTime)}
-              </span>
+        {/* Header */}
+        <motion.div variants={itemVariants}>
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+              <p className="text-gray-500 mt-1">
+                Welcome to BCB Towing Admin Panel
+              </p>
             </div>
-            <div className="h-6 w-px bg-gray-300" />
-            <div className="flex items-center gap-2 text-gray-600">
-              <Clock className="w-5 h-5" />
-              <span className="text-sm font-medium">
-                {formatTime(currentTime)}
-              </span>
+            <div className="flex items-center gap-3 bg-white rounded-xl shadow-sm border border-gray-200 px-4 py-3">
+              <div className="flex items-center gap-2 text-gray-600">
+                <Calendar className="w-5 h-5 text-blue-600" />
+                <span className="text-sm font-medium">
+                  {formatDate(currentTime)}
+                </span>
+              </div>
+              <div className="h-5 w-px bg-gray-200" />
+              <div className="flex items-center gap-2 text-gray-600">
+                <Clock className="w-5 h-5 text-blue-600" />
+                <span className="text-sm font-medium tabular-nums">
+                  {formatTime(currentTime)}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Today's Quick Stats */}
-        <div className="bg-gradient-to-br from-blue-600 to-cyan-600 rounded-2xl shadow-xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-white font-bold text-lg">Today's Overview</h3>
-            <Activity className="w-5 h-5 text-white/80" />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {todayStats.map((stat, index) => (
-              <div
-                key={index}
-                className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20"
-              >
-                <div className="flex items-center gap-3">
-                  <div className={`${stat.bg} p-2 rounded-lg`}>
-                    <stat.icon className={`w-5 h-5 ${stat.color}`} />
-                  </div>
-                  <div>
-                    <p className="text-white/80 text-sm font-medium">
-                      {stat.label}
-                    </p>
-                    <p className="text-white text-2xl font-bold">
-                      {stat.value}
-                    </p>
+        {/* Today's Overview */}
+        <motion.div variants={itemVariants}>
+          <div className="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-xl shadow-lg p-6">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2 className="text-white font-semibold text-lg mb-1">
+                  Today's Overview
+                </h2>
+                <p className="text-blue-100 text-sm">Real-time order monitoring</p>
+              </div>
+              <Activity className="w-5 h-5 text-white/80" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {todayStats.map((stat, index) => (
+                <div
+                  key={index}
+                  className="bg-white/95 backdrop-blur-sm rounded-lg p-5"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`${stat.iconBg} p-2.5 rounded-lg`}>
+                      <stat.icon className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-gray-600 text-sm font-medium">
+                        {stat.label}
+                      </p>
+                      <p className="text-gray-900 text-2xl font-bold tabular-nums">
+                        {loading ? "-" : stat.value}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <motion.div
+          variants={containerVariants}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"
+        >
           {stats.map((stat, index) => (
-            <StatCard key={index} {...stat} />
+            <motion.div key={index} variants={itemVariants}>
+              <StatCard {...stat} value={loading ? "-" : stat.value} />
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
 
-        {/* Two Column Layout */}
+        {/* Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Recent Orders - 2/3 width */}
-          <div className="lg:col-span-2">
+          {/* Recent Orders */}
+          <motion.div variants={itemVariants} className="lg:col-span-2">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-              <div className="p-6 border-b border-gray-200">
-                <h2 className="text-xl font-bold text-gray-900">
-                  Recent Orders
-                </h2>
-                <p className="text-sm text-gray-500 mt-1">
-                  Latest customer orders and their status
-                </p>
+              <div className="p-5 border-b border-gray-200 flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    Recent Orders
+                  </h2>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Latest 5 customer orders
+                  </p>
+                </div>
+                <Link
+                  to="/admin/orders"
+                  className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
+                >
+                  View All
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
               </div>
-              <div className="p-6">
-                <DataTable columns={columns} data={orders} actions />
+              <div className="p-5">
+                {loading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <div
+                        key={i}
+                        className="h-16 bg-gray-100 rounded-lg animate-pulse"
+                      />
+                    ))}
+                  </div>
+                ) : orders.length === 0 ? (
+                  <div className="text-center py-12">
+                    <ShoppingCart className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                    <p className="text-sm text-gray-500 font-medium">
+                      Belum ada order terbaru
+                    </p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Order akan muncul di sini setelah pelanggan membuat pesanan
+                    </p>
+                  </div>
+                ) : (
+                  <DataTable
+                    columns={columns}
+                    data={orders}
+                    striped={true}
+                    sortable={false}
+                    searchable={false}
+                    pagination={false}
+                  />
+                )}
               </div>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Recent Activity - 1/3 width */}
-          <div className="lg:col-span-1">
+          {/* Recent Activity */}
+          <motion.div variants={itemVariants} className="lg:col-span-1">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 sticky top-6">
-              <div className="p-6 border-b border-gray-200">
-                <h2 className="text-lg font-bold text-gray-900">
+              <div className="p-5 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-900">
                   Recent Activity
                 </h2>
+                <p className="text-xs text-gray-500 mt-1">Live updates</p>
               </div>
-              <div className="p-4 space-y-4 max-h-[600px] overflow-y-auto">
-                {recentActivity.map((activity, index) => (
-                  <div
-                    key={index}
-                    className="flex items-start gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors"
-                  >
-                    <div className={`p-2 rounded-lg bg-gray-100`}>
-                      <activity.icon className={`w-4 h-4 ${activity.color}`} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">
-                        {activity.action}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {activity.customer}
-                      </p>
-                      <p className="text-xs text-gray-400 mt-1">
-                        {activity.time}
-                      </p>
-                    </div>
+              <div className="p-4 space-y-2 max-h-[500px] overflow-y-auto">
+                {loading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <div key={i} className="flex items-start gap-3 p-3">
+                        <div className="w-10 h-10 bg-gray-200 rounded-lg animate-pulse" />
+                        <div className="flex-1 space-y-2">
+                          <div className="h-4 bg-gray-200 rounded w-3/4 animate-pulse" />
+                          <div className="h-3 bg-gray-100 rounded w-1/2 animate-pulse" />
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                ) : recentActivity.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Activity className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                    <p className="text-sm text-gray-500 font-medium">
+                      Belum ada aktivitas
+                    </p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Aktivitas akan muncul di sini
+                    </p>
+                  </div>
+                ) : (
+                  recentActivity.map((activity, index) => (
+                    <div
+                      key={index}
+                      className="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                    >
+                      <div
+                        className={`p-2 rounded-lg ${
+                          activity.color.includes("green")
+                            ? "bg-green-50"
+                            : activity.color.includes("blue")
+                            ? "bg-blue-50"
+                            : activity.color.includes("indigo")
+                            ? "bg-indigo-50"
+                            : "bg-red-50"
+                        }`}
+                      >
+                        <activity.icon
+                          className={`w-4 h-4 ${activity.color}`}
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-900 truncate">
+                          {activity.action}
+                        </p>
+                        <p className="text-xs text-gray-500 truncate">
+                          {activity.customer}
+                        </p>
+                        <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {activity.time}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
     </AdminLayout>
   );
 };

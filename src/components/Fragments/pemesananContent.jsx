@@ -251,7 +251,7 @@ function PemesananContent() {
           formData.asuransi === "dengan" ? "Dengan Asuransi" : "Tanpa Asuransi",
         vehicle_price: Number(formData.harga_kendaraan) || 0,
         estimated_price: formData.harga_final,
-        status: 1,
+        status: 0,
         origin_province: formData.provinsi_asal_id,
         origin_district: formData.kabupaten_asal_id,
         origin_subdistrict: formData.kecamatan_asal_id,

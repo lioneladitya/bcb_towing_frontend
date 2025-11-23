@@ -1,6 +1,7 @@
 // src/admin/routes/adminRoutes.jsx
-import React from "react"; // ← HARUS ada ini kalau pakai JSX
+import React from "react";
 import DashboardPage from "../pages/dashboardPage";
+import OrdersPage from "../pages/orderPage";
 
 const adminRoutes = [
   {
@@ -9,6 +10,10 @@ const adminRoutes = [
       {
         index: true,
         element: <DashboardPage />,
+      },
+      {
+        path: "orders",          // -> /admin/orders
+        element: <OrdersPage />,
       },
     ],
   },
