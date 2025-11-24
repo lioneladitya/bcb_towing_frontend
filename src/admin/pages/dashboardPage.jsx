@@ -1,7 +1,6 @@
 // src/admin/pages/DashboardPage.jsx
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import AdminLayout from "../components/Layouts/adminLayout";
 import DataTable from "../components/Elements/dataTable";
 import Alert from "../components/Elements/alertAdmin";
 import Badge from "../components/Elements/badge";
@@ -41,7 +40,6 @@ const itemVariants = {
 };
 
 const DashboardPage = () => {
-  // ✅ Alert hanya muncul sekali per session
   const [showAlert, setShowAlert] = useState(() => {
     return !sessionStorage.getItem("dashboardAlertShown");
   });
@@ -53,7 +51,6 @@ const DashboardPage = () => {
   const [recentActivity, setRecentActivity] = useState([]);
   const [error, setError] = useState("");
 
-  // ✅ Tandai alert sudah ditampilkan
   useEffect(() => {
     if (showAlert) {
       sessionStorage.setItem("dashboardAlertShown", "true");
@@ -144,27 +141,27 @@ const DashboardPage = () => {
         setOrders(mappedOrders);
 
         const mappedActivity = recentOrders.slice(0, 5).map((o) => {
-          let action = "New order created";
+          let action = "Pesanan baru dibuat";
           let icon = ShoppingCart;
           let color = "text-blue-600";
 
           if (o.status === 2) {
-            action = "Order completed";
+            action = "Pesanan selesai";
             icon = CheckCircle;
             color = "text-green-600";
           } else if (o.status === 1) {
-            action = "Order in progress";
+            action = "Pesanan dalam proses";
             icon = Clock;
             color = "text-indigo-600";
           } else if (o.status === 3) {
-            action = "Order cancelled";
+            action = "Pesanan dibatalkan";
             icon = AlertCircle;
             color = "text-red-600";
           }
 
-          const customerName = o.customer_name || "Unknown customer";
+          const customerName = o.customer_name || "Pelanggan tidak diketahui";
 
-          let timeLabel = "Recently";
+          let timeLabel = "Baru saja";
           if (o.created_at) {
             const created = new Date(o.created_at);
             const now = new Date();
@@ -172,12 +169,12 @@ const DashboardPage = () => {
             const diffMin = Math.floor(diffMs / 60000);
 
             if (diffMin < 1) {
-              timeLabel = "Just now";
+              timeLabel = "Baru saja";
             } else if (diffMin < 60) {
-              timeLabel = `${diffMin} min ago`;
+              timeLabel = `${diffMin} menit lalu`;
             } else {
               const diffHour = Math.floor(diffMin / 60);
-              timeLabel = `${diffHour} hour${diffHour > 1 ? "s" : ""} ago`;
+              timeLabel = `${diffHour} jam lalu`;
             }
           }
 
@@ -194,9 +191,7 @@ const DashboardPage = () => {
       } catch (err) {
         if (cancelled) return;
         console.error("Gagal load dashboard:", err);
-        setError(
-          err?.response?.data?.message || "Gagal memuat data dashboard"
-        );
+        setError(err?.response?.data?.message || "Gagal memuat data dashboard");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -214,7 +209,7 @@ const DashboardPage = () => {
   const stats = [
     {
       icon: ShoppingCart,
-      label: "Total Orders",
+      label: "Total Pesanan",
       value: (o.totalOrders ?? 0).toLocaleString("id-ID"),
       trend: "up",
       trendValue: "0",
@@ -223,7 +218,7 @@ const DashboardPage = () => {
     },
     {
       icon: Users,
-      label: "Customers",
+      label: "Total Pelanggan",
       value: (o.totalCustomers ?? 0).toLocaleString("id-ID"),
       trend: "up",
       trendValue: "0",
@@ -232,7 +227,7 @@ const DashboardPage = () => {
     },
     {
       icon: DollarSign,
-      label: "Revenue",
+      label: "Total Pendapatan",
       value: `Rp ${Number(o.totalRevenue ?? 0).toLocaleString("id-ID")}`,
       trend: "up",
       trendValue: "0",
@@ -241,7 +236,7 @@ const DashboardPage = () => {
     },
     {
       icon: TrendingUp,
-      label: "Orders Today",
+      label: "Pesanan Hari Ini",
       value: (o.todayOrders ?? 0).toLocaleString("id-ID"),
       trend: "up",
       trendValue: "0",
@@ -253,14 +248,14 @@ const DashboardPage = () => {
   const todayStats = [
     {
       icon: CheckCircle,
-      label: "Completed",
+      label: "Selesai",
       value: String(ordersByStatus["2"] ?? 0),
       color: "text-green-600",
       iconBg: "bg-green-500",
     },
     {
       icon: Clock,
-      label: "In Progress",
+      label: "Dalam Proses",
       value: String(ordersByStatus["1"] ?? 0),
       color: "text-blue-600",
       iconBg: "bg-blue-500",
@@ -274,44 +269,58 @@ const DashboardPage = () => {
     },
   ];
 
-  // ✅ Columns tanpa Order ID
   const columns = [
     {
-      label: "Customer",
+      label: "Pelanggan",
       key: "customer",
       render: (row) => (
-        <div className="font-medium text-gray-900">{row.customer}</div>
+        <div
+          className="font-semibold text-gray-900"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+        >
+          {row.customer}
+        </div>
       ),
     },
     {
-      label: "Service",
+      label: "Layanan",
       key: "service",
       render: (row) => (
-        <div className="text-sm text-gray-700">{row.service}</div>
+        <div
+          className="text-sm text-gray-700 font-medium"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+        >
+          {row.service}
+        </div>
       ),
     },
     {
-      label: "Location",
+      label: "Lokasi",
       key: "location",
       render: (row) => (
         <div className="flex items-center gap-2 text-xs text-gray-600 max-w-xs">
-          <MapPin className="w-3 h-3 text-blue-600 flex-shrink-0" />
-          <span className="truncate" title={row.location}>
+          <MapPin className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
+          <span
+            className="truncate font-medium"
+            title={row.location}
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
             {row.location}
           </span>
         </div>
       ),
     },
     {
-      label: "Insurance",
+      label: "Asuransi",
       key: "insurance",
       render: (row) => (
         <span
-          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
+          className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
             row.insurance === "Ya"
               ? "bg-green-100 text-green-700"
               : "bg-gray-100 text-gray-600"
           }`}
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
         >
           {row.insurance}
         </span>
@@ -323,10 +332,15 @@ const DashboardPage = () => {
       render: (row) => <Badge variant={row.statusVariant}>{row.status}</Badge>,
     },
     {
-      label: "Amount",
+      label: "Jumlah",
       key: "amount",
       render: (row) => (
-        <div className="font-semibold text-gray-900">{row.amount}</div>
+        <div
+          className="font-bold text-gray-900"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+        >
+          {row.amount}
+        </div>
       ),
     },
   ];
@@ -346,233 +360,299 @@ const DashboardPage = () => {
     }).format(date);
 
   return (
-    <AdminLayout>
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={containerVariants}
-        className="space-y-6"
-      >
-        {/* Alerts */}
-        {error && (
-          <Alert type="error" message={error} onClose={() => setError("")} />
-        )}
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={containerVariants}
+      className="space-y-6"
+    >
+      {/* Alerts */}
+      {error && (
+        <Alert type="error" message={error} onClose={() => setError("")} />
+      )}
 
-        {/* ✅ Alert hanya muncul sekali per session */}
-        {showAlert && !error && (
-          <Alert
-            type="success"
-            message="Welcome back! Dashboard berhasil dimuat."
-            onClose={() => setShowAlert(false)}
-          />
-        )}
+      {showAlert && !error && (
+        <Alert
+          type="success"
+          message="Selamat datang kembali! Dashboard berhasil dimuat."
+          onClose={() => setShowAlert(false)}
+        />
+      )}
 
-        {/* Header */}
-        <motion.div variants={itemVariants}>
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-              <p className="text-gray-500 mt-1">
-                Welcome to BCB Towing Admin Panel
-              </p>
+      {/* Header */}
+      <motion.div variants={itemVariants}>
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <h1
+              className="text-3xl font-bold text-gray-900"
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
+            >
+              Dashboard
+            </h1>
+            <p
+              className="text-gray-500 mt-1 font-medium"
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
+            >
+              Selamat datang di BCB Towing Admin Panel
+            </p>
+          </div>
+          <div className="flex items-center gap-3 bg-white rounded-xl shadow-sm border border-gray-200 px-4 py-3">
+            <div className="flex items-center gap-2 text-gray-600">
+              <Calendar className="w-5 h-5 text-blue-600" />
+              <span
+                className="text-sm font-semibold"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                {formatDate(currentTime)}
+              </span>
             </div>
-            <div className="flex items-center gap-3 bg-white rounded-xl shadow-sm border border-gray-200 px-4 py-3">
-              <div className="flex items-center gap-2 text-gray-600">
-                <Calendar className="w-5 h-5 text-blue-600" />
-                <span className="text-sm font-medium">
-                  {formatDate(currentTime)}
-                </span>
-              </div>
-              <div className="h-5 w-px bg-gray-200" />
-              <div className="flex items-center gap-2 text-gray-600">
-                <Clock className="w-5 h-5 text-blue-600" />
-                <span className="text-sm font-medium tabular-nums">
-                  {formatTime(currentTime)}
-                </span>
-              </div>
+            <div className="h-5 w-px bg-gray-200" />
+            <div className="flex items-center gap-2 text-gray-600">
+              <Clock className="w-5 h-5 text-blue-600" />
+              <span
+                className="text-sm font-bold tabular-nums"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                {formatTime(currentTime)}
+              </span>
             </div>
           </div>
-        </motion.div>
-
-        {/* Today's Overview */}
-        <motion.div variants={itemVariants}>
-          <div className="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-xl shadow-lg p-6">
-            <div className="flex items-center justify-between mb-5">
-              <div>
-                <h2 className="text-white font-semibold text-lg mb-1">
-                  Today's Overview
-                </h2>
-                <p className="text-blue-100 text-sm">Real-time order monitoring</p>
-              </div>
-              <Activity className="w-5 h-5 text-white/80" />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {todayStats.map((stat, index) => (
-                <div
-                  key={index}
-                  className="bg-white/95 backdrop-blur-sm rounded-lg p-5"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`${stat.iconBg} p-2.5 rounded-lg`}>
-                      <stat.icon className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <p className="text-gray-600 text-sm font-medium">
-                        {stat.label}
-                      </p>
-                      <p className="text-gray-900 text-2xl font-bold tabular-nums">
-                        {loading ? "-" : stat.value}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Stats Grid */}
-        <motion.div
-          variants={containerVariants}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"
-        >
-          {stats.map((stat, index) => (
-            <motion.div key={index} variants={itemVariants}>
-              <StatCard {...stat} value={loading ? "-" : stat.value} />
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Recent Orders */}
-          <motion.div variants={itemVariants} className="lg:col-span-2">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-              <div className="p-5 border-b border-gray-200 flex items-center justify-between">
-                <div>
-                  <h2 className="text-lg font-semibold text-gray-900">
-                    Recent Orders
-                  </h2>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Latest 5 customer orders
-                  </p>
-                </div>
-                <Link
-                  to="/admin/orders"
-                  className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
-                >
-                  View All
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-              <div className="p-5">
-                {loading ? (
-                  <div className="space-y-3">
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <div
-                        key={i}
-                        className="h-16 bg-gray-100 rounded-lg animate-pulse"
-                      />
-                    ))}
-                  </div>
-                ) : orders.length === 0 ? (
-                  <div className="text-center py-12">
-                    <ShoppingCart className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                    <p className="text-sm text-gray-500 font-medium">
-                      Belum ada order terbaru
-                    </p>
-                    <p className="text-xs text-gray-400 mt-1">
-                      Order akan muncul di sini setelah pelanggan membuat pesanan
-                    </p>
-                  </div>
-                ) : (
-                  <DataTable
-                    columns={columns}
-                    data={orders}
-                    striped={true}
-                    sortable={false}
-                    searchable={false}
-                    pagination={false}
-                  />
-                )}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Recent Activity */}
-          <motion.div variants={itemVariants} className="lg:col-span-1">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 sticky top-6">
-              <div className="p-5 border-b border-gray-200">
-                <h2 className="text-lg font-semibold text-gray-900">
-                  Recent Activity
-                </h2>
-                <p className="text-xs text-gray-500 mt-1">Live updates</p>
-              </div>
-              <div className="p-4 space-y-2 max-h-[500px] overflow-y-auto">
-                {loading ? (
-                  <div className="space-y-3">
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <div key={i} className="flex items-start gap-3 p-3">
-                        <div className="w-10 h-10 bg-gray-200 rounded-lg animate-pulse" />
-                        <div className="flex-1 space-y-2">
-                          <div className="h-4 bg-gray-200 rounded w-3/4 animate-pulse" />
-                          <div className="h-3 bg-gray-100 rounded w-1/2 animate-pulse" />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : recentActivity.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Activity className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                    <p className="text-sm text-gray-500 font-medium">
-                      Belum ada aktivitas
-                    </p>
-                    <p className="text-xs text-gray-400 mt-1">
-                      Aktivitas akan muncul di sini
-                    </p>
-                  </div>
-                ) : (
-                  recentActivity.map((activity, index) => (
-                    <div
-                      key={index}
-                      className="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
-                    >
-                      <div
-                        className={`p-2 rounded-lg ${
-                          activity.color.includes("green")
-                            ? "bg-green-50"
-                            : activity.color.includes("blue")
-                            ? "bg-blue-50"
-                            : activity.color.includes("indigo")
-                            ? "bg-indigo-50"
-                            : "bg-red-50"
-                        }`}
-                      >
-                        <activity.icon
-                          className={`w-4 h-4 ${activity.color}`}
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-900 truncate">
-                          {activity.action}
-                        </p>
-                        <p className="text-xs text-gray-500 truncate">
-                          {activity.customer}
-                        </p>
-                        <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {activity.time}
-                        </p>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </motion.div>
         </div>
       </motion.div>
-    </AdminLayout>
+
+      {/* Today's Overview */}
+      <motion.div variants={itemVariants}>
+        <div className="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl shadow-xl p-6">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h2
+                className="text-white font-bold text-lg mb-1"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Ringkasan Hari Ini
+              </h2>
+              <p
+                className="text-blue-100 text-sm font-medium"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Monitoring pesanan real-time
+              </p>
+            </div>
+            <Activity className="w-6 h-6 text-white/80" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {todayStats.map((stat, index) => (
+              <div
+                key={index}
+                className="bg-white/95 backdrop-blur-sm rounded-xl p-5 hover:bg-white transition-all duration-200"
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`${stat.iconBg} p-2.5 rounded-xl shadow-lg`}>
+                    <stat.icon
+                      className="w-5 h-5 text-white"
+                      strokeWidth={2.5}
+                    />
+                  </div>
+                  <div>
+                    <p
+                      className="text-gray-600 text-sm font-bold"
+                      style={{ fontFamily: "'Montserrat', sans-serif" }}
+                    >
+                      {stat.label}
+                    </p>
+                    <p
+                      className="text-gray-900 text-2xl font-extrabold tabular-nums"
+                      style={{ fontFamily: "'Montserrat', sans-serif" }}
+                    >
+                      {loading ? "-" : stat.value}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Stats Grid */}
+      <motion.div
+        variants={containerVariants}
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"
+      >
+        {stats.map((stat, index) => (
+          <motion.div key={index} variants={itemVariants}>
+            <StatCard {...stat} value={loading ? "-" : stat.value} />
+          </motion.div>
+        ))}
+      </motion.div>
+
+      {/* Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Recent Orders */}
+        <motion.div variants={itemVariants} className="lg:col-span-2">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200">
+            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+              <div>
+                <h2
+                  className="text-lg font-bold text-gray-900"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  Pesanan Terbaru
+                </h2>
+                <p
+                  className="text-sm text-gray-500 mt-1 font-medium"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  5 pesanan pelanggan terakhir
+                </p>
+              </div>
+              <Link
+                to="/admin/orders"
+                className="flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-700 font-bold transition-colors"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Lihat Semua
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="p-6">
+              {loading ? (
+                <div className="space-y-3">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div
+                      key={i}
+                      className="h-16 bg-gray-100 rounded-xl animate-pulse"
+                    />
+                  ))}
+                </div>
+              ) : orders.length === 0 ? (
+                <div className="text-center py-12">
+                  <ShoppingCart className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                  <p
+                    className="text-sm text-gray-500 font-bold"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
+                    Belum ada pesanan terbaru
+                  </p>
+                  <p
+                    className="text-xs text-gray-400 mt-1 font-medium"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
+                    Pesanan akan muncul di sini setelah pelanggan membuat
+                    pesanan
+                  </p>
+                </div>
+              ) : (
+                <DataTable
+                  columns={columns}
+                  data={orders}
+                  striped={true}
+                  sortable={false}
+                  searchable={false}
+                  pagination={false}
+                />
+              )}
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Recent Activity */}
+        <motion.div variants={itemVariants} className="lg:col-span-1">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 sticky top-6">
+            <div className="p-6 border-b border-gray-200">
+              <h2
+                className="text-lg font-bold text-gray-900"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Aktivitas Terbaru
+              </h2>
+              <p
+                className="text-xs text-gray-500 mt-1 font-semibold"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Update langsung
+              </p>
+            </div>
+            <div className="p-4 space-y-2 max-h-[500px] overflow-y-auto scrollbar-thin">
+              {loading ? (
+                <div className="space-y-3">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div key={i} className="flex items-start gap-3 p-3">
+                      <div className="w-10 h-10 bg-gray-200 rounded-xl animate-pulse" />
+                      <div className="flex-1 space-y-2">
+                        <div className="h-4 bg-gray-200 rounded w-3/4 animate-pulse" />
+                        <div className="h-3 bg-gray-100 rounded w-1/2 animate-pulse" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : recentActivity.length === 0 ? (
+                <div className="text-center py-12">
+                  <Activity className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                  <p
+                    className="text-sm text-gray-500 font-bold"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
+                    Belum ada aktivitas
+                  </p>
+                  <p
+                    className="text-xs text-gray-400 mt-1 font-medium"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
+                    Aktivitas akan muncul di sini
+                  </p>
+                </div>
+              ) : (
+                recentActivity.map((activity, index) => (
+                  <div
+                    key={index}
+                    className="flex items-start gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+                  >
+                    <div
+                      className={`p-2.5 rounded-xl ${
+                        activity.color.includes("green")
+                          ? "bg-green-50"
+                          : activity.color.includes("blue")
+                          ? "bg-blue-50"
+                          : activity.color.includes("indigo")
+                          ? "bg-indigo-50"
+                          : "bg-red-50"
+                      }`}
+                    >
+                      <activity.icon
+                        className={`w-4.5 h-4.5 ${activity.color}`}
+                        strokeWidth={2.5}
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p
+                        className="text-sm font-bold text-gray-900 truncate"
+                        style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      >
+                        {activity.action}
+                      </p>
+                      <p
+                        className="text-xs text-gray-600 truncate font-semibold"
+                        style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      >
+                        {activity.customer}
+                      </p>
+                      <p
+                        className="text-xs text-gray-400 mt-1.5 flex items-center gap-1 font-medium"
+                        style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      >
+                        <Clock className="w-3 h-3" />
+                        {activity.time}
+                      </p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </motion.div>
   );
 };
 

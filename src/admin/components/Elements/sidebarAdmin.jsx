@@ -1,68 +1,74 @@
 // src/admin/components/Sidebar.jsx
-import React from "react";
+import React, { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   ShoppingCart,
   Users,
-  Settings,
   LogOut,
   X,
   ChevronLeft,
   ChevronRight,
   DollarSign,
   Clock,
-  Car,
-  Truck,
+  UserCog,
 } from "lucide-react";
 
 const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const menuItems = [
-    { 
-      icon: LayoutDashboard, 
-      label: "Dashboard", 
-      path: "/admin",
-      color: "bg-blue-500"
+  const menuSections = [
+    {
+      title: "OVERVIEW",
+      items: [
+        {
+          icon: LayoutDashboard,
+          label: "Dashboard",
+          path: "/admin",
+        },
+      ],
     },
-    { 
-      icon: ShoppingCart, 
-      label: "Pesanan", 
-      path: "/admin/orders", 
-      badge: "12",
-      color: "bg-purple-500"
+    {
+      title: "OPERASIONAL",
+      items: [
+        {
+          icon: ShoppingCart,
+          label: "Pesanan",
+          path: "/admin/orders",
+          badge: "12",
+        },
+        {
+          icon: Clock,
+          label: "Riwayat",
+          path: "/admin/history",
+        },
+      ],
     },
-    { 
-      icon: DollarSign, 
-      label: "Kelola Harga", 
-      path: "/admin/pricing",
-      color: "bg-amber-500"
+    {
+      title: "MANAJEMEN",
+      items: [
+        {
+          icon: DollarSign,
+          label: "Kelola Harga",
+          path: "/admin/harga",
+        },
+        {
+          icon: Users,
+          label: "Pelanggan",
+          path: "/admin/customers",
+        },
+      ],
     },
-    { 
-      icon: Clock, 
-      label: "Riwayat", 
-      path: "/admin/history",
-      color: "bg-cyan-500"
-    },
-    { 
-      icon: Users, 
-      label: "Pelanggan", 
-      path: "/admin/customers",
-      color: "bg-green-500"
-    },
-    { 
-      icon: Car, 
-      label: "Armada", 
-      path: "/admin/vehicles",
-      color: "bg-orange-500"
-    },
-    { 
-      icon: Settings, 
-      label: "Pengaturan", 
-      path: "/admin/settings",
-      color: "bg-slate-500"
+    {
+      title: "SISTEM",
+      items: [
+        {
+          icon: UserCog,
+          label: "Role & Permission",
+          path: "/admin/roles",
+        },
+      ],
     },
   ];
 
@@ -72,6 +78,18 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
     localStorage.removeItem("adminToken");
     navigate("/login");
   };
+
+  // Keyboard shortcut untuk toggle collapse
+  useEffect(() => {
+    const handleKeyboard = (e) => {
+      if (e.ctrlKey && e.key === "b") {
+        e.preventDefault();
+        toggleCollapse();
+      }
+    };
+    window.addEventListener("keydown", handleKeyboard);
+    return () => window.removeEventListener("keydown", handleKeyboard);
+  }, [toggleCollapse]);
 
   return (
     <>
@@ -83,160 +101,232 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
         />
       )}
 
-      {/* Sidebar - Dark Theme */}
+      {/* Sidebar - Clean Modern Theme */}
       <aside
+        role="navigation"
+        aria-label="Main navigation"
         className={`
           fixed top-0 left-0 h-screen
-          bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950
+          bg-white
           font-sans
-          transition-all duration-300 ease-out
+          transition-all duration-300 ease-in-out
           ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
-          ${isCollapsed ? "lg:w-20" : "lg:w-64"}
+          ${isCollapsed ? "lg:w-16" : "lg:w-64"}
           w-64
           z-50
           flex flex-col
-          border-r border-slate-800
+          border-r border-gray-200
+          shadow-sm
         `}
       >
-        {/* Collapse Toggle Button - Premium Style */}
+        {/* Collapse Toggle Button */}
         <button
           onClick={toggleCollapse}
-          className="hidden lg:flex absolute -right-3 top-24 w-7 h-7 bg-slate-800 border border-slate-700 rounded-full shadow-xl hover:bg-slate-700 hover:scale-110 transition-all duration-200 items-center justify-center z-50 group"
+          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="hidden lg:flex absolute -right-3 top-24 w-6 h-6 bg-white border border-gray-200 rounded-full shadow-md hover:shadow-lg transition-all duration-200 items-center justify-center z-50 group"
         >
           {isCollapsed ? (
-            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-400" />
+            <ChevronRight
+              className="w-3.5 h-3.5 text-gray-600"
+              strokeWidth={2.5}
+            />
           ) : (
-            <ChevronLeft className="w-4 h-4 text-slate-400 group-hover:text-blue-400" />
+            <ChevronLeft
+              className="w-3.5 h-3.5 text-gray-600"
+              strokeWidth={2.5}
+            />
           )}
         </button>
 
         {/* Header - Logo & Brand */}
-        <div className="h-20 px-6 flex items-center justify-between border-b border-slate-800">
+        <div className="h-20 px-6 flex items-center justify-between border-b border-gray-100">
           {!isCollapsed ? (
             <>
               <div className="flex items-center gap-3">
-                {/* BCB Towing Logo */}
-                <div className="relative group">
-                  <div className="w-11 h-11 bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
-                    <Truck className="w-6 h-6 text-white" strokeWidth={2.5} />
-                  </div>
-                  {/* Glow effect */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-blue-600 to-cyan-500 rounded-xl blur-lg opacity-0 group-hover:opacity-40 transition-opacity duration-300"></div>
+                {/* BCB Towing Logo - Custom Image */}
+                <div className="relative">
+                  <img
+                    src="/images/logo_bcb.png"
+                    alt="BCB Towing Logo"
+                    className="w-10 h-10 object-contain"
+                  />
                 </div>
-                {/* Brand Name - Premium Typography */}
+                {/* Brand Name */}
                 <div>
-                  <h1 className="text-white font-bold text-base tracking-tight leading-tight">
-                    BCB Towing
+                  <h1
+                    className="text-slate-900 font-bold text-xl tracking-tight"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
+                    BCB TOWING
                   </h1>
-                  <p className="text-slate-400 text-xs font-medium leading-tight">
-                    Admin Panel
-                  </p>
                 </div>
               </div>
               <button
                 onClick={toggleSidebar}
-                className="lg:hidden p-1.5 hover:bg-slate-800 rounded-lg transition-colors"
+                aria-label="Close sidebar"
+                className="lg:hidden p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5 text-slate-400" />
+                <X className="w-5 h-5 text-gray-500" />
               </button>
             </>
           ) : (
-            <div className="mx-auto relative group">
-              <div className="w-11 h-11 bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
-                <Truck className="w-6 h-6 text-white" strokeWidth={2.5} />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-600 to-cyan-500 rounded-xl blur-lg opacity-0 group-hover:opacity-40 transition-opacity duration-300"></div>
+            <div className="mx-auto">
+              <img
+                src="/images/logo_bcb.png"
+                alt="BCB Towing Logo"
+                className="w-12 h-12 object-contain"
+              />
             </div>
           )}
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-4 py-6 scrollbar-thin">
-          <ul className="space-y-1.5">
-            {menuItems.map((item) => {
-              const active = isActive(item.path);
-              return (
-                <li key={item.path}>
-                  <Link
-                    to={item.path}
-                    onClick={() => window.innerWidth < 1024 && toggleSidebar()}
-                    className={`
-                      group relative flex items-center rounded-xl
-                      transition-all duration-200
-                      ${isCollapsed ? "justify-center px-2 py-3" : "gap-3.5 px-3.5 py-3"}
-                      ${active
-                        ? "bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-lg shadow-blue-500/20"
-                        : "text-slate-300 hover:bg-slate-800/50"
-                      }
-                    `}
-                    title={isCollapsed ? item.label : ""}
+        <nav className="flex-1 overflow-y-auto px-4 py-6 scrollbar-thin scroll-smooth">
+          <div className="space-y-6">
+            {menuSections.map((section, sectionIndex) => (
+              <div key={sectionIndex}>
+                {/* Section Title */}
+                {!isCollapsed && (
+                  <p
+                    className="px-3 text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
-                    {/* Icon Container */}
-                    <div
-                      className={`
-                        w-9 h-9 flex items-center justify-center rounded-xl flex-shrink-0
-                        transition-all duration-200
-                        ${active 
-                          ? 'bg-white/10 text-white shadow-md' 
-                          : 'bg-slate-800 text-slate-400 group-hover:bg-slate-700 group-hover:text-slate-200'
-                        }
-                      `}
-                    >
-                      <item.icon className="w-5 h-5" />
-                    </div>
+                    {section.title}
+                  </p>
+                )}
 
-                    {!isCollapsed && (
-                      <>
-                        <span className="flex-1 text-sm font-semibold">{item.label}</span>
-                        {item.badge && (
-                          <span className={`
-                            px-2 py-0.5 text-xs font-bold rounded-full
-                            ${active 
-                              ? 'bg-white/20 text-white' 
-                              : 'bg-red-500 text-white shadow-lg shadow-red-500/30'
+                {/* Section Items */}
+                <ul className="space-y-0.5">
+                  {section.items.map((item, itemIndex) => {
+                    const active = isActive(item.path);
+                    return (
+                      <li key={itemIndex}>
+                        <Link
+                          to={item.path}
+                          onClick={() =>
+                            window.innerWidth < 1024 && toggleSidebar()
+                          }
+                          className={`
+                            group relative flex items-center rounded-xl
+                            transition-all duration-150
+                            hover:scale-[1.02]
+                            ${
+                              isCollapsed
+                                ? "justify-center px-2 py-2.5"
+                                : "gap-3 px-3 py-2.5"
                             }
-                          `}>
-                            {item.badge}
-                          </span>
-                        )}
-                      </>
-                    )}
+                            ${
+                              active
+                                ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
+                                : "text-gray-600 hover:bg-gray-100"
+                            }
+                          `}
+                          title={isCollapsed ? item.label : ""}
+                        >
+                          {/* Icon */}
+                          <item.icon
+                            className={`w-5 h-5 flex-shrink-0 ${
+                              active ? "text-white" : "text-gray-600"
+                            }`}
+                            strokeWidth={2}
+                          />
 
-                    {/* Tooltip for collapsed */}
-                    {isCollapsed && (
-                      <div className="absolute left-full ml-3 px-3 py-2 bg-slate-800 text-white text-xs font-semibold rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none whitespace-nowrap z-[60] shadow-2xl border border-slate-700">
-                        {item.label}
-                        {item.badge && (
-                          <span className="ml-2 px-1.5 py-0.5 bg-red-500 text-white rounded-full text-xs font-bold">
-                            {item.badge}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                          {!isCollapsed && (
+                            <>
+                              <span
+                                className="flex-1 text-[13px] font-medium"
+                                style={{
+                                  fontFamily: "'Montserrat', sans-serif",
+                                }}
+                              >
+                                {item.label}
+                              </span>
+                              {item.badge && (
+                                <span
+                                  className={`
+                                    px-2 py-0.5 text-[11px] font-semibold rounded-md
+                                    ${
+                                      active
+                                        ? "bg-white/20 text-white"
+                                        : "bg-orange-500 text-white"
+                                    }
+                                  `}
+                                  style={{
+                                    fontFamily: "'Montserrat', sans-serif",
+                                  }}
+                                >
+                                  {item.badge}
+                                </span>
+                              )}
+                              {/* Right Chevron for active item */}
+                              {active && (
+                                <ChevronRight
+                                  className="w-4 h-4 text-white"
+                                  strokeWidth={2.5}
+                                />
+                              )}
+                            </>
+                          )}
+
+                          {/* Tooltip for collapsed */}
+                          {isCollapsed && (
+                            <div
+                              className="absolute left-full ml-2 px-2.5 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none whitespace-nowrap z-[60] shadow-lg"
+                              style={{
+                                fontFamily: "'Montserrat', sans-serif",
+                              }}
+                            >
+                              {item.label}
+                              {item.badge && (
+                                <span
+                                  className="ml-2 px-1.5 py-0.5 bg-orange-500 text-white rounded-md text-[10px] font-semibold"
+                                  style={{
+                                    fontFamily: "'Montserrat', sans-serif",
+                                  }}
+                                >
+                                  {item.badge}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
         </nav>
 
         {/* Footer - Logout */}
-        <div className="p-4 border-t border-slate-800">
+        <div className="p-4 border-t border-gray-200">
           <button
             onClick={handleLogout}
+            aria-label="Logout"
             className={`
-              group w-full flex items-center rounded-xl text-slate-300 hover:bg-slate-800/50 transition-all duration-200
-              ${isCollapsed ? "justify-center px-2 py-3" : "gap-3.5 px-3.5 py-3"}
+              group w-full flex items-center rounded-xl text-gray-600 hover:bg-red-50 hover:text-red-600 transition-all duration-150
+              ${
+                isCollapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5"
+              }
             `}
             title={isCollapsed ? "Keluar" : ""}
           >
-            <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 text-slate-400 group-hover:bg-red-500/10 group-hover:text-red-400 transition-all flex-shrink-0">
-              <LogOut className="w-5 h-5" />
-            </div>
-            {!isCollapsed && <span className="text-sm font-semibold">Keluar</span>}
+            <LogOut className="w-5 h-5 flex-shrink-0" strokeWidth={2} />
+            {!isCollapsed && (
+              <span
+                className="text-[13px] font-medium"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Keluar
+              </span>
+            )}
 
             {isCollapsed && (
-              <div className="absolute left-full ml-3 px-3 py-2 bg-slate-800 text-white text-xs font-semibold rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none whitespace-nowrap z-[60] shadow-2xl border border-slate-700">
+              <div
+                className="absolute left-full ml-2 px-2.5 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none whitespace-nowrap z-[60] shadow-lg"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
                 Keluar
               </div>
             )}
@@ -244,20 +334,22 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
         </div>
       </aside>
 
-      {/* Scrollbar Style - Dark Theme */}
-      <style jsx global>{`
-        .scrollbar-thin::-webkit-scrollbar { 
-          width: 4px; 
+      {/* Scrollbar Style & Font Import */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+        .scrollbar-thin::-webkit-scrollbar {
+          width: 4px;
         }
-        .scrollbar-thin::-webkit-scrollbar-track { 
-          background: transparent; 
+        .scrollbar-thin::-webkit-scrollbar-track {
+          background: transparent;
         }
-        .scrollbar-thin::-webkit-scrollbar-thumb { 
-          background: rgba(51, 65, 85, 0.5); 
-          border-radius: 999px; 
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+          background: rgba(229, 231, 235, 0.8);
+          border-radius: 999px;
         }
-        .scrollbar-thin::-webkit-scrollbar-thumb:hover { 
-          background: rgba(51, 65, 85, 0.8); 
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+          background: rgba(209, 213, 219, 1);
         }
       `}</style>
     </>

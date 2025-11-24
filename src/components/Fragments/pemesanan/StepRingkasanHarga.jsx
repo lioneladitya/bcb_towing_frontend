@@ -183,7 +183,7 @@ const StepRingkasanHarga = ({
               Jenis Kendaraan
             </span>
             <span className="font-bold text-blue-700 text-sm">
-              {matchedPrice?.vehicle_type || "-"}
+              {matchedPrice?.vehicle_type_name || "-"}
             </span>
           </div>
           <div className="flex justify-between items-center p-2.5 bg-gradient-to-r from-slate-50 to-slate-100 rounded-lg border border-slate-200">
@@ -191,7 +191,7 @@ const StepRingkasanHarga = ({
               Jenis Pengiriman
             </span>
             <span className="font-bold text-blue-700 text-sm">
-              {matchedPrice?.service_type || "-"}
+              {matchedPrice?.service_type_name || "-"}
             </span>
           </div>
         </div>

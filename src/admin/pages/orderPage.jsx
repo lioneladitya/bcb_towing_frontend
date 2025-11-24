@@ -1,6 +1,5 @@
 // src/admin/pages/OrdersPage.jsx
 import React, { useEffect, useState } from "react";
-import AdminLayout from "../components/Layouts/adminLayout";
 import DataTable from "../components/Elements/dataTable";
 import Badge from "../components/Elements/badge";
 import Alert from "../components/Elements/alertAdmin";
@@ -12,7 +11,7 @@ import {
   updateOrder,
   deleteOrder,
 } from "../../api/admin/orderAdminApi";
-import { MapPin, Search, Filter, RefreshCcw } from "lucide-react";
+import { MapPin, Search, Filter, RefreshCcw, Package } from "lucide-react";
 
 const OrdersPage = () => {
   const [orders, setOrders] = useState([]);
@@ -30,8 +29,6 @@ const OrdersPage = () => {
   const [editModal, setEditModal] = useState(null);
   const [deleteModal, setDeleteModal] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
-
-  // src/admin/pages/OrdersPage.jsx
 
   const loadOrders = async () => {
     try {
@@ -63,7 +60,6 @@ const OrdersPage = () => {
         const customerName = o.customer_name || "-";
         const serviceName = o.service_type || "-";
 
-        // Location: Origin → Destination
         const origin =
           o.origin_district_name ||
           o.origin_subdistrict_name ||
@@ -78,7 +74,6 @@ const OrdersPage = () => {
 
         const location = `${origin} → ${destination}`;
 
-        // ✅ Insurance - handle "Dengan Asuransi" dan "Tanpa Asuransi"
         let insurance = "Tidak";
         const insuranceValue = String(o.insurance_option || "").toLowerCase();
 
@@ -153,7 +148,6 @@ const OrdersPage = () => {
     setCurrentPage(1);
   }, [orders, statusFilter, search]);
 
-  // Handler untuk action buttons
   const handleView = (row) => {
     setDetailModal(row);
   };
@@ -195,7 +189,6 @@ const OrdersPage = () => {
     }
   };
 
-  // Columns dengan nomor urut + location + insurance
   const columns = [
     {
       label: "No",
@@ -203,36 +196,66 @@ const OrdersPage = () => {
       render: (row, index) => {
         const pageOffset = (currentPage - 1) * itemsPerPage;
         return (
-          <span className="font-semibold text-gray-900">
+          <span
+            className="font-bold text-gray-900"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
             {pageOffset + index + 1}
           </span>
         );
       },
     },
-    { label: "Customer", key: "customer" },
-    { label: "Service", key: "service" },
     {
-      label: "Location",
+      label: "Pelanggan",
+      key: "customer",
+      render: (row) => (
+        <div
+          className="font-semibold text-gray-900"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+        >
+          {row.customer}
+        </div>
+      ),
+    },
+    {
+      label: "Layanan",
+      key: "service",
+      render: (row) => (
+        <div
+          className="text-sm text-gray-700 font-medium"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+        >
+          {row.service}
+        </div>
+      ),
+    },
+    {
+      label: "Lokasi",
       key: "location",
       render: (row) => (
         <div className="flex items-center gap-2 text-xs text-gray-600 max-w-xs">
-          <MapPin className="w-3 h-3 text-blue-600 flex-shrink-0" />
-          <span className="truncate" title={row.location}>
+          <MapPin className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
+          <span
+            className="truncate font-medium"
+            title={row.location}
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
             {row.location}
           </span>
         </div>
       ),
     },
     {
-      label: "Insurance",
+      label: "Asuransi",
       key: "insurance",
       render: (row) => (
         <span
-          className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+          className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
             row.insurance === "Ya"
               ? "bg-green-100 text-green-700"
               : "bg-gray-100 text-gray-600"
           }`}
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
         >
           {row.insurance}
         </span>
@@ -243,7 +266,18 @@ const OrdersPage = () => {
       key: "status",
       render: (row) => <Badge variant={row.statusVariant}>{row.status}</Badge>,
     },
-    { label: "Amount", key: "amount" },
+    {
+      label: "Jumlah",
+      key: "amount",
+      render: (row) => (
+        <div
+          className="font-bold text-gray-900"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+        >
+          {row.amount}
+        </div>
+      ),
+    },
   ];
 
   const resetFilter = () => {
@@ -251,175 +285,277 @@ const OrdersPage = () => {
     setSearch("");
   };
 
-  return (
-    <AdminLayout>
-      <div className="space-y-6">
-        {error && (
-          <Alert type="error" message={error} onClose={() => setError("")} />
-        )}
-        {success && (
-          <Alert
-            type="success"
-            message={success}
-            onClose={() => setSuccess("")}
-          />
-        )}
+  // Calculate stats
+  const stats = {
+    total: orders.length,
+    pending: orders.filter((o) => o.status === "Pending").length,
+    progress: orders.filter((o) => o.status === "In Progress").length,
+    completed: orders.filter((o) => o.status === "Completed").length,
+    cancelled: orders.filter((o) => o.status === "Cancelled").length,
+  };
 
-        {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Pesanan</h1>
-            <p className="text-gray-500 mt-1">
-              Kelola semua pesanan towing yang masuk.
-            </p>
-          </div>
+  return (
+    <div className="space-y-6">
+      {/* Alerts */}
+      {error && (
+        <Alert type="error" message={error} onClose={() => setError("")} />
+      )}
+      {success && (
+        <Alert
+          type="success"
+          message={success}
+          onClose={() => setSuccess("")}
+        />
+      )}
+
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1
+            className="text-3xl font-bold text-gray-900"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
+            Kelola Pesanan
+          </h1>
+          <p
+            className="text-gray-500 mt-1 font-medium"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
+            Kelola dan pantau semua pesanan towing
+          </p>
         </div>
 
-        {/* Filter Bar */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex flex-wrap gap-3 items-center justify-between">
+        {/* Quick Stats */}
+        <div className="flex items-center gap-3 bg-white rounded-xl shadow-sm border border-gray-200 px-4 py-3">
+          <Package className="w-5 h-5 text-blue-600" />
+          <div className="flex items-center gap-4">
+            <div>
+              <p
+                className="text-xs text-gray-500 font-semibold"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Total
+              </p>
+              <p
+                className="text-lg font-bold text-gray-900 tabular-nums"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                {loading ? "-" : stats.total}
+              </p>
+            </div>
+            <div className="h-8 w-px bg-gray-200" />
+            <div>
+              <p
+                className="text-xs text-yellow-600 font-semibold"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Pending
+              </p>
+              <p
+                className="text-lg font-bold text-yellow-600 tabular-nums"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                {loading ? "-" : stats.pending}
+              </p>
+            </div>
+            <div>
+              <p
+                className="text-xs text-blue-600 font-semibold"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Progress
+              </p>
+              <p
+                className="text-lg font-bold text-blue-600 tabular-nums"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                {loading ? "-" : stats.progress}
+              </p>
+            </div>
+            <div>
+              <p
+                className="text-xs text-green-600 font-semibold"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Selesai
+              </p>
+              <p
+                className="text-lg font-bold text-green-600 tabular-nums"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                {loading ? "-" : stats.completed}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+        <div className="flex flex-col lg:flex-row gap-4">
           {/* Search */}
-          <div className="flex items-center gap-2 w-full md:w-1/3">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <div className="flex-1">
+            <div className="relative">
+              <Search className="w-4.5 h-4.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
-                placeholder="Cari pelanggan, layanan, lokasi..."
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/60 focus:border-blue-500"
+                placeholder="Cari pelanggan, layanan, atau lokasi..."
+                className="w-full pl-11 pr-4 py-2.5 text-sm font-medium rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
               />
             </div>
           </div>
 
-          {/* Status filter buttons */}
+          {/* Status Filters */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="flex items-center text-xs font-semibold text-gray-500 uppercase tracking-wide">
-              <Filter className="w-4 h-4 mr-1" />
-              Status
+            <span
+              className="flex items-center text-xs font-bold text-gray-500 uppercase tracking-wide mr-1"
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
+            >
+              <Filter className="w-4 h-4 mr-1.5" />
+              Filter
             </span>
             <button
               onClick={() => setStatusFilter("all")}
-              className={`px-3 py-1.5 text-xs rounded-full border transition-all ${
+              className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition-all ${
                 statusFilter === "all"
-                  ? "bg-blue-600 text-white border-blue-600"
+                  ? "bg-blue-600 text-white border-blue-600 shadow-lg shadow-blue-600/30"
                   : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
               }`}
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
               Semua
             </button>
             <button
               onClick={() => setStatusFilter("pending")}
-              className={`px-3 py-1.5 text-xs rounded-full border transition-all ${
+              className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition-all ${
                 statusFilter === "pending"
-                  ? "bg-yellow-500 text-white border-yellow-500"
+                  ? "bg-yellow-500 text-white border-yellow-500 shadow-lg shadow-yellow-500/30"
                   : "bg-white text-yellow-700 border-yellow-200 hover:bg-yellow-50"
               }`}
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
               Pending
             </button>
             <button
               onClick={() => setStatusFilter("progress")}
-              className={`px-3 py-1.5 text-xs rounded-full border transition-all ${
+              className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition-all ${
                 statusFilter === "progress"
-                  ? "bg-blue-500 text-white border-blue-500"
+                  ? "bg-blue-500 text-white border-blue-500 shadow-lg shadow-blue-500/30"
                   : "bg-white text-blue-700 border-blue-200 hover:bg-blue-50"
               }`}
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
               In Progress
             </button>
             <button
               onClick={() => setStatusFilter("completed")}
-              className={`px-3 py-1.5 text-xs rounded-full border transition-all ${
+              className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition-all ${
                 statusFilter === "completed"
-                  ? "bg-green-500 text-white border-green-500"
+                  ? "bg-green-500 text-white border-green-500 shadow-lg shadow-green-500/30"
                   : "bg-white text-green-700 border-green-200 hover:bg-green-50"
               }`}
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
               Completed
             </button>
             <button
               onClick={() => setStatusFilter("cancelled")}
-              className={`px-3 py-1.5 text-xs rounded-full border transition-all ${
+              className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition-all ${
                 statusFilter === "cancelled"
-                  ? "bg-red-500 text-white border-red-500"
+                  ? "bg-red-500 text-white border-red-500 shadow-lg shadow-red-500/30"
                   : "bg-white text-red-700 border-red-200 hover:bg-red-50"
               }`}
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
               Cancelled
             </button>
+
+            {/* Reset Button */}
+            <button
+              onClick={resetFilter}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-50 px-3 py-2 rounded-xl border border-transparent hover:border-gray-200 transition-all ml-2"
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
+            >
+              <RefreshCcw className="w-3.5 h-3.5" />
+              Reset
+            </button>
           </div>
-
-          {/* Reset */}
-          <button
-            onClick={resetFilter}
-            className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 hover:bg-gray-50 px-2 py-1 rounded-lg border border-transparent hover:border-gray-200"
-          >
-            <RefreshCcw className="w-3 h-3" />
-            Reset
-          </button>
         </div>
+      </div>
 
-        {/* Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+      {/* Table Card */}
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="p-6 border-b border-gray-200">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2
+                className="text-xl font-bold text-gray-900"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
                 Daftar Pesanan
               </h2>
-              <p className="text-sm text-gray-500 mt-1">
+              <p
+                className="text-sm text-gray-500 mt-1 font-semibold"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
                 {loading
-                  ? "Memuat data pesanan..."
+                  ? "Memuat data..."
                   : `Menampilkan ${filtered.length} dari ${orders.length} pesanan`}
               </p>
             </div>
           </div>
-          <div className="p-6">
-            <DataTable
-              columns={columns}
-              data={filtered}
-              actions
-              loading={loading}
-              striped={true}
-              sortable={false}
-              searchable={false}
-              pagination={true}
-              itemsPerPage={itemsPerPage}
-              currentPage={currentPage}
-              onPageChange={setCurrentPage}
-              onView={handleView}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          </div>
         </div>
 
-        {/* Modals */}
-        {detailModal && (
-          <OrderDetailModal
-            order={detailModal}
-            onClose={() => setDetailModal(null)}
+        {/* Table */}
+        <div className="p-6">
+          <DataTable
+            columns={columns}
+            data={filtered}
+            actions
+            loading={loading}
+            striped={true}
+            sortable={false}
+            searchable={false}
+            pagination={true}
+            itemsPerPage={itemsPerPage}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+            onView={handleView}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
           />
-        )}
-
-        {editModal && (
-          <OrderEditModal
-            order={editModal}
-            onClose={() => setEditModal(null)}
-            onSave={handleSaveEdit}
-          />
-        )}
-
-        {deleteModal && (
-          <ConfirmDialog
-            title="Hapus Pesanan"
-            message={`Apakah Anda yakin ingin menghapus pesanan dari ${deleteModal.customer}? Tindakan ini tidak dapat dibatalkan.`}
-            onConfirm={confirmDelete}
-            onCancel={() => setDeleteModal(null)}
-            loading={deleteLoading}
-          />
-        )}
+        </div>
       </div>
-    </AdminLayout>
+
+      {/* Modals */}
+      {detailModal && (
+        <OrderDetailModal
+          order={detailModal}
+          onClose={() => setDetailModal(null)}
+        />
+      )}
+
+      {editModal && (
+        <OrderEditModal
+          order={editModal}
+          onClose={() => setEditModal(null)}
+          onSave={handleSaveEdit}
+        />
+      )}
+
+      {deleteModal && (
+        <ConfirmDialog
+          title="Hapus Pesanan"
+          message={`Apakah Anda yakin ingin menghapus pesanan dari ${deleteModal.customer}? Tindakan ini tidak dapat dibatalkan.`}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteModal(null)}
+          loading={deleteLoading}
+        />
+      )}
+    </div>
   );
 };
 
