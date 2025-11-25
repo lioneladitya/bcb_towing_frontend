@@ -1,6 +1,7 @@
 // src/admin/pages/DashboardPage.jsx
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { io } from "socket.io-client"; // 🔹 TAMBAH INI
 import DataTable from "../components/Elements/dataTable";
 import Alert from "../components/Elements/alertAdmin";
 import Badge from "../components/Elements/badge";
@@ -23,20 +24,10 @@ import { getRecentOrders } from "../../api/admin/orderAdminApi";
 import { Link } from "react-router-dom";
 
 const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 },
-  },
+  /* ... sama seperti punyamu ... */
 };
-
 const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.4, ease: "easeOut" },
-  },
+  /* ... sama seperti punyamu ... */
 };
 
 const DashboardPage = () => {
@@ -50,6 +41,7 @@ const DashboardPage = () => {
   const [orders, setOrders] = useState([]);
   const [recentActivity, setRecentActivity] = useState([]);
   const [error, setError] = useState("");
+  const [socket, setSocket] = useState(null); // 🔹 state socket
 
   useEffect(() => {
     if (showAlert) {
@@ -62,6 +54,153 @@ const DashboardPage = () => {
     return () => clearInterval(timer);
   }, []);
 
+  // 🔹 KONEKSI SOCKET SEKALI SAAT MOUNT
+  useEffect(() => {
+    const s = io("http://localhost:3000", {
+      transports: ["websocket"],
+    });
+
+    setSocket(s);
+
+    s.on("connect", () => {
+      console.log("✅ Socket connected:", s.id);
+    });
+
+    s.on("disconnect", () => {
+      console.log("❌ Socket disconnected");
+    });
+
+    return () => {
+      s.disconnect();
+    };
+  }, []);
+
+  // 🔹 LISTENER EVENT order:new & order:updated
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleNewOrder = (o) => {
+      console.log("🔔 order:new diterima:", o);
+
+      // 1) Tambah ke Recent Activity paling atas
+      setRecentActivity((prev) => {
+        const customerName = o.customer_name || "Pelanggan tidak diketahui";
+
+        const newItem = {
+          action: "Pesanan baru dibuat",
+          customer: customerName,
+          time: "Baru saja",
+          icon: ShoppingCart,
+          color: "text-blue-600",
+        };
+
+        return [newItem, ...prev].slice(0, 5);
+      });
+
+      // 2) Tambah ke list orders (Pesanan Terbaru) di atas
+      setOrders((prev) => {
+        const origin = o.origin_district_name || "-";
+        const destination = o.destination_district_name || "-";
+        const location = `${origin} → ${destination}`;
+        const amount = `Rp ${Number(o.estimated_price || 0).toLocaleString(
+          "id-ID"
+        )}`;
+
+        const newRow = {
+          raw: o,
+          id: o.id,
+          customer: o.customer_name || "-",
+          service: o.service_type || "-",
+          location,
+          insurance: "-", // sesuaikan kalau ada field asuransi di payload
+          status: "Pending",
+          statusVariant: "warning",
+          amount,
+          createdAt: o.created_at,
+          updatedAt: o.updated_at,
+        };
+
+        return [newRow, ...prev].slice(0, 5);
+      });
+
+      // 3) Opsional: munculkan alert sukses singkat
+      setShowAlert(true);
+    };
+
+    const handleUpdatedOrder = (o) => {
+      console.log("🔔 order:updated diterima:", o);
+
+      // Update recentActivity
+      setRecentActivity((prev) => {
+        let action = "Pesanan diperbarui";
+        let icon = Activity;
+        let color = "text-indigo-600";
+
+        if (o.status === 2) {
+          action = "Pesanan selesai";
+          icon = CheckCircle;
+          color = "text-green-600";
+        } else if (o.status === 1) {
+          action = "Pesanan dalam proses";
+          icon = Clock;
+          color = "text-blue-600";
+        } else if (o.status === 3) {
+          action = "Pesanan dibatalkan";
+          icon = AlertCircle;
+          color = "text-red-600";
+        }
+
+        const customerName = o.customer_name || "Pelanggan tidak diketahui";
+
+        const newItem = {
+          action,
+          customer: customerName,
+          time: "Baru saja",
+          icon,
+          color,
+        };
+
+        return [newItem, ...prev].slice(0, 5);
+      });
+
+      // Update baris di tabel orders jika ada
+      setOrders((prev) =>
+        prev.map((row) => {
+          if (row.id !== o.id) return row;
+
+          let statusLabel = "Pending";
+          let statusVariant = "warning";
+          if (o.status === 2) {
+            statusLabel = "Completed";
+            statusVariant = "success";
+          } else if (o.status === 1) {
+            statusLabel = "In Progress";
+            statusVariant = "info";
+          } else if (o.status === 3) {
+            statusLabel = "Cancelled";
+            statusVariant = "danger";
+          }
+
+          return {
+            ...row,
+            status: statusLabel,
+            statusVariant,
+            updatedAt: o.updated_at,
+          };
+        })
+      );
+    };
+
+    socket.on("order:new", handleNewOrder);
+    socket.on("order:updated", handleUpdatedOrder);
+
+    return () => {
+      socket.off("order:new", handleNewOrder);
+      socket.off("order:updated", handleUpdatedOrder);
+    };
+  }, [socket]);
+
+  // 🔹 useEffect loadDashboard tetap seperti punyamu (initial fetch)
   useEffect(() => {
     let cancelled = false;
 
@@ -135,6 +274,7 @@ const DashboardPage = () => {
             statusVariant,
             amount,
             createdAt: o.created_at,
+            updatedAt: o.updated_at,
           };
         });
 
@@ -161,11 +301,13 @@ const DashboardPage = () => {
 
           const customerName = o.customer_name || "Pelanggan tidak diketahui";
 
+          const baseTime = o.updated_at || o.created_at;
           let timeLabel = "Baru saja";
-          if (o.created_at) {
-            const created = new Date(o.created_at);
+
+          if (baseTime) {
+            const t = new Date(baseTime);
             const now = new Date();
-            const diffMs = now - created;
+            const diffMs = now - t;
             const diffMin = Math.floor(diffMs / 60000);
 
             if (diffMin < 1) {

@@ -4,17 +4,17 @@ import axiosInstance from "./axiosInstance";
 export const loginUser = async (email, password) => {
   try {
     const response = await axiosInstance.post("/auth/login", {
-      email: email,
+      email,
       password,
     });
 
-    // Response assumed: { access_token, refresh_token, user: {...} }
-    return response.data.data;
+    // kembalikan response penuh, bukan hanya data.data
+    return response;
   } catch (error) {
-    // Lempar error biar di handle di komponen
     throw error;
   }
 };
+
 
 // ===== Register User ===== (UBAH DI SINI)
 export const registerUser = async (payload) => {
