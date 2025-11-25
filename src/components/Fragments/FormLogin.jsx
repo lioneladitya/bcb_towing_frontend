@@ -15,11 +15,27 @@ const FormLogin = () => {
     const password = event.target.password.value;
 
     try {
-      const data = await loginUser(email, password);
+      const res = await loginUser(email, password);
+      // asumsi loginUser mengembalikan axios response
+      // dengan shape: { data: { success, message, data: { token, user } } }
 
-      localStorage.setItem("token", data.access_token);
-      localStorage.setItem("refresh_token", data.refresh_token);
+      const payload = res.data?.data || {};
+      const token = payload.token;
+      const user = payload.user;
+
+      if (!token) {
+        throw new Error("Token tidak ditemukan dalam response login");
+      }
+
+      // simpan token & user
+      localStorage.setItem("adminToken", token);
       localStorage.setItem("email", email);
+      if (user) {
+        localStorage.setItem("adminUser", JSON.stringify(user));
+      }
+
+      // jika nanti punya refresh_token sendiri, bisa ditambah di sini
+      // localStorage.setItem("adminRefreshToken", payload.refresh_token);
 
       window.location.href = "/admin";
     } catch (error) {
@@ -35,6 +51,8 @@ const FormLogin = () => {
         errorMessage = "User tidak ditemukan.";
       } else if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
       }
 
       setError(errorMessage);

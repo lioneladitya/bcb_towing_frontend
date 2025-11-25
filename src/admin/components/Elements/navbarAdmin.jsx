@@ -1,14 +1,93 @@
 // src/admin/components/Navbar.jsx
 import React, { useState, useEffect, useRef } from "react";
-import { Menu, Bell, Search, ChevronDown, User, Settings, LogOut } from "lucide-react";
+import {
+  Menu,
+  Bell,
+  Search,
+  ChevronDown,
+  User,
+  Settings,
+  LogOut,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { io } from "socket.io-client";
 
 const Navbar = ({ toggleSidebar }) => {
+  console.log("🔁 Navbar RENDER");
+
   const navigate = useNavigate();
+
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [hasUnread, setHasUnread] = useState(false);
+  const [user, setUser] = useState(null);
+
   const notifRef = useRef(null);
   const userMenuRef = useRef(null);
+
+  // Ambil data user dari localStorage
+  useEffect(() => {
+    const stored = localStorage.getItem("adminUser");
+    if (stored) {
+      try {
+        setUser(JSON.parse(stored));
+      } catch {
+        setUser(null);
+      }
+    }
+  }, []);
+
+  const displayName = user?.name || "Admin BCB Towing";
+  const email = user?.email || "admin@bcbtowing.com";
+  const initial = displayName.charAt(0).toUpperCase();
+
+  // Koneksi WebSocket untuk notifikasi pesanan baru
+  useEffect(() => {
+    const socket = io("http://localhost:3000", {
+      transports: ["websocket"],
+    });
+
+    socket.on("connect", () => {
+      console.log("✅ NAVBAR socket connected:", socket.id);
+    });
+
+    socket.on("order:new", (o) => {
+      console.log("🔔 NAVBAR TERIMA order:new:", o);
+
+      const title = `Pesanan Baru #${o.order_code || o.id}`;
+
+      let desc = "Pesanan towing baru masuk";
+      if (o.origin_district_name && o.destination_district_name) {
+        desc = `Dari ${o.origin_district_name} ke ${o.destination_district_name}`;
+      } else if (o.customer_name) {
+        desc = `Pesanan baru dari ${o.customer_name}`;
+      }
+
+      const newNotif = {
+        id: o.id || Date.now(),
+        title,
+        description: desc,
+        time: "Baru saja",
+      };
+
+      setNotifications((prev) => {
+        const next = [newNotif, ...prev].slice(0, 10);
+        console.log("📥 NAVBAR update notifications, length:", next.length);
+        return next;
+      });
+
+      setHasUnread(true);
+    });
+
+    socket.on("disconnect", () => {
+      console.log("❌ NAVBAR socket disconnected");
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
 
   // Close dropdowns when clicking outside
   useEffect(() => {
@@ -22,7 +101,8 @@ const Navbar = ({ toggleSidebar }) => {
     };
 
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    return () =>
+      document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   // Close on escape key
@@ -40,7 +120,14 @@ const Navbar = ({ toggleSidebar }) => {
 
   const handleLogout = () => {
     localStorage.removeItem("adminToken");
+    // localStorage.removeItem("adminUser");
     navigate("/login");
+  };
+
+  const handleToggleNotif = () => {
+    console.log("🖱️ Toggle notif, sebelum:", showNotifications);
+    setShowNotifications((prev) => !prev);
+    setHasUnread(false);
   };
 
   return (
@@ -74,7 +161,7 @@ const Navbar = ({ toggleSidebar }) => {
         {/* Right Section */}
         <div className="flex items-center gap-2">
           {/* Language Selector */}
-          <button 
+          <button
             className="hidden sm:flex items-center justify-center w-10 h-10 hover:bg-gray-100 rounded-xl transition-colors"
             aria-label="Change language"
           >
@@ -84,42 +171,67 @@ const Navbar = ({ toggleSidebar }) => {
           {/* Notifications */}
           <div className="relative" ref={notifRef}>
             <button
-              onClick={() => setShowNotifications(!showNotifications)}
+              onClick={handleToggleNotif}
               aria-label="Notifications"
               className="relative flex items-center justify-center w-10 h-10 hover:bg-gray-100 rounded-xl transition-colors"
             >
               <Bell className="w-5 h-5 text-gray-700" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span>
+              {hasUnread && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white" />
+              )}
             </button>
 
-            {/* Notifications Dropdown */}
             {showNotifications && (
               <div className="absolute right-0 top-full mt-3 w-80 bg-white rounded-xl shadow-xl border border-gray-200 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="px-4 py-3 border-b border-gray-100 bg-gray-50">
-                  <h3 className="font-bold text-sm text-gray-900" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                  <h3
+                    className="font-bold text-sm text-gray-900"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
                     Notifikasi
                   </h3>
                 </div>
                 <div className="max-h-96 overflow-y-auto scrollbar-thin">
-                  {[1, 2, 3].map((i) => (
-                    <button
-                      key={i}
-                      className="w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
+                  {notifications.length === 0 ? (
+                    <div
+                      className="px-4 py-6 text-sm text-gray-500"
+                      style={{ fontFamily: "'Montserrat', sans-serif" }}
                     >
-                      <p className="text-sm font-semibold text-gray-900" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-                        Pesanan Baru #{i}234
-                      </p>
-                      <p className="text-xs text-gray-600 mt-1" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-                        Order towing dari Jakarta Selatan
-                      </p>
-                      <p className="text-xs text-gray-400 mt-1.5" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-                        5 menit yang lalu
-                      </p>
-                    </button>
-                  ))}
+                      Belum ada notifikasi pesanan.
+                    </div>
+                  ) : (
+                    notifications.map((n) => (
+                      <button
+                        key={n.id}
+                        className="w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
+                      >
+                        <p
+                          className="text-sm font-semibold text-gray-900"
+                          style={{ fontFamily: "'Montserrat', sans-serif" }}
+                        >
+                          {n.title}
+                        </p>
+                        <p
+                          className="text-xs text-gray-600 mt-1"
+                          style={{ fontFamily: "'Montserrat', sans-serif" }}
+                        >
+                          {n.description}
+                        </p>
+                        <p
+                          className="text-xs text-gray-400 mt-1.5"
+                          style={{ fontFamily: "'Montserrat', sans-serif" }}
+                        >
+                          {n.time}
+                        </p>
+                      </button>
+                    ))
+                  )}
                 </div>
                 <div className="px-4 py-3 border-t border-gray-100">
-                  <button className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                  <button
+                    className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
                     Lihat Semua Notifikasi
                   </button>
                 </div>
@@ -133,31 +245,43 @@ const Navbar = ({ toggleSidebar }) => {
           {/* User Menu */}
           <div className="relative" ref={userMenuRef}>
             <button
-              onClick={() => setShowUserMenu(!showUserMenu)}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowUserMenu((prev) => !prev);
+              }}
               className="flex items-center gap-2.5 pl-1 pr-2.5 py-1 hover:bg-gray-100 rounded-xl transition-colors group"
             >
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-md">
-                <span className="text-white text-sm font-bold" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-                  A
+                <span
+                  className="text-white text-sm font-bold"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  {initial}
                 </span>
               </div>
-              <ChevronDown 
+              <ChevronDown
                 className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${
                   showUserMenu ? "rotate-180" : ""
-                }`} 
+                }`}
               />
             </button>
 
-            {/* User Dropdown */}
             {showUserMenu && (
               <div className="absolute right-0 top-full mt-3 w-64 bg-white rounded-xl shadow-xl border border-gray-200 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                 {/* User Info */}
                 <div className="px-4 py-3.5 border-b border-gray-100 bg-gradient-to-br from-gray-50 to-white">
-                  <p className="font-bold text-sm text-gray-900" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-                    Admin BCB Towing
+                  <p
+                    className="font-bold text-sm text-gray-900"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
+                    {displayName}
                   </p>
-                  <p className="text-xs text-gray-500 mt-0.5" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-                    admin@bcbtowing.com
+                  <p
+                    className="text-xs text-gray-500 mt-0.5"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
+                    {email}
                   </p>
                 </div>
 
@@ -165,11 +289,18 @@ const Navbar = ({ toggleSidebar }) => {
                 <div className="p-2">
                   <button className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-gray-50 rounded-lg transition-colors text-sm text-gray-700 font-medium group">
                     <User className="w-4 h-4 text-gray-500 group-hover:text-gray-700" />
-                    <span style={{ fontFamily: "'Montserrat', sans-serif" }}>Profil Saya</span>
+                    <span style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                      Profil Saya
+                    </span>
                   </button>
-                  <button className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-gray-50 rounded-lg transition-colors text-sm text-gray-700 font-medium group">
+                  <button
+                    onClick={() => navigate("/admin/settings")}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-gray-50 rounded-lg transition-colors text-sm text-gray-700 font-medium group"
+                  >
                     <Settings className="w-4 h-4 text-gray-500 group-hover:text-gray-700" />
-                    <span style={{ fontFamily: "'Montserrat', sans-serif" }}>Pengaturan</span>
+                    <span style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                      Pengaturan
+                    </span>
                   </button>
                 </div>
 
@@ -180,7 +311,9 @@ const Navbar = ({ toggleSidebar }) => {
                     className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-red-50 rounded-lg transition-colors text-sm text-red-600 font-semibold group"
                   >
                     <LogOut className="w-4 h-4 text-red-500 group-hover:text-red-600" />
-                    <span style={{ fontFamily: "'Montserrat', sans-serif" }}>Keluar</span>
+                    <span style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                      Keluar
+                    </span>
                   </button>
                 </div>
               </div>
