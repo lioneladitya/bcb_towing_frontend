@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, memo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import {
   FaFacebookF,
   FaInstagram,
@@ -15,6 +16,7 @@ import {
   FaHeadset,
   FaCreditCard,
   FaArrowUp,
+  FaCheck,
 } from "react-icons/fa";
 import BackgroundBlob from "../Elements/Background/BackgroundBlob";
 
@@ -79,24 +81,86 @@ const SocialButton = memo(({ social, index }) => (
   </motion.a>
 ));
 
-// Memoized link item
-const LinkItem = memo(({ item, index }) => (
-  <motion.li whileHover={{ x: 5 }}>
-    <a
-      href="#"
-      className="text-slate-600 hover:text-blue-600 transition-colors flex items-center gap-2 group"
-    >
-      <motion.span
-        className="w-1.5 h-1.5 bg-blue-600 rounded-full"
-        whileHover={{ scale: 1.5 }}
-      />
-      <span className="relative">
-        {item}
-        <motion.span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 group-hover:w-full transition-all duration-300" />
-      </span>
-    </a>
-  </motion.li>
-));
+// Link item untuk AKSES CEPAT (dengan bullet bulat)
+const LinkItem = memo(({ item, index }) => {
+  const navigate = useNavigate();
+
+  const handleClick = (e) => {
+    e.preventDefault();
+    
+    if (item.route) {
+      navigate(item.route);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } 
+    else if (item.id) {
+      const element = document.getElementById(item.id);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        console.warn(`Element dengan id "${item.id}" tidak ditemukan`);
+      }
+    }
+  };
+
+  return (
+    <motion.li whileHover={{ x: 5 }}>
+      <a
+        href={item.route || `#${item.id || ''}`}
+        onClick={handleClick}
+        className="text-slate-600 hover:text-blue-600 transition-colors flex items-center gap-2 group"
+      >
+        <motion.span
+          className="w-1.5 h-1.5 bg-blue-600 rounded-full"
+          whileHover={{ scale: 1.5 }}
+        />
+        <span className="relative">
+          {item.name}
+          <motion.span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 group-hover:w-full transition-all duration-300" />
+        </span>
+      </a>
+    </motion.li>
+  );
+});
+
+// Link item untuk LAYANAN (dengan checkmark)
+const ServiceLinkItem = memo(({ item, index }) => {
+  const navigate = useNavigate();
+
+  const handleClick = (e) => {
+    e.preventDefault();
+    
+    if (item.route) {
+      navigate(item.route);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } 
+    else if (item.id) {
+      const element = document.getElementById(item.id);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
+
+  return (
+    <motion.li whileHover={{ x: 5 }}>
+      <a
+        href={item.route || `#${item.id || ''}`}
+        onClick={handleClick}
+        className="text-slate-600 hover:text-blue-600 transition-colors flex items-center gap-3 group"
+      >
+        {/* Icon Checkmark */}
+        <motion.div whileHover={{ scale: 1.2 }}>
+          <FaCheck className="text-blue-600 text-sm" />
+        </motion.div>
+        
+        <span className="relative">
+          {item.name}
+          <motion.span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 group-hover:w-full transition-all duration-300" />
+        </span>
+      </a>
+    </motion.li>
+  );
+});
 
 // Memoized contact item
 const ContactItem = memo(({ contact, index }) => (
@@ -124,6 +188,7 @@ const ContactItem = memo(({ contact, index }) => (
 ));
 
 const Footer = () => {
+  const navigate = useNavigate();
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [hasPassedGallery, setHasPassedGallery] = useState(false);
   const galleryObserverRef = useRef(null);
@@ -156,18 +221,14 @@ const Footer = () => {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        // Cek apakah sudah melewati gallery (gallery berada di atas viewport)
         const rect = entry.boundingClientRect;
         const isAboveViewport = rect.bottom < 0;
 
         if (entry.isIntersecting) {
-          // Gallery sedang terlihat
           setHasPassedGallery(true);
         } else if (isAboveViewport) {
-          // Gallery sudah melewati viewport (di atas)
           setHasPassedGallery(true);
         } else {
-          // Gallery masih di bawah viewport (belum sampai)
           setHasPassedGallery(false);
         }
       },
@@ -227,7 +288,7 @@ const Footer = () => {
   const socialMedia = [
     {
       icon: FaFacebookF,
-      href: "#",
+      href: "https://facebook.com/bcbtowing",
       color: "hover:bg-blue-700",
       bg: "bg-blue-600",
       target: "_blank",
@@ -243,7 +304,7 @@ const Footer = () => {
     },
     {
       icon: FaTwitter,
-      href: "#",
+      href: "https://twitter.com/bcbtowing",
       color: "hover:bg-sky-600",
       bg: "bg-sky-500",
       target: "_blank",
@@ -251,7 +312,7 @@ const Footer = () => {
     },
     {
       icon: FaYoutube,
-      href: "#",
+      href: "https://youtube.com/@bcbtowing",
       color: "hover:bg-red-700",
       bg: "bg-red-600",
       target: "_blank",
@@ -268,19 +329,19 @@ const Footer = () => {
   ];
 
   const quickLinks = [
-    "Home",
-    "Pemesanan",
-    "Cek Pemesanan",
-    "Bengkel",
-    "Tentang Kami",
+    { name: "Home", route: "/" },
+    { name: "Pemesanan", route: "/pemesanan" },
+    { name: "Cek Pemesanan", route: "/cek-pesanan" },
+    { name: "Bengkel", route: "/bengkel" },
+    { name: "Tentang Kami", id: "tentang-kami" }
   ];
 
   const services = [
-    "Derek Mobil",
-    "Derek Alat Mini",
-    "Bantuan Darurat",
-    "Layanan Antar Jemput",
-    "Kemitraan",
+    { name: "Derek Mobil", route: "/layanan/derek-mobil" },
+    { name: "Derek Alat Mini", route: "/layanan/derek-mini" },
+    { name: "Bantuan Darurat", route: "/layanan/bantuan-darurat" },
+    { name: "Layanan Antar Jemput", route: "/layanan/antar-jemput" },
+    { name: "Kemitraan", route: "/kemitraan" }
   ];
 
   const contactInfo = [
@@ -307,7 +368,20 @@ const Footer = () => {
     },
   ];
 
-  const footerLinks = ["Kebijakan Privasi", "Syarat & Ketentuan", "Legalitas"];
+  const footerLinks = [
+    {
+      name: "Whatsapp",
+      url: "https://wa.me/6282183651773"
+    },
+    {
+      name: "Instagram",
+      url: "https://www.instagram.com/bcbtowing?igsh=MTJ1YXFicWFudnJvOA=="
+    },
+    {
+      name: "Facebook",
+      url: "https://facebook.com/bcbtowing"
+    }
+  ];
 
   return (
     <footer
@@ -371,7 +445,7 @@ const Footer = () => {
             </div>
           </MotionWrapper>
 
-          {/* Quick Links */}
+          {/* Quick Links - PAKAI BULLET BULAT */}
           <MotionWrapper className="md:col-span-2" delay={0.3}>
             <h3 className="font-bold text-slate-800 mb-4 text-lg">
               AKSES CEPAT
@@ -383,12 +457,12 @@ const Footer = () => {
             </ul>
           </MotionWrapper>
 
-          {/* Services */}
+          {/* Services - PAKAI CHECKMARK */}
           <MotionWrapper className="md:col-span-2" delay={0.4}>
             <h3 className="font-bold text-slate-800 mb-4 text-lg">LAYANAN</h3>
             <ul className="space-y-3 text-sm">
               {services.map((item, index) => (
-                <LinkItem key={index} item={item} index={index} />
+                <ServiceLinkItem key={index} item={item} index={index} />
               ))}
             </ul>
           </MotionWrapper>
@@ -435,7 +509,7 @@ const Footer = () => {
             </div>
             <div className="flex gap-3">
               <motion.a
-                href="tel:(0266)6253204"
+                href="tel:+6282183651773"
                 className="bg-white text-slate-900 hover:bg-slate-100 px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2"
                 whileHover={{
                   scale: 1.05,
@@ -447,7 +521,7 @@ const Footer = () => {
                 Telepon Kami
               </motion.a>
               <motion.a
-                href="https://wa.me/6281234567890"
+                href="https://wa.me/6282183651773"
                 className="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2"
                 whileHover={{
                   scale: 1.05,
@@ -474,14 +548,16 @@ const Footer = () => {
                 reserved.
               </p>
               <div className="flex gap-6">
-                {footerLinks.map((item, index) => (
+                {footerLinks.map((link, index) => (
                   <motion.a
                     key={index}
-                    href="#"
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-slate-500 hover:text-white transition-colors relative group"
                     whileHover={{ y: -2 }}
                   >
-                    {item}
+                    {link.name}
                     <motion.span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 group-hover:w-full transition-all duration-300" />
                   </motion.a>
                 ))}
