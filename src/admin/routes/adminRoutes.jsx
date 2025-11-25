@@ -4,23 +4,28 @@ import AdminLayout from "../components/Layouts/adminLayout";
 import DashboardPage from "../pages/dashboardPage";
 import OrdersPage from "../pages/orderPage";
 import HargaPage from "../pages/hargaPage";
+import CustomerPage from "../pages/customerPage"; // ✅ UBAH: hapus '../admin/'
 
 const adminRoutes = [
   {
     path: "/admin",
-    element: <AdminLayout />,     // <- WRAP semua halaman admin
+    element: <AdminLayout />,
     children: [
       {
         index: true,
         element: <DashboardPage />,
       },
       {
-        path: "orders",           // -> /admin/orders
+        path: "orders",
         element: <OrdersPage />,
       },
       {
-        path: "harga",            // -> /admin/harga
+        path: "harga",
         element: <HargaPage />,
+      },
+      {
+        path: "customers", // ✅ TAMBAH route baru
+        element: <CustomerPage />,
       },
     ],
   },
