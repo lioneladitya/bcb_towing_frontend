@@ -1,8 +1,9 @@
-// src/pages/LandingPage.jsx
+// src/pages/landing/landingpage.jsx
 import React from "react";
 import Navbar from "../../components/Fragments/Navbar";
 import Footer from "../../components/Fragments/Footer";
 import Hero from "../../components/Fragments/Hero";
+import TawkToChat from "../../components/TawkToChat"; // Import component
 
 // Data gambar Anda (bisa dari API nanti)
 const galleryImages = [
@@ -18,6 +19,9 @@ function LandingPage() {
       <Navbar />
       <Hero />
       <Footer />
+      
+      {/* Tawk.to Live Chat Widget */}
+      <TawkToChat />
     </div>
   );
 }
