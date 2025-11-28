@@ -25,15 +25,18 @@ const AdminLayout = () => {
       <div
         className={`
           min-h-screen transition-all duration-300
-          ${isSidebarCollapsed ? "lg:ml-20" : "lg:ml-64"}
+          ${isSidebarCollapsed ? "lg:ml-16" : "lg:ml-64"}
         `}
       >
         {/* Navbar */}
-        <Navbar toggleSidebar={toggleSidebar} />
+        <Navbar 
+          toggleSidebar={toggleSidebar} 
+          isSidebarCollapsed={isSidebarCollapsed}
+        />
 
-        {/* Page Content */}
-        <main className="p-8">
-          <Outlet />  {/* DI SINI Dashboard / Pesanan / Harga dirender */}
+        {/* Page Content - ✅ TAMBAH pt-20 untuk offset navbar fixed */}
+        <main className="p-8 pt-25">
+          <Outlet />
         </main>
       </div>
     </div>

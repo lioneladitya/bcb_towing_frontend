@@ -12,7 +12,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { io } from "socket.io-client";
 
-const Navbar = ({ toggleSidebar }) => {
+const Navbar = ({ toggleSidebar, isSidebarCollapsed }) => {  // ✅ TERIMA PROP
   console.log("🔁 Navbar RENDER");
 
   const navigate = useNavigate();
@@ -101,8 +101,7 @@ const Navbar = ({ toggleSidebar }) => {
     };
 
     document.addEventListener("mousedown", handleClickOutside);
-    return () =>
-      document.removeEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   // Close on escape key
@@ -120,7 +119,6 @@ const Navbar = ({ toggleSidebar }) => {
 
   const handleLogout = () => {
     localStorage.removeItem("adminToken");
-    // localStorage.removeItem("adminUser");
     navigate("/login");
   };
 
@@ -131,7 +129,15 @@ const Navbar = ({ toggleSidebar }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 h-20 bg-white border-b border-gray-200 shadow-sm">
+    <header 
+      className={`
+        fixed top-0 right-0 z-40 h-20 
+        bg-white border-b border-gray-200 shadow-sm
+        transition-all duration-300
+        ${isSidebarCollapsed ? 'lg:left-16' : 'lg:left-64'}
+        left-0
+      `}
+    >
       <div className="h-full px-6 lg:px-8 flex items-center justify-between">
         {/* Left Section */}
         <div className="flex items-center gap-4 flex-1">

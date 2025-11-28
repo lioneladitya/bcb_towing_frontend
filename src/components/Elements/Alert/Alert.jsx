@@ -111,7 +111,7 @@ const Alert = ({
           transition-opacity duration-300
           ${isExiting ? "opacity-0" : "opacity-100"}
         `}
-        style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+       style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }} 
         onClick={handleClose}
       />
 

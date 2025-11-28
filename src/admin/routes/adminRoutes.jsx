@@ -3,8 +3,10 @@ import React from "react";
 import AdminLayout from "../components/Layouts/adminLayout";
 import DashboardPage from "../pages/dashboardPage";
 import OrdersPage from "../pages/orderPage";
-import HargaPage from "../pages/hargaPage";
-import CustomerPage from "../pages/customerPage"; // ✅ UBAH: hapus '../admin/'
+import HargaPage from "../pages/kelolaharga/hargaPage";
+import CustomerPage from "../pages/customerPage"; 
+import HargaCreatePage from "../pages/kelolaharga/tambahHargaPage";
+import HargaEditPage from "../pages/kelolaharga/editHargaPage";
 
 const adminRoutes = [
   {
@@ -24,7 +26,15 @@ const adminRoutes = [
         element: <HargaPage />,
       },
       {
-        path: "customers", // ✅ TAMBAH route baru
+        path: "harga/new",
+        element: <HargaCreatePage />,
+      },
+      {
+        path: "harga/:id/edit",
+        element: <HargaEditPage />,
+      },
+      {
+        path: "customers", 
         element: <CustomerPage />,
       },
     ],
