@@ -16,6 +16,7 @@ import {
 } from "react-icons/fa";
 import BackgroundBlob from "../Elements/Background/BackgroundBlob";
 import orderApi from "../../api/landing/orderApi";
+import TawkToChat from "../../components/Fragments/TawkToChat";
 
 // Motion Wrapper Component
 const MotionWrapper = ({ children, delay = 0, className = "" }) => {
@@ -62,11 +63,12 @@ const CekPesanan = () => {
       setLoading(true);
 
       const params =
-        searchMode === "name" ? { customer_name: q } : { order_code: q }; // BUTUH dukungan di backend
+        searchMode === "name" ? { customer_name: q } : { order_code: q };
 
       const res = await orderApi.get(params);
 
       if (res.data?.success && res.data?.data?.length) {
+        console.log("📦 Data pesanan dari backend:", res.data.data); // DEBUG
         setOrders(res.data.data);
       } else {
         setError(
@@ -86,8 +88,11 @@ const CekPesanan = () => {
   };
 
   const getStatusConfig = (status) => {
+    // status bisa berupa number (0,1,2,3) atau string
+    const statusNum = Number(status);
+    
     const configs = {
-      completed: {
+      2: { // Completed
         label: "Selesai",
         color: "text-green-600",
         bg: "bg-green-50",
@@ -95,7 +100,7 @@ const CekPesanan = () => {
         icon: FaCheckCircle,
         gradient: "from-green-500 to-green-600",
       },
-      in_progress: {
+      1: { // In Progress
         label: "Dalam Perjalanan",
         color: "text-blue-600",
         bg: "bg-blue-50",
@@ -103,7 +108,7 @@ const CekPesanan = () => {
         icon: FaTruck,
         gradient: "from-blue-500 to-blue-600",
       },
-      pending: {
+      0: { // Pending
         label: "Menunggu Driver",
         color: "text-yellow-600",
         bg: "bg-yellow-50",
@@ -111,7 +116,7 @@ const CekPesanan = () => {
         icon: FaClock,
         gradient: "from-yellow-500 to-yellow-600",
       },
-      cancelled: {
+      3: { // Cancelled
         label: "Dibatalkan",
         color: "text-red-600",
         bg: "bg-red-50",
@@ -120,40 +125,29 @@ const CekPesanan = () => {
         gradient: "from-red-500 to-red-600",
       },
     };
-    return configs[status] || configs.pending;
+    
+    return configs[statusNum] || configs[0]; // default pending
   };
 
-  // Helper untuk format lokasi secara human-readable (pakai nama hasil JOIN)
+  // Helper untuk format lokasi secara human-readable
   const formatLocation = (order, type) => {
     if (type === "origin") {
-      if (order.origin_village_name && order.origin_subdistrict_name) {
-        return `${order.origin_village_name}, ${order.origin_subdistrict_name}`;
-      }
-      if (order.origin_district_name && order.origin_province_name) {
-        return `${order.origin_district_name}, ${order.origin_province_name}`;
-      }
-      if (order.origin_district_name) return order.origin_district_name;
-      if (order.origin_province_name) return order.origin_province_name;
-      return "-";
+      // Prioritas: district > subdistrict > province
+      return (
+        order.origin_district_name ||
+        order.origin_subdistrict_name ||
+        order.origin_province_name ||
+        "-"
+      );
     }
 
     if (type === "destination") {
-      if (
-        order.destination_village_name &&
-        order.destination_subdistrict_name
-      ) {
-        return `${order.destination_village_name}, ${order.destination_subdistrict_name}`;
-      }
-      if (order.destination_district_name && order.destination_province_name) {
-        return `${order.destination_district_name}, ${order.destination_province_name}`;
-      }
-      if (order.destination_district_name) {
-        return order.destination_district_name;
-      }
-      if (order.destination_province_name) {
-        return order.destination_province_name;
-      }
-      return "-";
+      return (
+        order.destination_district_name ||
+        order.destination_subdistrict_name ||
+        order.destination_province_name ||
+        "-"
+      );
     }
 
     return "-";
@@ -325,6 +319,8 @@ const CekPesanan = () => {
             <MotionWrapper delay={100}>
               <div className="space-y-8">
                 {orders.map((order) => {
+                  console.log("📦 Rendering order:", order); // DEBUG
+                  
                   const statusCfg = getStatusConfig(order.status);
 
                   return (
@@ -480,6 +476,9 @@ const CekPesanan = () => {
           )}
         </div>
       </div>
+
+      {/* Tawk.to Live Chat */}
+      <TawkToChat />
     </div>
   );
 };

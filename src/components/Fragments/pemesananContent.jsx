@@ -1,18 +1,21 @@
+// src/pages/pemesanan/PemesananContent.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import ProgressBar from "../Fragments/pemesanan/ProgressBar";
-import StepRutePengiriman from "../Fragments/pemesanan/StepRutePengiriman";
-import StepJenisKendaraan from "../Fragments/pemesanan/StepJenisKendaraan";
-import StepJenisPengiriman from "../Fragments/pemesanan/StepJenisPengiriman";
-import StepAsuransi from "../Fragments/pemesanan/StepAsuransi";
-import StepRingkasanHarga from "../Fragments/pemesanan/StepRingkasanHarga";
-import StepInformasiPemesan from "../Fragments/pemesanan/StepInformasiPemesan";
-import StepKonfirmasi from "../Fragments/pemesanan/StepKonfirmasi";
+import ProgressBar from "../../components/Fragments/pemesanan/ProgressBar";
+import StepRutePengiriman from "../../components/Fragments/pemesanan/StepRutePengiriman";
+import StepJenisKendaraan from "../../components/Fragments/pemesanan/StepJenisKendaraan";
+import StepJenisPengiriman from "../../components/Fragments/pemesanan/StepJenisPengiriman";
+import StepAsuransi from "../../components/Fragments/pemesanan/StepAsuransi";
+import StepRingkasanHarga from "../../components/Fragments/pemesanan/StepRingkasanHarga";
+import StepInformasiPemesan from "../../components/Fragments/pemesanan/StepInformasiPemesan";
+import StepKonfirmasi from "../../components/Fragments/pemesanan/StepKonfirmasi";
+import TawkToChat from "../../components/Fragments/TawkToChat";
+// import TawkControl from "../../components/Fragments/TawkControl";
 import orderPriceApi from "../../api/landing/orderPriceApi";
 import customerGuestApi from "../../api/landing/customerGuestApi";
 import orderApi from "../../api/landing/orderApi";
-import BackgroundBlob from "../Elements/Background/BackgroundBlob";
-import Alert from "../Elements/Alert/Alert";
+import BackgroundBlob from "../../components/Elements/Background/BackgroundBlob";
+import Alert from "../../components/Elements/Alert/Alert";
 import { useAlert } from "../../hooks/UseAlert";
 
 const INSURANCE_PERCENT = 0.002;
@@ -33,10 +36,10 @@ function PemesananContent() {
     kabupaten_tujuan_id: "",
     kecamatan_tujuan_id: "",
     kelurahan_tujuan_id: "",
-    jenis_kendaraan: "", // ID
-    jenis_kendaraan_nama: "", // NAMA
-    jenis_pengiriman: "", // ID
-    jenis_pengiriman_nama: "", // NAMA
+    jenis_kendaraan: "",
+    jenis_kendaraan_nama: "",
+    jenis_pengiriman: "",
+    jenis_pengiriman_nama: "",
     asuransi: "",
     nama_pemesan: "",
     alamat_pemesan: "",
@@ -656,6 +659,10 @@ function PemesananContent() {
           )}
         </div>
       </div>
+
+      {/* Tawk.to Live Chat - Hanya muncul di halaman pemesanan */}
+      <TawkToChat />
+    
     </div>
   );
 }
