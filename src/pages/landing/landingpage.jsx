@@ -3,15 +3,12 @@ import React from "react";
 import Navbar from "../../components/Fragments/Navbar";
 import Footer from "../../components/Fragments/Footer";
 import Hero from "../../components/Fragments/Hero";
-import TawkToChat from "../../components/TawkToChat.jsx";
+// HAPUS import TawkToChat dari sini
 
-
-// Data gambar Anda (bisa dari API nanti)
 const galleryImages = [
   "/images/gallery1.jpg",
   "/images/gallery2.jpg",
   "/images/gallery3.jpg",
-  // tambahkan sesuai kebutuhan
 ];
 
 function LandingPage() {
@@ -21,8 +18,7 @@ function LandingPage() {
       <Hero />
       <Footer />
       
-      {/* Tawk.to Live Chat */}
-      <TawkToChat />
+      {/* HAPUS <TawkToChat /> dari sini */}
     </div>
   );
 }

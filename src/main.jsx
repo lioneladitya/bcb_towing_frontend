@@ -6,6 +6,9 @@ import "./index.css";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
+// Import AppWrapper (UPDATE PATH INI)
+import AppWrapper from "./pages/landing/AppWrapper.jsx";
+
 // Pages
 import ErrorPage from "./pages/404erorpage.jsx";
 import LandingPage from "./pages/landing/landingpage.jsx";
@@ -29,52 +32,50 @@ AOS.init({
   offset: 100,
 });
 
-// Router
+// Router dengan AppWrapper sebagai parent
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <LandingPage />,
+    element: <AppWrapper />,
     errorElement: <ErrorPage />,
-  },
-  {
-    path: "/login",
-    element: <LoginPage />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: "/register",
-    element: <RegisterPage />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: "/pemesanan",
-    element: <PemesananPage />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: "/bengkel",
-    element: <BengkelPage />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: "/tentang-kami",
-    element: <About />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: "/contact",
-    element: <Contact />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: "/cekpesanan",
-    element: <CekPesananPage />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: "/pesanan/sukses",
-    element: <PesananSuksesPage />,
-    errorElement: <ErrorPage />,
+    children: [
+      {
+        index: true,
+        element: <LandingPage />,
+      },
+      {
+        path: "login",
+        element: <LoginPage />,
+      },
+      {
+        path: "register",
+        element: <RegisterPage />,
+      },
+      {
+        path: "pemesanan",
+        element: <PemesananPage />,
+      },
+      {
+        path: "bengkel",
+        element: <BengkelPage />,
+      },
+      {
+        path: "tentang-kami",
+        element: <About />,
+      },
+      {
+        path: "contact",
+        element: <Contact />,
+      },
+      {
+        path: "cekpesanan",
+        element: <CekPesananPage />,
+      },
+      {
+        path: "pesanan/sukses",
+        element: <PesananSuksesPage />,
+      },
+    ],
   },
 
   // Spread admin routes di sini
