@@ -1,4 +1,4 @@
-// src/admin/components/Sidebar.jsx
+// src/admin/components/Elements/sidebarAdmin.jsx
 import React, { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -14,9 +14,11 @@ import {
   UserCog,
 } from "lucide-react";
 
+
 const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
   const location = useLocation();
   const navigate = useNavigate();
+
 
   const menuSections = [
     {
@@ -72,12 +74,15 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
     },
   ];
 
+
   const isActive = (path) => location.pathname === path;
+
 
   const handleLogout = () => {
     localStorage.removeItem("adminToken");
     navigate("/login");
   };
+
 
   // Keyboard shortcut untuk toggle collapse
   useEffect(() => {
@@ -91,6 +96,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
     return () => window.removeEventListener("keydown", handleKeyboard);
   }, [toggleCollapse]);
 
+
   return (
     <>
       {/* Mobile Overlay */}
@@ -100,6 +106,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           onClick={toggleSidebar}
         />
       )}
+
 
       {/* Sidebar - Clean Modern Theme */}
       <aside
@@ -137,6 +144,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
             />
           )}
         </button>
+
 
         {/* Header - Logo & Brand */}
         <div className="h-20 px-6 flex items-center justify-between border-b border-gray-100">
@@ -180,6 +188,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           )}
         </div>
 
+
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-4 py-6 scrollbar-thin scroll-smooth">
           <div className="space-y-6">
@@ -195,6 +204,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                   </p>
                 )}
 
+
                 {/* Section Items */}
                 <ul className="space-y-0.5">
                   {section.items.map((item, itemIndex) => {
@@ -207,7 +217,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                             window.innerWidth < 1024 && toggleSidebar()
                           }
                           className={`
-                            group relative flex items-center rounded-xl
+                            group relative flex items-center rounded-lg
                             transition-all duration-150
                             hover:scale-[1.02]
                             ${
@@ -230,6 +240,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                             }`}
                             strokeWidth={2}
                           />
+
 
                           {!isCollapsed && (
                             <>
@@ -268,6 +279,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                             </>
                           )}
 
+
                           {/* Tooltip for collapsed */}
                           {isCollapsed && (
                             <div
@@ -299,13 +311,14 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           </div>
         </nav>
 
+
         {/* Footer - Logout */}
         <div className="p-4 border-t border-gray-200">
           <button
             onClick={handleLogout}
             aria-label="Logout"
             className={`
-              group w-full flex items-center rounded-xl text-gray-600 hover:bg-red-50 hover:text-red-600 transition-all duration-150
+              group w-full flex items-center rounded-lg text-gray-600 hover:bg-red-50 hover:text-red-600 transition-all duration-150
               ${
                 isCollapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5"
               }
@@ -322,6 +335,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
               </span>
             )}
 
+
             {isCollapsed && (
               <div
                 className="absolute left-full ml-2 px-2.5 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none whitespace-nowrap z-[60] shadow-lg"
@@ -334,9 +348,11 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
         </div>
       </aside>
 
+
       {/* Scrollbar Style & Font Import */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
 
         .scrollbar-thin::-webkit-scrollbar {
           width: 4px;
@@ -355,5 +371,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
     </>
   );
 };
+
 
 export default Sidebar;
