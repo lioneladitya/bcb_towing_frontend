@@ -349,7 +349,7 @@ const Navbar = () => {
 
             <div className="flex items-center space-x-4">
               <motion.a
-                href="https://wa.me/6289630495291"
+                href="https://wa.me/6282183651773"
                 target="_blank"
                 rel="noopener noreferrer"
                 whileHover={{ scale: 1.05 }}

@@ -153,13 +153,14 @@ const HargaCreatePage = () => {
   const showAlert = (type, message) => setAlert({ type, message });
   const closeAlert = () => setAlert(null);
 
+  // ✅ Fetch semua master data
   const fetchMaster = async () => {
     try {
       setLoadingMaster(true);
       const [v, s, p] = await Promise.all([
         orderPriceAdminApi.getVehicleTypes(),
         orderPriceAdminApi.getServiceTypes(),
-        orderPriceAdminApi.getProvinces(), // ✅ TAMBAH API provinces
+        orderPriceAdminApi.getProvinces(),
       ]);
       if (v.data?.success) setVehicleTypes(v.data.data || []);
       if (s.data?.success) setServiceTypes(s.data.data || []);
@@ -172,12 +173,12 @@ const HargaCreatePage = () => {
     }
   };
 
-  // Fetch districts saat provinsi dipilih
+  // ✅ Fetch districts saat provinsi dipilih
   const fetchDistrictsByProvince = async (provinceId, type) => {
     try {
       const res = await orderPriceAdminApi.getDistrictsByProvince(provinceId);
       if (res.data?.success) {
-        if (type === 'origin') {
+        if (type === "origin") {
           setOriginDistricts(res.data.data || []);
         } else {
           setDestinationDistricts(res.data.data || []);
@@ -193,22 +194,23 @@ const HargaCreatePage = () => {
     fetchMaster();
   }, []);
 
-  // Auto-fetch districts saat province berubah
+  // Auto-fetch districts saat origin province berubah
   useEffect(() => {
     if (form.origin_province_id) {
-      fetchDistrictsByProvince(form.origin_province_id, 'origin');
+      fetchDistrictsByProvince(form.origin_province_id, "origin");
     } else {
       setOriginDistricts([]);
-      setForm(prev => ({ ...prev, origin_district_id: "" }));
+      setForm((prev) => ({ ...prev, origin_district_id: "" }));
     }
   }, [form.origin_province_id]);
 
+  // Auto-fetch districts saat destination province berubah
   useEffect(() => {
     if (form.destination_province_id) {
-      fetchDistrictsByProvince(form.destination_province_id, 'destination');
+      fetchDistrictsByProvince(form.destination_province_id, "destination");
     } else {
       setDestinationDistricts([]);
-      setForm(prev => ({ ...prev, destination_district_id: "" }));
+      setForm((prev) => ({ ...prev, destination_district_id: "" }));
     }
   }, [form.destination_province_id]);
 
@@ -237,10 +239,13 @@ const HargaCreatePage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // ✅ Validasi semua field wajib
     if (
       !form.vehicle_type_id ||
       !form.service_type_id ||
+      !form.origin_province_id ||
       !form.origin_district_id ||
+      !form.destination_province_id ||
       !form.destination_district_id ||
       !form.base_price
     ) {
@@ -251,21 +256,50 @@ const HargaCreatePage = () => {
     try {
       setLoading(true);
 
+      // ✅ Get province names untuk dikirim ke backend
+      const originProvince = provinces.find(
+        (p) => p.id === Number(form.origin_province_id)
+      );
+      const destinationProvince = provinces.find(
+        (p) => p.id === Number(form.destination_province_id)
+      );
+
+      // ✅ Get district names
+      const originDistrict = originDistricts.find(
+        (d) => d.id === Number(form.origin_district_id)
+      );
+      const destinationDistrict = destinationDistricts.find(
+        (d) => d.id === Number(form.destination_district_id)
+      );
+
       const payload = {
+        // ✅ ID fields
         vehicle_type_id: Number(form.vehicle_type_id),
         service_type_id: Number(form.service_type_id),
+        origin_province_id: Number(form.origin_province_id),
         origin_district_id: Number(form.origin_district_id),
+        destination_province_id: Number(form.destination_province_id),
         destination_district_id: Number(form.destination_district_id),
+
+        // ✅ Name fields (untuk mudah dibaca di database)
+        origin_province: originProvince?.name || "",
+        origin_district: originDistrict?.name || "",
+        destination_province: destinationProvince?.name || "",
+        destination_district: destinationDistrict?.name || "",
+
         base_price: Number(form.base_price),
         is_active: form.is_active,
       };
+
+      console.log("📤 Payload yang dikirim:", payload);
 
       await orderPriceAdminApi.create(payload);
       showAlert("success", "Data harga baru berhasil ditambahkan.");
       setTimeout(() => navigate("/admin/harga"), 3200);
     } catch (err) {
       console.error("Gagal menyimpan harga:", err);
-      const errorMessage = err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.";
+      const errorMessage =
+        err.response?.data?.message || "Terjadi kesalahan saat menyimpan data.";
       showAlert("error", errorMessage);
     } finally {
       setLoading(false);
@@ -286,14 +320,25 @@ const HargaCreatePage = () => {
 
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+          <h1
+            className="text-3xl font-bold text-gray-900"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
             Tambah Harga Pengiriman
           </h1>
-          <p className="text-gray-500 mt-1 font-medium" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+          <p
+            className="text-gray-500 mt-1 font-medium"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
             Isi data rute, jenis kendaraan, layanan, dan harga dasar
           </p>
         </div>
-        <Button variant="secondary" size="md" className="rounded-xl flex items-center gap-2" onClick={() => navigate("/admin/harga")}>
+        <Button
+          variant="secondary"
+          size="md"
+          className="rounded-xl flex items-center gap-2"
+          onClick={() => navigate("/admin/harga")}
+        >
           <ArrowLeft className="w-4 h-4" />
           Kembali
         </Button>
@@ -301,10 +346,16 @@ const HargaCreatePage = () => {
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200">
         <div className="p-6 border-b border-gray-200">
-          <h2 className="text-xl font-bold text-gray-900" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+          <h2
+            className="text-xl font-bold text-gray-900"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
             Informasi Harga
           </h2>
-          <p className="text-sm text-gray-500 mt-1 font-semibold" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+          <p
+            className="text-sm text-gray-500 mt-1 font-semibold"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
             Lengkapi form di bawah ini untuk menambah konfigurasi harga baru
           </p>
         </div>
@@ -314,12 +365,17 @@ const HargaCreatePage = () => {
             {/* Jenis Kendaraan & Layanan */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                <label
+                  className="block text-sm font-bold text-gray-700 mb-2"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
                   Jenis Kendaraan <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={form.vehicle_type_id}
-                  onChange={(e) => handleFormChange("vehicle_type_id")(e.target.value)}
+                  onChange={(e) =>
+                    handleFormChange("vehicle_type_id")(e.target.value)
+                  }
                   className="w-full px-4 py-3 text-sm font-medium rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                   required
                   disabled={loadingMaster}
@@ -327,18 +383,25 @@ const HargaCreatePage = () => {
                 >
                   <option value="">Pilih jenis kendaraan</option>
                   {vehicleTypes.map((v) => (
-                    <option key={v.id} value={v.id}>{v.name}</option>
+                    <option key={v.id} value={v.id}>
+                      {v.name}
+                    </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                <label
+                  className="block text-sm font-bold text-gray-700 mb-2"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
                   Jenis Layanan <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={form.service_type_id}
-                  onChange={(e) => handleFormChange("service_type_id")(e.target.value)}
+                  onChange={(e) =>
+                    handleFormChange("service_type_id")(e.target.value)
+                  }
                   className="w-full px-4 py-3 text-sm font-medium rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                   required
                   disabled={loadingMaster}
@@ -346,7 +409,9 @@ const HargaCreatePage = () => {
                 >
                   <option value="">Pilih jenis layanan</option>
                   {serviceTypes.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -354,7 +419,10 @@ const HargaCreatePage = () => {
 
             {/* Lokasi Asal */}
             <div className="space-y-4 p-4 bg-blue-50/50 rounded-xl border border-blue-100">
-              <h3 className="text-sm font-bold text-gray-900" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+              <h3
+                className="text-sm font-bold text-gray-900"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
                 📍 Lokasi Asal
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -381,7 +449,10 @@ const HargaCreatePage = () => {
 
             {/* Lokasi Tujuan */}
             <div className="space-y-4 p-4 bg-green-50/50 rounded-xl border border-green-100">
-              <h3 className="text-sm font-bold text-gray-900" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+              <h3
+                className="text-sm font-bold text-gray-900"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
                 🎯 Lokasi Tujuan
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -408,7 +479,10 @@ const HargaCreatePage = () => {
 
             {/* Harga */}
             <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+              <label
+                className="block text-sm font-bold text-gray-700 mb-2"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
                 Harga Dasar (Rp) <span className="text-red-500">*</span>
               </label>
               <input
@@ -428,10 +502,16 @@ const HargaCreatePage = () => {
             {/* Toggle Aktif */}
             <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
               <div>
-                <p className="text-sm font-bold text-gray-900" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                <p
+                  className="text-sm font-bold text-gray-900"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
                   Aktifkan Harga
                 </p>
-                <p className="text-xs text-gray-500 mt-0.5" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                <p
+                  className="text-xs text-gray-500 mt-0.5"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
                   Harga ini akan langsung tersedia untuk customer
                 </p>
               </div>
@@ -439,7 +519,9 @@ const HargaCreatePage = () => {
                 <input
                   type="checkbox"
                   checked={form.is_active}
-                  onChange={(e) => handleFormChange("is_active")(e.target.checked)}
+                  onChange={(e) =>
+                    handleFormChange("is_active")(e.target.checked)
+                  }
                   className="sr-only peer"
                 />
                 <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
@@ -448,10 +530,22 @@ const HargaCreatePage = () => {
 
             {/* Buttons */}
             <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-              <Button type="button" variant="secondary" size="md" className="rounded-xl px-6" onClick={() => navigate("/admin/harga")}>
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                className="rounded-xl px-6"
+                onClick={() => navigate("/admin/harga")}
+              >
                 Batal
               </Button>
-              <Button type="submit" variant="primary" size="md" className="rounded-xl px-6 flex items-center gap-2" disabled={loading}>
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                className="rounded-xl px-6 flex items-center gap-2"
+                disabled={loading}
+              >
                 <Save className="w-4 h-4" />
                 {loading ? "Menyimpan..." : "Tambah Harga"}
               </Button>
