@@ -3,11 +3,12 @@ import React from "react";
 import AdminLayout from "../components/Layouts/adminLayout";
 import DashboardPage from "../pages/dashboardPage";
 import OrdersPage from "../pages/pesanan/orderPage";
+import OrderDetailPage from "../pages/pesanan/orderDetailPage";
+import HistoryPage from "../pages/history/historyPage"; // ← Import HistoryPage
 import HargaPage from "../pages/kelolaharga/hargaPage";
-import CustomerPage from "../pages/customerPage"; 
 import HargaCreatePage from "../pages/kelolaharga/tambahHargaPage";
 import HargaEditPage from "../pages/kelolaharga/editHargaPage";
-import OrderDetailPage from "../pages/pesanan/orderDetailPage";
+import CustomerPage from "../pages/customerPage";
 
 const adminRoutes = [
   {
@@ -27,6 +28,10 @@ const adminRoutes = [
         element: <OrderDetailPage />,
       },
       {
+        path: "history", // ← Route untuk History Page
+        element: <HistoryPage />,
+      },
+      {
         path: "harga",
         element: <HargaPage />,
       },
@@ -39,7 +44,7 @@ const adminRoutes = [
         element: <HargaEditPage />,
       },
       {
-        path: "customers", 
+        path: "customers",
         element: <CustomerPage />,
       },
     ],
