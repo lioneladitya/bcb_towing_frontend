@@ -1,5 +1,5 @@
 // src/admin/components/Elements/sidebarAdmin.jsx
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -12,13 +12,16 @@ import {
   DollarSign,
   Clock,
   UserCog,
+  UsersRound,
 } from "lucide-react";
-
+import axios from "axios";
 
 const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
   const location = useLocation();
   const navigate = useNavigate();
-
+  
+  // ✅ State untuk badge count
+  const [pendingCount, setPendingCount] = useState(0);
 
   const menuSections = [
     {
@@ -38,7 +41,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           icon: ShoppingCart,
           label: "Pesanan",
           path: "/admin/orders",
-          badge: "12",
+          badge: pendingCount > 0 ? pendingCount.toString() : null,
         },
         {
           icon: Clock,
@@ -66,6 +69,11 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
       title: "SISTEM",
       items: [
         {
+          icon: UsersRound,
+          label: "Data Pengguna",
+          path: "/admin/users",
+        },
+        {
           icon: UserCog,
           label: "Role & Permission",
           path: "/admin/roles",
@@ -74,17 +82,35 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
     },
   ];
 
-
   const isActive = (path) => location.pathname === path;
-
 
   const handleLogout = () => {
     localStorage.removeItem("adminToken");
     navigate("/login");
   };
 
+  // ✅ Fetch pending count dari API
+  const fetchPendingCount = async () => {
+    try {
+      const token = localStorage.getItem("adminToken");
+      const response = await axios.get(
+        `${import.meta.env.VITE_API_URL}/orders/pending-count`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      
+      if (response.data.success) {
+        setPendingCount(response.data.count);
+      }
+    } catch (error) {
+      console.error("Error fetching pending count:", error);
+    }
+  };
 
-  // Keyboard shortcut untuk toggle collapse
+  // ✅ Keyboard shortcut untuk toggle collapse
   useEffect(() => {
     const handleKeyboard = (e) => {
       if (e.ctrlKey && e.key === "b") {
@@ -96,6 +122,38 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
     return () => window.removeEventListener("keydown", handleKeyboard);
   }, [toggleCollapse]);
 
+  // ✅ Initial fetch dan polling setiap 30 detik
+  useEffect(() => {
+    fetchPendingCount();
+    
+    const interval = setInterval(() => {
+      fetchPendingCount();
+    }, 30000); // Update setiap 30 detik
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // ✅ WebSocket listener untuk real-time update
+  useEffect(() => {
+    const socket = window.socket;
+    
+    if (socket) {
+      socket.on("order:new", (data) => {
+        console.log("🔔 Order baru masuk:", data);
+        fetchPendingCount();
+      });
+
+      socket.on("order:updated", (data) => {
+        console.log("🔄 Order diupdate:", data);
+        fetchPendingCount();
+      });
+
+      return () => {
+        socket.off("order:new");
+        socket.off("order:updated");
+      };
+    }
+  }, []);
 
   return (
     <>
@@ -106,7 +164,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           onClick={toggleSidebar}
         />
       )}
-
 
       {/* Sidebar - Clean Modern Theme */}
       <aside
@@ -145,13 +202,11 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           )}
         </button>
 
-
         {/* Header - Logo & Brand */}
         <div className="h-20 px-6 flex items-center justify-between border-b border-gray-100">
           {!isCollapsed ? (
             <>
               <div className="flex items-center gap-3">
-                {/* BCB Towing Logo - Custom Image */}
                 <div className="relative">
                   <img
                     src="/images/logo_bcb.png"
@@ -159,7 +214,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                     className="w-10 h-10 object-contain"
                   />
                 </div>
-                {/* Brand Name */}
                 <div>
                   <h1
                     className="text-slate-900 font-bold text-xl tracking-tight"
@@ -188,7 +242,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           )}
         </div>
 
-
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-4 py-6 scrollbar-thin scroll-smooth">
           <div className="space-y-6">
@@ -203,7 +256,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                     {section.title}
                   </p>
                 )}
-
 
                 {/* Section Items */}
                 <ul className="space-y-0.5">
@@ -241,7 +293,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                             strokeWidth={2}
                           />
 
-
                           {!isCollapsed && (
                             <>
                               <span
@@ -256,6 +307,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                                 <span
                                   className={`
                                     px-2 py-0.5 text-[11px] font-semibold rounded-md
+                                    animate-pulse
                                     ${
                                       active
                                         ? "bg-white/20 text-white"
@@ -279,7 +331,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                             </>
                           )}
 
-
                           {/* Tooltip for collapsed */}
                           {isCollapsed && (
                             <div
@@ -301,6 +352,13 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                               )}
                             </div>
                           )}
+
+                          {/* Badge indicator for collapsed sidebar */}
+                          {isCollapsed && item.badge && (
+                            <span className="absolute -top-1 -right-1 w-4 h-4 bg-orange-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center animate-pulse">
+                              {item.badge}
+                            </span>
+                          )}
                         </Link>
                       </li>
                     );
@@ -310,7 +368,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
             ))}
           </div>
         </nav>
-
 
         {/* Footer - Logout */}
         <div className="p-4 border-t border-gray-200">
@@ -335,7 +392,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
               </span>
             )}
 
-
             {isCollapsed && (
               <div
                 className="absolute left-full ml-2 px-2.5 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none whitespace-nowrap z-[60] shadow-lg"
@@ -348,11 +404,9 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
         </div>
       </aside>
 
-
       {/* Scrollbar Style & Font Import */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
-
 
         .scrollbar-thin::-webkit-scrollbar {
           width: 4px;
@@ -371,6 +425,5 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
     </>
   );
 };
-
 
 export default Sidebar;
