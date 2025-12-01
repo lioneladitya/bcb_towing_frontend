@@ -19,10 +19,8 @@ const axiosInstance = axios.create({
 // === REQUEST INTERCEPTOR ===
 axiosInstance.interceptors.request.use(
   (config) => {
-    // ✅ PERBAIKAN: Ganti "token" menjadi "adminToken"
     const token = localStorage.getItem("adminToken");
     
-    // ✅ Log untuk debugging
     console.log("🔑 Token from localStorage:", token);
     
     if (token && token !== "null" && token !== "undefined") {
@@ -58,12 +56,23 @@ axiosInstance.interceptors.response.use(
 
     // 401: Unauthorized (token expired/invalid)
     if (response?.status === 401 && !config._retry) {
-      console.warn("⚠️ Token expired atau tidak valid. Logout otomatis...");
-      localStorage.removeItem("adminToken");
-      localStorage.removeItem("adminUser");
-      localStorage.removeItem("email");
-      window.location.href = "/login?reason=expired";
-      return Promise.reject(new Error("Sesi berakhir. Silakan login kembali."));
+      console.warn("⚠️ Token expired atau tidak valid");
+      
+      // ⬅️ PERBAIKAN: Hanya redirect kalau sedang di admin panel
+      const currentPath = window.location.pathname;
+      const isAdminRoute = currentPath.startsWith("/admin");
+      
+      if (isAdminRoute) {
+        console.warn("🔄 Logout otomatis karena di admin route...");
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminUser");
+        localStorage.removeItem("email");
+        window.location.href = "/login?reason=expired";
+        return Promise.reject(new Error("Sesi berakhir. Silakan login kembali."));
+      } else {
+        console.warn("ℹ️ 401 di public route, tidak redirect");
+        // Biarkan error propagate tanpa redirect
+      }
     }
 
     // 403: Forbidden (akses ditolak)

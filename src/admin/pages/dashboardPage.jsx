@@ -1,7 +1,7 @@
 // src/admin/pages/DashboardPage.jsx
 import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { io } from "socket.io-client"; // 🔹 TAMBAH INI
+import { motion, AnimatePresence } from "framer-motion";
+import { io } from "socket.io-client";
 import DataTable from "../components/Elements/dataTable";
 import Alert from "../components/Elements/alertAdmin";
 import Badge from "../components/Elements/badge";
@@ -18,16 +18,85 @@ import {
   Calendar,
   Activity,
   ArrowRight,
+  Zap,
 } from "lucide-react";
 import { getDashboard } from "../../api/admin/dashboardApi";
 import { getRecentOrders } from "../../api/admin/orderAdminApi";
 import { Link } from "react-router-dom";
 
+// ✨ Enhanced Animation Variants
 const containerVariants = {
-  /* ... sama seperti punyamu ... */
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.05,
+    },
+  },
 };
+
 const itemVariants = {
-  /* ... sama seperti punyamu ... */
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.5,
+      ease: [0.25, 0.46, 0.45, 0.94],
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, scale: 0.95 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: {
+      duration: 0.4,
+      ease: "easeOut",
+    },
+  },
+  hover: {
+    scale: 1.02,
+    transition: {
+      duration: 0.2,
+      ease: "easeInOut",
+    },
+  },
+};
+
+const activityItemVariants = {
+  hidden: { opacity: 0, x: -20 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 0.3,
+      ease: "easeOut",
+    },
+  },
+  exit: {
+    opacity: 0,
+    x: 20,
+    transition: {
+      duration: 0.2,
+    },
+  },
+};
+
+const pulseVariants = {
+  initial: { scale: 1, opacity: 0.5 },
+  animate: {
+    scale: [1, 1.2, 1],
+    opacity: [0.5, 0.8, 0.5],
+    transition: {
+      duration: 2,
+      repeat: Infinity,
+      ease: "easeInOut",
+    },
+  },
 };
 
 const DashboardPage = () => {
@@ -41,7 +110,8 @@ const DashboardPage = () => {
   const [orders, setOrders] = useState([]);
   const [recentActivity, setRecentActivity] = useState([]);
   const [error, setError] = useState("");
-  const [socket, setSocket] = useState(null); // 🔹 state socket
+  const [socket, setSocket] = useState(null);
+  const [newOrderNotification, setNewOrderNotification] = useState(false);
 
   useEffect(() => {
     if (showAlert) {
@@ -54,7 +124,7 @@ const DashboardPage = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // 🔹 KONEKSI SOCKET SEKALI SAAT MOUNT
+  // 🔹 Socket Connection
   useEffect(() => {
     const s = io("http://localhost:3000", {
       transports: ["websocket"],
@@ -75,14 +145,18 @@ const DashboardPage = () => {
     };
   }, []);
 
-  // 🔹 LISTENER EVENT order:new & order:updated
+  // 🔹 Socket Listeners
   useEffect(() => {
     if (!socket) return;
 
     const handleNewOrder = (o) => {
       console.log("🔔 order:new diterima:", o);
 
-      // 1) Tambah ke Recent Activity paling atas
+      // ✨ Trigger notification animation
+      setNewOrderNotification(true);
+      setTimeout(() => setNewOrderNotification(false), 3000);
+
+      // Add to Recent Activity
       setRecentActivity((prev) => {
         const customerName = o.customer_name || "Pelanggan tidak diketahui";
 
@@ -92,12 +166,13 @@ const DashboardPage = () => {
           time: "Baru saja",
           icon: ShoppingCart,
           color: "text-blue-600",
+          isNew: true,
         };
 
         return [newItem, ...prev].slice(0, 5);
       });
 
-      // 2) Tambah ke list orders (Pesanan Terbaru) di atas
+      // Add to orders list
       setOrders((prev) => {
         const origin = o.origin_district_name || "-";
         const destination = o.destination_district_name || "-";
@@ -112,19 +187,17 @@ const DashboardPage = () => {
           customer: o.customer_name || "-",
           service: o.service_type || "-",
           location,
-          insurance: "-", // sesuaikan kalau ada field asuransi di payload
+          insurance: "-",
           status: "Pending",
           statusVariant: "warning",
           amount,
           createdAt: o.created_at,
           updatedAt: o.updated_at,
+          isNew: true,
         };
 
         return [newRow, ...prev].slice(0, 5);
       });
-
-      // 3) Opsional: munculkan alert sukses singkat
-      setShowAlert(true);
     };
 
     const handleUpdatedOrder = (o) => {
@@ -158,12 +231,13 @@ const DashboardPage = () => {
           time: "Baru saja",
           icon,
           color,
+          isNew: true,
         };
 
         return [newItem, ...prev].slice(0, 5);
       });
 
-      // Update baris di tabel orders jika ada
+      // Update orders table
       setOrders((prev) =>
         prev.map((row) => {
           if (row.id !== o.id) return row;
@@ -200,7 +274,7 @@ const DashboardPage = () => {
     };
   }, [socket]);
 
-  // 🔹 useEffect loadDashboard tetap seperti punyamu (initial fetch)
+  // 🔹 Load Dashboard Data
   useEffect(() => {
     let cancelled = false;
 
@@ -506,39 +580,101 @@ const DashboardPage = () => {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-6"
+      className="space-y-6 relative"
     >
-      {/* Alerts */}
-      {error && (
-        <Alert type="error" message={error} onClose={() => setError("")} />
-      )}
+      {/* ✨ New Order Notification */}
+      <AnimatePresence>
+        {newOrderNotification && (
+          <motion.div
+            initial={{ opacity: 0, y: -50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -50, scale: 0.9 }}
+            className="fixed top-20 right-6 z-50"
+          >
+            <div className="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl shadow-2xl p-4 flex items-center gap-3 min-w-[300px]">
+              <motion.div
+                variants={pulseVariants}
+                initial="initial"
+                animate="animate"
+                className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center"
+              >
+                <Zap className="w-6 h-6 text-white" />
+              </motion.div>
+              <div>
+                <p
+                  className="text-white font-bold text-sm"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  Pesanan Baru Masuk!
+                </p>
+                <p
+                  className="text-blue-100 text-xs font-medium"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  Ada pesanan baru yang memerlukan perhatian
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {showAlert && !error && (
-        <Alert
-          type="success"
-          message="Selamat datang kembali! Dashboard berhasil dimuat."
-          onClose={() => setShowAlert(false)}
-        />
-      )}
+      {/* Alerts */}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+          >
+            <Alert type="error" message={error} onClose={() => setError("")} />
+          </motion.div>
+        )}
+
+        {showAlert && !error && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+          >
+            <Alert
+              type="success"
+              message="Selamat datang kembali! Dashboard berhasil dimuat."
+              onClose={() => setShowAlert(false)}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Header */}
       <motion.div variants={itemVariants}>
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h1
+            <motion.h1
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5 }}
               className="text-3xl font-bold text-gray-900"
               style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
               Dashboard
-            </h1>
-            <p
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
               className="text-gray-500 mt-1 font-medium"
               style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
               Selamat datang di BCB Towing Admin Panel
-            </p>
+            </motion.p>
           </div>
-          <div className="flex items-center gap-3 bg-white rounded-xl shadow-sm border border-gray-200 px-4 py-3">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4 }}
+            className="flex items-center gap-3 bg-white rounded-xl shadow-sm border border-gray-200 px-4 py-3"
+          >
             <div className="flex items-center gap-2 text-gray-600">
               <Calendar className="w-5 h-5 text-blue-600" />
               <span
@@ -551,69 +687,114 @@ const DashboardPage = () => {
             <div className="h-5 w-px bg-gray-200" />
             <div className="flex items-center gap-2 text-gray-600">
               <Clock className="w-5 h-5 text-blue-600" />
-              <span
+              <motion.span
+                key={formatTime(currentTime)}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
                 className="text-sm font-bold tabular-nums"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
                 {formatTime(currentTime)}
-              </span>
+              </motion.span>
             </div>
-          </div>
+          </motion.div>
         </div>
       </motion.div>
 
       {/* Today's Overview */}
       <motion.div variants={itemVariants}>
-        <div className="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl shadow-xl p-6">
-          <div className="flex items-center justify-between mb-5">
-            <div>
-              <h2
-                className="text-white font-bold text-lg mb-1"
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
-              >
-                Ringkasan Hari Ini
-              </h2>
-              <p
-                className="text-blue-100 text-sm font-medium"
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
-              >
-                Monitoring pesanan real-time
-              </p>
-            </div>
-            <Activity className="w-6 h-6 text-white/80" />
+        <motion.div
+          variants={cardVariants}
+          whileHover="hover"
+          className="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl shadow-xl p-6 overflow-hidden relative"
+        >
+          {/* Animated Background Pattern */}
+          <div className="absolute inset-0 opacity-10">
+            <motion.div
+              animate={{
+                backgroundPosition: ["0% 0%", "100% 100%"],
+              }}
+              transition={{
+                duration: 20,
+                repeat: Infinity,
+                repeatType: "reverse",
+              }}
+              className="w-full h-full"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle, white 1px, transparent 1px)",
+                backgroundSize: "30px 30px",
+              }}
+            />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {todayStats.map((stat, index) => (
-              <div
-                key={index}
-                className="bg-white/95 backdrop-blur-sm rounded-xl p-5 hover:bg-white transition-all duration-200"
-              >
-                <div className="flex items-center gap-3">
-                  <div className={`${stat.iconBg} p-2.5 rounded-xl shadow-lg`}>
-                    <stat.icon
-                      className="w-5 h-5 text-white"
-                      strokeWidth={2.5}
-                    />
-                  </div>
-                  <div>
-                    <p
-                      className="text-gray-600 text-sm font-bold"
-                      style={{ fontFamily: "'Montserrat', sans-serif" }}
-                    >
-                      {stat.label}
-                    </p>
-                    <p
-                      className="text-gray-900 text-2xl font-extrabold tabular-nums"
-                      style={{ fontFamily: "'Montserrat', sans-serif" }}
-                    >
-                      {loading ? "-" : stat.value}
-                    </p>
-                  </div>
-                </div>
+
+          <div className="relative z-10">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2
+                  className="text-white font-bold text-lg mb-1"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  Ringkasan Hari Ini
+                </h2>
+                <p
+                  className="text-blue-100 text-sm font-medium"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  Monitoring pesanan real-time
+                </p>
               </div>
-            ))}
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              >
+                <Activity className="w-6 h-6 text-white/80" />
+              </motion.div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {todayStats.map((stat, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  whileHover={{ scale: 1.05, y: -5 }}
+                  className="bg-white/95 backdrop-blur-sm rounded-xl p-5 hover:bg-white transition-all duration-200 cursor-pointer shadow-lg hover:shadow-xl"
+                >
+                  <div className="flex items-center gap-3">
+                    <motion.div
+                      whileHover={{ rotate: 360 }}
+                      transition={{ duration: 0.6 }}
+                      className={`${stat.iconBg} p-2.5 rounded-xl shadow-lg`}
+                    >
+                      <stat.icon
+                        className="w-5 h-5 text-white"
+                        strokeWidth={2.5}
+                      />
+                    </motion.div>
+                    <div>
+                      <p
+                        className="text-gray-600 text-sm font-bold"
+                        style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      >
+                        {stat.label}
+                      </p>
+                      <motion.p
+                        key={stat.value}
+                        initial={{ opacity: 0, scale: 0.5 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="text-gray-900 text-2xl font-extrabold tabular-nums"
+                        style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      >
+                        {loading ? "-" : stat.value}
+                      </motion.p>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
           </div>
-        </div>
+        </motion.div>
       </motion.div>
 
       {/* Stats Grid */}
@@ -622,7 +803,12 @@ const DashboardPage = () => {
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"
       >
         {stats.map((stat, index) => (
-          <motion.div key={index} variants={itemVariants}>
+          <motion.div
+            key={index}
+            variants={itemVariants}
+            whileHover={{ scale: 1.05, y: -5 }}
+            transition={{ duration: 0.2 }}
+          >
             <StatCard {...stat} value={loading ? "-" : stat.value} />
           </motion.div>
         ))}
@@ -632,7 +818,11 @@ const DashboardPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Orders */}
         <motion.div variants={itemVariants} className="lg:col-span-2">
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200">
+          <motion.div
+            variants={cardVariants}
+            whileHover="hover"
+            className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden"
+          >
             <div className="p-6 border-b border-gray-200 flex items-center justify-between">
               <div>
                 <h2
@@ -650,25 +840,41 @@ const DashboardPage = () => {
               </div>
               <Link
                 to="/admin/orders"
-                className="flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-700 font-bold transition-colors"
+                className="flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-700 font-bold transition-colors group"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
                 Lihat Semua
-                <ArrowRight className="w-4 h-4" />
+                <motion.div
+                  animate={{ x: [0, 5, 0] }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </motion.div>
               </Link>
             </div>
             <div className="p-6">
               {loading ? (
                 <div className="space-y-3">
                   {[1, 2, 3, 4, 5].map((i) => (
-                    <div
+                    <motion.div
                       key={i}
-                      className="h-16 bg-gray-100 rounded-xl animate-pulse"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: [0.5, 1, 0.5] }}
+                      transition={{
+                        duration: 1.5,
+                        repeat: Infinity,
+                        delay: i * 0.1,
+                      }}
+                      className="h-16 bg-gray-100 rounded-xl"
                     />
                   ))}
                 </div>
               ) : orders.length === 0 ? (
-                <div className="text-center py-12">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="text-center py-12"
+                >
                   <ShoppingCart className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                   <p
                     className="text-sm text-gray-500 font-bold"
@@ -683,7 +889,7 @@ const DashboardPage = () => {
                     Pesanan akan muncul di sini setelah pelanggan membuat
                     pesanan
                   </p>
-                </div>
+                </motion.div>
               ) : (
                 <DataTable
                   columns={columns}
@@ -695,12 +901,16 @@ const DashboardPage = () => {
                 />
               )}
             </div>
-          </div>
+          </motion.div>
         </motion.div>
 
         {/* Recent Activity */}
         <motion.div variants={itemVariants} className="lg:col-span-1">
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 sticky top-6">
+          <motion.div
+            variants={cardVariants}
+            whileHover="hover"
+            className="bg-white rounded-2xl shadow-sm border border-gray-200 sticky top-6 overflow-hidden"
+          >
             <div className="p-6 border-b border-gray-200">
               <h2
                 className="text-lg font-bold text-gray-900"
@@ -709,9 +919,14 @@ const DashboardPage = () => {
                 Aktivitas Terbaru
               </h2>
               <p
-                className="text-xs text-gray-500 mt-1 font-semibold"
+                className="text-xs text-gray-500 mt-1 font-semibold flex items-center gap-1"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
+                <motion.span
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  className="w-2 h-2 bg-green-500 rounded-full"
+                />
                 Update langsung
               </p>
             </div>
@@ -719,17 +934,31 @@ const DashboardPage = () => {
               {loading ? (
                 <div className="space-y-3">
                   {[1, 2, 3, 4, 5].map((i) => (
-                    <div key={i} className="flex items-start gap-3 p-3">
-                      <div className="w-10 h-10 bg-gray-200 rounded-xl animate-pulse" />
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: [0.5, 1, 0.5] }}
+                      transition={{
+                        duration: 1.5,
+                        repeat: Infinity,
+                        delay: i * 0.1,
+                      }}
+                      className="flex items-start gap-3 p-3"
+                    >
+                      <div className="w-10 h-10 bg-gray-200 rounded-xl" />
                       <div className="flex-1 space-y-2">
-                        <div className="h-4 bg-gray-200 rounded w-3/4 animate-pulse" />
-                        <div className="h-3 bg-gray-100 rounded w-1/2 animate-pulse" />
+                        <div className="h-4 bg-gray-200 rounded w-3/4" />
+                        <div className="h-3 bg-gray-100 rounded w-1/2" />
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               ) : recentActivity.length === 0 ? (
-                <div className="text-center py-12">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="text-center py-12"
+                >
                   <Activity className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                   <p
                     className="text-sm text-gray-500 font-bold"
@@ -743,55 +972,77 @@ const DashboardPage = () => {
                   >
                     Aktivitas akan muncul di sini
                   </p>
-                </div>
+                </motion.div>
               ) : (
-                recentActivity.map((activity, index) => (
-                  <div
-                    key={index}
-                    className="flex items-start gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
-                  >
-                    <div
-                      className={`p-2.5 rounded-xl ${
-                        activity.color.includes("green")
-                          ? "bg-green-50"
-                          : activity.color.includes("blue")
-                          ? "bg-blue-50"
-                          : activity.color.includes("indigo")
-                          ? "bg-indigo-50"
-                          : "bg-red-50"
+                <AnimatePresence mode="popLayout">
+                  {recentActivity.map((activity, index) => (
+                    <motion.div
+                      key={`${activity.customer}-${index}`}
+                      variants={activityItemVariants}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                      layout
+                      whileHover={{ scale: 1.02, x: 5 }}
+                      className={`flex items-start gap-3 p-3 rounded-xl hover:bg-gray-50 transition-all cursor-pointer ${
+                        activity.isNew ? "bg-blue-50 border-2 border-blue-200" : ""
                       }`}
                     >
-                      <activity.icon
-                        className={`w-4.5 h-4.5 ${activity.color}`}
-                        strokeWidth={2.5}
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p
-                        className="text-sm font-bold text-gray-900 truncate"
-                        style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{ type: "spring", stiffness: 200 }}
+                        className={`p-2.5 rounded-xl ${
+                          activity.color.includes("green")
+                            ? "bg-green-50"
+                            : activity.color.includes("blue")
+                            ? "bg-blue-50"
+                            : activity.color.includes("indigo")
+                            ? "bg-indigo-50"
+                            : "bg-red-50"
+                        }`}
                       >
-                        {activity.action}
-                      </p>
-                      <p
-                        className="text-xs text-gray-600 truncate font-semibold"
-                        style={{ fontFamily: "'Montserrat', sans-serif" }}
-                      >
-                        {activity.customer}
-                      </p>
-                      <p
-                        className="text-xs text-gray-400 mt-1.5 flex items-center gap-1 font-medium"
-                        style={{ fontFamily: "'Montserrat', sans-serif" }}
-                      >
-                        <Clock className="w-3 h-3" />
-                        {activity.time}
-                      </p>
-                    </div>
-                  </div>
-                ))
+                        <activity.icon
+                          className={`w-4.5 h-4.5 ${activity.color}`}
+                          strokeWidth={2.5}
+                        />
+                      </motion.div>
+                      <div className="flex-1 min-w-0">
+                        <p
+                          className="text-sm font-bold text-gray-900 truncate"
+                          style={{ fontFamily: "'Montserrat', sans-serif" }}
+                        >
+                          {activity.action}
+                        </p>
+                        <p
+                          className="text-xs text-gray-600 truncate font-semibold"
+                          style={{ fontFamily: "'Montserrat', sans-serif" }}
+                        >
+                          {activity.customer}
+                        </p>
+                        <p
+                          className="text-xs text-gray-400 mt-1.5 flex items-center gap-1 font-medium"
+                          style={{ fontFamily: "'Montserrat', sans-serif" }}
+                        >
+                          <Clock className="w-3 h-3" />
+                          {activity.time}
+                        </p>
+                      </div>
+                      {activity.isNew && (
+                        <motion.span
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          className="px-2 py-1 bg-blue-600 text-white text-xs font-bold rounded-full"
+                        >
+                          NEW
+                        </motion.span>
+                      )}
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
               )}
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </motion.div>

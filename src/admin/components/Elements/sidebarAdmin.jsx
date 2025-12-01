@@ -15,12 +15,20 @@ import {
   UsersRound,
 } from "lucide-react";
 import axios from "axios";
+import { useAuth } from "../../context/authContext";
+
+// Helper cek permission
+const hasPermission = (user, required = []) => {
+  const perms = user?.permissions || [];
+  if (!required.length) return true;
+  return required.some((p) => perms.includes(p));
+};
 
 const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  
-  // ✅ State untuk badge count
+  const { user } = useAuth();
+
   const [pendingCount, setPendingCount] = useState(0);
 
   const menuSections = [
@@ -31,6 +39,8 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           icon: LayoutDashboard,
           label: "Dashboard",
           path: "/admin",
+          requiredPermissions: ["dashboard-view"],
+          color: "blue",
         },
       ],
     },
@@ -42,11 +52,15 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           label: "Pesanan",
           path: "/admin/orders",
           badge: pendingCount > 0 ? pendingCount.toString() : null,
+          requiredPermissions: ["order-list"],
+          color: "purple",
         },
         {
           icon: Clock,
           label: "Riwayat",
           path: "/admin/history",
+          requiredPermissions: ["order-list"],
+          color: "orange",
         },
       ],
     },
@@ -57,11 +71,15 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           icon: DollarSign,
           label: "Kelola Harga",
           path: "/admin/harga",
+          requiredPermissions: ["price-list"],
+          color: "green",
         },
         {
           icon: Users,
           label: "Pelanggan",
           path: "/admin/customers",
+          requiredPermissions: ["customer-guest-list"],
+          color: "pink",
         },
       ],
     },
@@ -72,15 +90,29 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           icon: UsersRound,
           label: "Data Pengguna",
           path: "/admin/users",
+          requiredPermissions: ["user-list"],
+          color: "indigo",
         },
         {
           icon: UserCog,
           label: "Role & Permission",
           path: "/admin/roles",
+          requiredPermissions: ["role-list"],
+          color: "gray",
         },
       ],
     },
   ];
+
+  const colorStyles = {
+    blue: { bg: "bg-blue-500", hover: "hover:bg-blue-600" },
+    purple: { bg: "bg-purple-500", hover: "hover:bg-purple-600" },
+    orange: { bg: "bg-orange-500", hover: "hover:bg-orange-600" },
+    green: { bg: "bg-green-500", hover: "hover:bg-green-600" },
+    pink: { bg: "bg-pink-500", hover: "hover:bg-pink-600" },
+    indigo: { bg: "bg-indigo-500", hover: "hover:bg-indigo-600" },
+    gray: { bg: "bg-gray-500", hover: "hover:bg-gray-600" },
+  };
 
   const isActive = (path) => location.pathname === path;
 
@@ -89,7 +121,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
     navigate("/login");
   };
 
-  // ✅ Fetch pending count dari API
   const fetchPendingCount = async () => {
     try {
       const token = localStorage.getItem("adminToken");
@@ -101,7 +132,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           },
         }
       );
-      
+
       if (response.data.success) {
         setPendingCount(response.data.count);
       }
@@ -110,7 +141,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
     }
   };
 
-  // ✅ Keyboard shortcut untuk toggle collapse
   useEffect(() => {
     const handleKeyboard = (e) => {
       if (e.ctrlKey && e.key === "b") {
@@ -122,32 +152,25 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
     return () => window.removeEventListener("keydown", handleKeyboard);
   }, [toggleCollapse]);
 
-  // ✅ Initial fetch dan polling setiap 30 detik
   useEffect(() => {
     fetchPendingCount();
-    
     const interval = setInterval(() => {
       fetchPendingCount();
-    }, 30000); // Update setiap 30 detik
-
+    }, 30000);
     return () => clearInterval(interval);
   }, []);
 
-  // ✅ WebSocket listener untuk real-time update
   useEffect(() => {
     const socket = window.socket;
-    
     if (socket) {
       socket.on("order:new", (data) => {
         console.log("🔔 Order baru masuk:", data);
         fetchPendingCount();
       });
-
       socket.on("order:updated", (data) => {
         console.log("🔄 Order diupdate:", data);
         fetchPendingCount();
       });
-
       return () => {
         socket.off("order:new");
         socket.off("order:updated");
@@ -165,7 +188,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
         />
       )}
 
-      {/* Sidebar - Clean Modern Theme */}
+      {/* Sidebar */}
       <aside
         role="navigation"
         aria-label="Main navigation"
@@ -187,7 +210,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
         <button
           onClick={toggleCollapse}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="hidden lg:flex absolute -right-3 top-24 w-6 h-6 bg-white border border-gray-200 rounded-full shadow-md hover:shadow-lg transition-all duration-200 items-center justify-center z-50 group"
+          className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 bg-white border border-gray-200 rounded-full shadow-md hover:shadow-lg transition-all duration-200 items-center justify-center z-50"
         >
           {isCollapsed ? (
             <ChevronRight
@@ -202,180 +225,184 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           )}
         </button>
 
-        {/* Header - Logo & Brand */}
-        <div className="h-20 px-6 flex items-center justify-between border-b border-gray-100">
+        {/* Header - Logo & Brand - Minimal Design */}
+        <div className="h-20 px-5 flex items-center justify-between border-b border-gray-200">
           {!isCollapsed ? (
             <>
               <div className="flex items-center gap-3">
-                <div className="relative">
+                {/* Logo dengan shadow subtle */}
+                <div className="w-10 h-10 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center">
                   <img
                     src="/images/logo_bcb.png"
-                    alt="BCB Towing Logo"
-                    className="w-10 h-10 object-contain"
+                    alt="BCB Towing"
+                    className="w-6 h-6 object-contain"
                   />
                 </div>
+
+                {/* Text layout horizontal */}
                 <div>
                   <h1
-                    className="text-slate-900 font-bold text-xl tracking-tight"
+                    className="text-gray-900 font-bold text-sm"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
                     BCB TOWING
                   </h1>
+                  <p className="text-[9px] text-gray-400 font-medium mt-0.5">
+                    Admin Panel
+                  </p>
                 </div>
               </div>
+
               <button
                 onClick={toggleSidebar}
                 aria-label="Close sidebar"
-                className="lg:hidden p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
+                className="lg:hidden p-1.5 hover:bg-gray-50 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5 text-gray-500" />
+                <X className="w-5 h-5 text-gray-400" />
               </button>
             </>
           ) : (
             <div className="mx-auto">
-              <img
-                src="/images/logo_bcb.png"
-                alt="BCB Towing Logo"
-                className="w-12 h-12 object-contain"
-              />
+              <div className="w-10 h-10 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center">
+                <img
+                  src="/images/logo_bcb.png"
+                  alt="BCB"
+                  className="w-6 h-6 object-contain"
+                />
+              </div>
             </div>
           )}
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-4 py-6 scrollbar-thin scroll-smooth">
-          <div className="space-y-6">
-            {menuSections.map((section, sectionIndex) => (
-              <div key={sectionIndex}>
-                {/* Section Title */}
-                {!isCollapsed && (
-                  <p
-                    className="px-3 text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2"
-                    style={{ fontFamily: "'Montserrat', sans-serif" }}
-                  >
-                    {section.title}
-                  </p>
-                )}
+        <nav className="flex-1 overflow-y-auto px-3 py-4 scrollbar-thin">
+          <div className="space-y-5">
+            {menuSections.map((section, sectionIndex) => {
+              const filteredItems = section.items.filter((item) =>
+                hasPermission(user, item.requiredPermissions)
+              );
 
-                {/* Section Items */}
-                <ul className="space-y-0.5">
-                  {section.items.map((item, itemIndex) => {
-                    const active = isActive(item.path);
-                    return (
-                      <li key={itemIndex}>
-                        <Link
-                          to={item.path}
-                          onClick={() =>
-                            window.innerWidth < 1024 && toggleSidebar()
-                          }
-                          className={`
-                            group relative flex items-center rounded-lg
-                            transition-all duration-150
-                            hover:scale-[1.02]
-                            ${
-                              isCollapsed
-                                ? "justify-center px-2 py-2.5"
-                                : "gap-3 px-3 py-2.5"
-                            }
-                            ${
-                              active
-                                ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
-                                : "text-gray-600 hover:bg-gray-100"
-                            }
-                          `}
-                          title={isCollapsed ? item.label : ""}
-                        >
-                          {/* Icon */}
-                          <item.icon
-                            className={`w-5 h-5 flex-shrink-0 ${
-                              active ? "text-white" : "text-gray-600"
-                            }`}
-                            strokeWidth={2}
-                          />
+              if (filteredItems.length === 0) return null;
 
-                          {!isCollapsed && (
-                            <>
-                              <span
-                                className="flex-1 text-[13px] font-medium"
+              return (
+                <div key={sectionIndex}>
+                  {!isCollapsed && (
+                    <p
+                      className="px-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2"
+                      style={{ fontFamily: "'Montserrat', sans-serif" }}
+                    >
+                      {section.title}
+                    </p>
+                  )}
+
+                  <ul className="space-y-1">
+                    {filteredItems.map((item, itemIndex) => {
+                      const active = isActive(item.path);
+                      const colors =
+                        colorStyles[item.color] || colorStyles.gray;
+
+                      return (
+                        <li key={itemIndex}>
+                          <Link
+                            to={item.path}
+                            onClick={() =>
+                              window.innerWidth < 1024 && toggleSidebar()
+                            }
+                            className={`
+                              group relative flex items-center rounded-lg
+                              transition-all duration-150
+                              ${
+                                isCollapsed
+                                  ? "justify-center px-2 py-2.5"
+                                  : "gap-3 px-3 py-2.5"
+                              }
+                              ${
+                                active
+                                  ? `${colors.bg} text-white shadow-md`
+                                  : `text-gray-600 hover:bg-gray-50`
+                              }
+                            `}
+                            title={isCollapsed ? item.label : ""}
+                          >
+                            {/* Icon */}
+                            <item.icon
+                              className={`w-5 h-5 flex-shrink-0 ${
+                                active ? "text-white" : "text-gray-600"
+                              }`}
+                              strokeWidth={2}
+                            />
+
+                            {!isCollapsed && (
+                              <>
+                                <span
+                                  className="flex-1 text-sm font-semibold"
+                                  style={{
+                                    fontFamily: "'Montserrat', sans-serif",
+                                  }}
+                                >
+                                  {item.label}
+                                </span>
+
+                                {item.badge && (
+                                  <span
+                                    className={`
+                                      px-2 py-0.5 text-[10px] font-bold rounded-md
+                                      ${
+                                        active
+                                          ? "bg-white/25 text-white"
+                                          : "bg-orange-500 text-white"
+                                      }
+                                    `}
+                                  >
+                                    {item.badge}
+                                  </span>
+                                )}
+                              </>
+                            )}
+
+                            {/* Tooltip for collapsed */}
+                            {isCollapsed && (
+                              <div
+                                className="absolute left-full ml-2 px-2.5 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none whitespace-nowrap z-[60] shadow-lg"
                                 style={{
                                   fontFamily: "'Montserrat', sans-serif",
                                 }}
                               >
                                 {item.label}
+                                {item.badge && (
+                                  <span className="ml-1.5 px-1.5 py-0.5 bg-orange-500 rounded text-[9px]">
+                                    {item.badge}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+
+                            {/* Badge indicator for collapsed sidebar */}
+                            {isCollapsed && item.badge && (
+                              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-orange-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                                {item.badge}
                               </span>
-                              {item.badge && (
-                                <span
-                                  className={`
-                                    px-2 py-0.5 text-[11px] font-semibold rounded-md
-                                    animate-pulse
-                                    ${
-                                      active
-                                        ? "bg-white/20 text-white"
-                                        : "bg-orange-500 text-white"
-                                    }
-                                  `}
-                                  style={{
-                                    fontFamily: "'Montserrat', sans-serif",
-                                  }}
-                                >
-                                  {item.badge}
-                                </span>
-                              )}
-                              {/* Right Chevron for active item */}
-                              {active && (
-                                <ChevronRight
-                                  className="w-4 h-4 text-white"
-                                  strokeWidth={2.5}
-                                />
-                              )}
-                            </>
-                          )}
-
-                          {/* Tooltip for collapsed */}
-                          {isCollapsed && (
-                            <div
-                              className="absolute left-full ml-2 px-2.5 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none whitespace-nowrap z-[60] shadow-lg"
-                              style={{
-                                fontFamily: "'Montserrat', sans-serif",
-                              }}
-                            >
-                              {item.label}
-                              {item.badge && (
-                                <span
-                                  className="ml-2 px-1.5 py-0.5 bg-orange-500 text-white rounded-md text-[10px] font-semibold"
-                                  style={{
-                                    fontFamily: "'Montserrat', sans-serif",
-                                  }}
-                                >
-                                  {item.badge}
-                                </span>
-                              )}
-                            </div>
-                          )}
-
-                          {/* Badge indicator for collapsed sidebar */}
-                          {isCollapsed && item.badge && (
-                            <span className="absolute -top-1 -right-1 w-4 h-4 bg-orange-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center animate-pulse">
-                              {item.badge}
-                            </span>
-                          )}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
+                            )}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         </nav>
 
         {/* Footer - Logout */}
-        <div className="p-4 border-t border-gray-200">
+        <div className="p-3 border-t border-gray-100">
           <button
             onClick={handleLogout}
             aria-label="Logout"
             className={`
-              group w-full flex items-center rounded-lg text-gray-600 hover:bg-red-50 hover:text-red-600 transition-all duration-150
+              group w-full flex items-center rounded-lg
+              text-gray-600 hover:bg-red-50 hover:text-red-600
+              transition-all duration-150
               ${
                 isCollapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5"
               }
@@ -385,7 +412,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
             <LogOut className="w-5 h-5 flex-shrink-0" strokeWidth={2} />
             {!isCollapsed && (
               <span
-                className="text-[13px] font-medium"
+                className="text-sm font-semibold"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
                 Keluar
@@ -404,7 +431,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
         </div>
       </aside>
 
-      {/* Scrollbar Style & Font Import */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
 
