@@ -17,14 +17,19 @@ import {
 import axios from "axios";
 import { useAuth } from "../../context/authContext";
 
-// Helper cek permission
 const hasPermission = (user, required = []) => {
   const perms = user?.permissions || [];
   if (!required.length) return true;
   return required.some((p) => perms.includes(p));
 };
 
-const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
+const Sidebar = ({
+  isOpen,
+  toggleSidebar,
+  isCollapsed,
+  toggleCollapse,
+  handleToggle,
+}) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -118,6 +123,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
 
   const handleLogout = () => {
     localStorage.removeItem("adminToken");
+    localStorage.removeItem("adminUser");
     navigate("/login");
   };
 
@@ -206,70 +212,64 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           shadow-sm
         `}
       >
-        {/* Collapse Toggle Button */}
-        <button
-          onClick={toggleCollapse}
-          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 bg-white border border-gray-200 rounded-full shadow-md hover:shadow-lg transition-all duration-200 items-center justify-center z-50"
-        >
-          {isCollapsed ? (
-            <ChevronRight
-              className="w-3.5 h-3.5 text-gray-600"
-              strokeWidth={2.5}
-            />
-          ) : (
-            <ChevronLeft
-              className="w-3.5 h-3.5 text-gray-600"
-              strokeWidth={2.5}
-            />
-          )}
-        </button>
-
-        {/* Header - Logo & Brand - Minimal Design */}
-        <div className="h-20 px-5 flex items-center justify-between border-b border-gray-200">
+        {/* Header - Fixed Design */}
+        <div className="h-16 px-4 flex items-center justify-between border-b border-gray-200">
           {!isCollapsed ? (
             <>
               <div className="flex items-center gap-3">
-                {/* Logo dengan shadow subtle */}
-                <div className="w-10 h-10 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center">
-                  <img
-                    src="/images/logo_bcb.png"
-                    alt="BCB Towing"
-                    className="w-6 h-6 object-contain"
-                  />
+                {/* Logo dengan background putih agar terlihat */}
+                <div className="relative">
+                  <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center shadow-md border-2 border-blue-500">
+                    <img
+                      src="/images/logo_bcb.png"
+                      alt="BCB Towing"
+                      className="w-7 h-7 object-contain"
+                    />
+                  </div>
                 </div>
 
-                {/* Text layout horizontal */}
-                <div>
-                  <h1
-                    className="text-gray-900 font-bold text-sm"
-                    style={{ fontFamily: "'Montserrat', sans-serif" }}
-                  >
+                {/* Brand Text */}
+                <div className="flex flex-col">
+                  <h1 className="text-gray-900 font-bold text-base tracking-tight">
                     BCB TOWING
                   </h1>
-                  <p className="text-[9px] text-gray-400 font-medium mt-0.5">
+                  <p className="text-[10px] text-gray-500 font-medium tracking-wide">
                     Admin Panel
                   </p>
                 </div>
               </div>
 
+              {/* Tombol Toggle */}
               <button
-                onClick={toggleSidebar}
-                aria-label="Close sidebar"
-                className="lg:hidden p-1.5 hover:bg-gray-50 rounded-lg transition-colors"
+                onClick={handleToggle}
+                aria-label="Toggle sidebar"
+                className="p-2 hover:bg-gray-100 rounded-lg transition-all"
               >
-                <X className="w-5 h-5 text-gray-400" />
+                <X className="lg:hidden w-5 h-5 text-gray-500" />
+                <ChevronLeft className="hidden lg:block w-5 h-5 text-gray-600" />
               </button>
             </>
           ) : (
-            <div className="mx-auto">
-              <div className="w-10 h-10 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center">
-                <img
-                  src="/images/logo_bcb.png"
-                  alt="BCB"
-                  className="w-6 h-6 object-contain"
-                />
+            // Collapsed State
+            <div className="w-full flex items-center justify-center relative">
+              <div className="relative">
+                <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center shadow-md border-2 border-blue-500">
+                  <img
+                    src="/images/logo_bcb.png"
+                    alt="BCB"
+                    className="w-7 h-7 object-contain"
+                  />
+                </div>
               </div>
+
+              {/* Expand Button */}
+              <button
+                onClick={toggleCollapse}
+                aria-label="Expand sidebar"
+                className="absolute -right-3 p-1.5 bg-white hover:bg-gray-50 rounded-lg transition-all shadow-md border border-gray-200 hover:shadow-lg"
+              >
+                <ChevronRight className="w-4 h-4 text-gray-600" />
+              </button>
             </div>
           )}
         </div>
@@ -287,10 +287,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
               return (
                 <div key={sectionIndex}>
                   {!isCollapsed && (
-                    <p
-                      className="px-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2"
-                      style={{ fontFamily: "'Montserrat', sans-serif" }}
-                    >
+                    <p className="px-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">
                       {section.title}
                     </p>
                   )}
@@ -324,7 +321,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                             `}
                             title={isCollapsed ? item.label : ""}
                           >
-                            {/* Icon */}
                             <item.icon
                               className={`w-5 h-5 flex-shrink-0 ${
                                 active ? "text-white" : "text-gray-600"
@@ -334,12 +330,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
 
                             {!isCollapsed && (
                               <>
-                                <span
-                                  className="flex-1 text-sm font-semibold"
-                                  style={{
-                                    fontFamily: "'Montserrat', sans-serif",
-                                  }}
-                                >
+                                <span className="flex-1 text-sm font-semibold">
                                   {item.label}
                                 </span>
 
@@ -360,14 +351,8 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                               </>
                             )}
 
-                            {/* Tooltip for collapsed */}
                             {isCollapsed && (
-                              <div
-                                className="absolute left-full ml-2 px-2.5 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none whitespace-nowrap z-[60] shadow-lg"
-                                style={{
-                                  fontFamily: "'Montserrat', sans-serif",
-                                }}
-                              >
+                              <div className="absolute left-full ml-2 px-2.5 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none whitespace-nowrap z-[60] shadow-lg">
                                 {item.label}
                                 {item.badge && (
                                   <span className="ml-1.5 px-1.5 py-0.5 bg-orange-500 rounded text-[9px]">
@@ -377,7 +362,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
                               </div>
                             )}
 
-                            {/* Badge indicator for collapsed sidebar */}
                             {isCollapsed && item.badge && (
                               <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-orange-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
                                 {item.badge}
@@ -411,19 +395,11 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
           >
             <LogOut className="w-5 h-5 flex-shrink-0" strokeWidth={2} />
             {!isCollapsed && (
-              <span
-                className="text-sm font-semibold"
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
-              >
-                Keluar
-              </span>
+              <span className="text-sm font-semibold">Keluar</span>
             )}
 
             {isCollapsed && (
-              <div
-                className="absolute left-full ml-2 px-2.5 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none whitespace-nowrap z-[60] shadow-lg"
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
-              >
+              <div className="absolute left-full ml-2 px-2.5 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none whitespace-nowrap z-[60] shadow-lg">
                 Keluar
               </div>
             )}
@@ -432,8 +408,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) => {
       </aside>
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
-
         .scrollbar-thin::-webkit-scrollbar {
           width: 4px;
         }

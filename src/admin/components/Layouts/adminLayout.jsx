@@ -1,5 +1,5 @@
 // src/admin/components/AdminLayout.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "../Elements/sidebarAdmin";
 import Navbar from "../Elements/navbarAdmin";
@@ -9,12 +9,37 @@ const AdminLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
-  const { user, loading } = useAuth(); // { id, name, role, permissions: [] } atau null
+  const { user, loading } = useAuth();
   const permissions = user?.permissions || [];
   const hasAnyPermission = permissions.length > 0;
 
+  // Toggle untuk mobile - buka/tutup sidebar
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
+
+  // Toggle untuk desktop - collapse/expand sidebar
   const toggleCollapse = () => setIsSidebarCollapsed((prev) => !prev);
+
+  // Universal toggle - deteksi device dan panggil fungsi yang sesuai
+  const handleToggle = () => {
+    const isMobile = window.innerWidth < 1024;
+    if (isMobile) {
+      toggleSidebar(); // Mobile: buka/tutup
+    } else {
+      toggleCollapse(); // Desktop: collapse/expand
+    }
+  };
+
+  // Auto-close sidebar saat resize ke desktop
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   if (loading) {
     return (
@@ -24,7 +49,6 @@ const AdminLayout = () => {
     );
   }
 
-  // Jika tidak punya permission sama sekali → tampilkan halaman akses dibatasi
   if (!hasAnyPermission) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
@@ -45,7 +69,6 @@ const AdminLayout = () => {
     );
   }
 
-  // Layout normal untuk admin/operator
   return (
     <div className="min-h-screen bg-gray-50 font-sans">
       <Sidebar
@@ -53,6 +76,7 @@ const AdminLayout = () => {
         toggleSidebar={toggleSidebar}
         isCollapsed={isSidebarCollapsed}
         toggleCollapse={toggleCollapse}
+        handleToggle={handleToggle}
       />
 
       <div
@@ -62,11 +86,11 @@ const AdminLayout = () => {
         `}
       >
         <Navbar
-          toggleSidebar={toggleSidebar}
+          handleToggle={handleToggle}
           isSidebarCollapsed={isSidebarCollapsed}
         />
 
-        <main className="p-8 pt-25">
+        <main className="p-8 pt-24">
           <Outlet />
         </main>
       </div>
