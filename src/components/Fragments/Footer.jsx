@@ -87,15 +87,14 @@ const LinkItem = memo(({ item, index }) => {
 
   const handleClick = (e) => {
     e.preventDefault();
-    
+
     if (item.route) {
       navigate(item.route);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } 
-    else if (item.id) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (item.id) {
       const element = document.getElementById(item.id);
       if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         console.warn(`Element dengan id "${item.id}" tidak ditemukan`);
       }
@@ -105,7 +104,7 @@ const LinkItem = memo(({ item, index }) => {
   return (
     <motion.li whileHover={{ x: 5 }}>
       <a
-        href={item.route || `#${item.id || ''}`}
+        href={item.route || `#${item.id || ""}`}
         onClick={handleClick}
         className="text-slate-600 hover:text-blue-600 transition-colors flex items-center gap-2 group"
       >
@@ -128,15 +127,14 @@ const ServiceLinkItem = memo(({ item, index }) => {
 
   const handleClick = (e) => {
     e.preventDefault();
-    
+
     if (item.route) {
       navigate(item.route);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } 
-    else if (item.id) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (item.id) {
       const element = document.getElementById(item.id);
       if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
   };
@@ -144,7 +142,7 @@ const ServiceLinkItem = memo(({ item, index }) => {
   return (
     <motion.li whileHover={{ x: 5 }}>
       <a
-        href={item.route || `#${item.id || ''}`}
+        href={item.route || `#${item.id || ""}`}
         onClick={handleClick}
         className="text-slate-600 hover:text-blue-600 transition-colors flex items-center gap-3 group"
       >
@@ -152,7 +150,7 @@ const ServiceLinkItem = memo(({ item, index }) => {
         <motion.div whileHover={{ scale: 1.2 }}>
           <FaCheck className="text-blue-600 text-sm" />
         </motion.div>
-        
+
         <span className="relative">
           {item.name}
           <motion.span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 group-hover:w-full transition-all duration-300" />
@@ -333,15 +331,15 @@ const Footer = () => {
     { name: "Pemesanan", route: "/pemesanan" },
     { name: "Cek Pemesanan", route: "/cek-pesanan" },
     { name: "Bengkel", route: "/bengkel" },
-    { name: "Tentang Kami", id: "tentang-kami" }
+    { name: "Tentang Kami", route: "tentang-kami" },
   ];
 
   const services = [
-    { name: "Derek Mobil", route: "/layanan/derek-mobil" },
-    { name: "Derek Alat Mini", route: "/layanan/derek-mini" },
-    { name: "Bantuan Darurat", route: "/layanan/bantuan-darurat" },
-    { name: "Layanan Antar Jemput", route: "/layanan/antar-jemput" },
-    { name: "Kemitraan", route: "/kemitraan" }
+    { name: "Derek Mobil" },
+    { name: "Derek Alat Mini" },
+    { name: "Bantuan Darurat" },
+    { name: "Layanan Antar Jemput" },
+    { name: "Kemitraan" },
   ];
 
   const contactInfo = [
@@ -371,16 +369,16 @@ const Footer = () => {
   const footerLinks = [
     {
       name: "Whatsapp",
-      url: "https://wa.me/6282183651773"
+      url: "https://wa.me/6282183651773",
     },
     {
       name: "Instagram",
-      url: "https://www.instagram.com/bcbtowing?igsh=MTJ1YXFicWFudnJvOA=="
+      url: "https://www.instagram.com/bcbtowing?igsh=MTJ1YXFicWFudnJvOA==",
     },
     {
       name: "Facebook",
-      url: "https://facebook.com/bcbtowing"
-    }
+      url: "https://facebook.com/bcbtowing",
+    },
   ];
 
   return (
@@ -431,9 +429,9 @@ const Footer = () => {
               </motion.h2>
             </div>
             <p className="mb-4">
-              BCB Towing adalah jasa derek kendaraan terbaik yang tersebar di
+              BCB Towing adalah jasa angkut kendaraan terbaik yang tersebar di
               seluruh Indonesia. Kami cepat, murah dan profesional. Layanan
-              penarikan terbaik untuk kebutuhan Anda.
+              pengangkutan kendaraan terbaik untuk kebutuhan Anda.
             </p>
             <div>
               <h4 className="font-semibold text-slate-800 mb-3">Ikuti Kami</h4>

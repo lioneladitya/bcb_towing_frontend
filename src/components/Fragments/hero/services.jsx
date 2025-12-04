@@ -41,7 +41,7 @@ const BCBTowingServices = () => {
       title: "Single Towing",
       subtitle: "Derek Individual Profesional",
       description:
-        "Layanan derek untuk satu kendaraan dengan penanganan khusus dan aman. Armada modern dilengkapi lift hidrolik dan pengaman roda untuk memastikan kendaraan Anda tiba dengan kondisi sempurna.",
+        "Layanan derek/angkut untuk satu kendaraan dengan penanganan khusus dan aman. Armada modern dilengkapi lift hidrolik dan pengaman roda untuk memastikan kendaraan Anda tiba dengan kondisi sempurna.",
       image:
         "https://github.com/lioneladitya/IF22A-ElGasing/blob/master/public/towing6.jpg?raw=true", // ✅ Link eksternal
       features: [
