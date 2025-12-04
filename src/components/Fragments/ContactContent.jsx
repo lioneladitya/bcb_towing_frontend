@@ -7,6 +7,7 @@ import {
   Clock,
   MessageCircle,
   Shield,
+  Navigation,
 } from "lucide-react";
 
 const MotionWrapper = ({ children, delay = 0, className = "" }) => {
@@ -85,7 +86,7 @@ const Contact = () => {
       color: "from-orange-500 to-red-600",
       iconBg: "bg-orange-100",
       iconColor: "text-orange-600",
-      link: "https://maps.app.goo.gl/your-location",
+      link: "https://maps.app.goo.gl/VVt8R3jLzWyDpj347",
     },
   ];
 
@@ -156,7 +157,7 @@ const Contact = () => {
                     }`}
                   />
 
-                  {/* Highlight Badge - Fixed positioning */}
+                  {/* Highlight Badge */}
                   {contact.highlight && (
                     <div className="absolute top-3 right-3 px-2.5 py-1 bg-green-500 text-white text-xs font-bold rounded-full shadow-md">
                       POPULER
@@ -168,7 +169,6 @@ const Contact = () => {
                     className={`w-14 h-14 ${contact.iconBg} ${contact.iconColor} rounded-xl flex items-center justify-center mb-4 shadow-md group-hover:rotate-[360deg] transition-transform duration-500`}
                   >
                     {contact.isWhatsApp ? (
-                      // WhatsApp SVG Icon
                       <svg
                         className="w-7 h-7"
                         viewBox="0 0 24 24"
@@ -216,8 +216,64 @@ const Contact = () => {
           })}
         </div>
 
-        {/* Info Section */}
+        {/* Map Section */}
         <MotionWrapper delay={400}>
+          <div className="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 mb-16 overflow-hidden">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-md">
+                <MapPin className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold text-gray-900">
+                  Lokasi Kantor Kami
+                </h3>
+                <p className="text-gray-600">
+                  Jl. Ryacudu, Harapan Jaya, Kec. Sukarame, Bandar Lampung
+                </p>
+              </div>
+            </div>
+
+            {/* Google Maps Embed - DENGAN PIN BCB TOWING */}
+            <div className="relative w-full h-[400px] md:h-[500px] rounded-xl overflow-hidden shadow-lg border border-gray-200">
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3972.32576490546!2d105.30065259999999!3d-5.3671842000000005!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e40db0003791e19%3A0xce526cabc99481d7!2sBcb%20Towing!5e0!3m2!1sid!2sid!4v1764824726819!5m2!1sid!2sid"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen=""
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title="Lokasi BCB Towing - Bandar Lampung"
+              ></iframe>
+
+              {/* Floating Button - Buka di Google Maps */}
+              <a
+                href="https://maps.app.goo.gl/VVt8R3jLzWyDpj347"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute bottom-4 right-4 bg-white hover:bg-blue-600 text-gray-900 hover:text-white px-4 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2 font-semibold group z-10"
+              >
+                <Navigation className="w-5 h-5 group-hover:rotate-45 transition-transform duration-300" />
+                <span className="hidden sm:inline">Buka di Google Maps</span>
+                <span className="sm:hidden">Maps</span>
+              </a>
+            </div>
+
+            {/* Alamat Lengkap */}
+            <div className="mt-6 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-4 border border-blue-100">
+              <p className="text-sm font-semibold text-gray-900 mb-1">
+                Alamat Lengkap:
+              </p>
+              <p className="text-sm text-gray-700">
+                J8M2+46Q, Jl. Ryacudu, Harapan Jaya, Kec. Sukarame, Kota Bandar
+                Lampung, Lampung 35131
+              </p>
+            </div>
+          </div>
+        </MotionWrapper>
+
+        {/* Info Section */}
+        <MotionWrapper delay={500}>
           <div className="bg-white rounded-2xl p-8 md:p-12 shadow-lg border border-gray-100 mb-16">
             <div className="grid md:grid-cols-2 gap-8">
               {/* Jam Operasional */}
@@ -260,8 +316,8 @@ const Contact = () => {
           </div>
         </MotionWrapper>
 
-        {/* Service Area Detail - More Elegant */}
-        <MotionWrapper delay={500}>
+        {/* Service Area Detail */}
+        <MotionWrapper delay={600}>
           <div className="bg-white rounded-2xl p-10 shadow-lg border border-gray-100 mb-16">
             <div className="flex items-center gap-3 mb-8">
               <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-md">
@@ -293,8 +349,8 @@ const Contact = () => {
           </div>
         </MotionWrapper>
 
-        {/* CTA Section - More Elegant */}
-        <MotionWrapper delay={600}>
+        {/* CTA Section */}
+        <MotionWrapper delay={700}>
           <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 rounded-2xl shadow-2xl p-12 text-center text-white">
             {/* Decorative Elements */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl" />
@@ -339,7 +395,7 @@ const Contact = () => {
         </MotionWrapper>
 
         {/* Trust Badge */}
-        <MotionWrapper delay={700}>
+        <MotionWrapper delay={800}>
           <div className="mt-12 text-center">
             <div className="inline-flex items-center gap-3 px-6 py-3 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-105 cursor-pointer border border-gray-100">
               <Shield className="w-5 h-5 text-green-600" />

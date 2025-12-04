@@ -204,7 +204,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         {/* Footer - Tombol Hubungi Kami */}
         <div className="px-6 pb-6 pt-2 flex-shrink-0">
           <a
-            href="https://wa.me/6281234567890"
+            href="https://wa.me/6282183651773"
             target="_blank"
             rel="noopener noreferrer"
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 px-6 rounded-2xl transition-all duration-200 flex items-center justify-center gap-3 shadow-lg hover:shadow-xl"
