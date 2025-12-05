@@ -24,6 +24,18 @@ import { getDashboard } from "../../api/admin/dashboardApi";
 import { getRecentOrders } from "../../api/admin/orderAdminApi";
 import { Link } from "react-router-dom";
 
+// 🔹 Recharts import
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  CartesianGrid,
+} from "recharts";
+
 // ✨ Enhanced Animation Variants
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -113,6 +125,9 @@ const DashboardPage = () => {
   const [socket, setSocket] = useState(null);
   const [newOrderNotification, setNewOrderNotification] = useState(false);
 
+  // 🔹 state untuk data grafik bulanan
+  const [monthlyStats, setMonthlyStats] = useState([]);
+
   useEffect(() => {
     if (showAlert) {
       sessionStorage.setItem("dashboardAlertShown", "true");
@@ -152,7 +167,6 @@ const DashboardPage = () => {
     const handleNewOrder = (o) => {
       console.log("🔔 order:new diterima:", o);
 
-      // ✨ Trigger notification animation
       setNewOrderNotification(true);
       setTimeout(() => setNewOrderNotification(false), 3000);
 
@@ -283,13 +297,14 @@ const DashboardPage = () => {
         setLoading(true);
 
         const [dashboardData, recentOrders] = await Promise.all([
-          getDashboard(),
+          getDashboard(), // { overview, locations, serviceStats, monthlyStats }
           getRecentOrders(5),
         ]);
 
         if (cancelled) return;
 
         setOverview(dashboardData.overview);
+        setMonthlyStats(dashboardData.monthlyStats || []);
 
         const mappedOrders = recentOrders.map((o) => {
           let statusLabel = "Pending";
@@ -575,6 +590,20 @@ const DashboardPage = () => {
       minute: "2-digit",
     }).format(date);
 
+  // 🔹 helper label bulan untuk chart
+  const formatMonthShort = (value) => {
+    if (!value) return "-";
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return "-";
+    return d.toLocaleDateString("id-ID", { month: "short", year: "2-digit" });
+  };
+
+  const chartData = (monthlyStats || []).map((m) => ({
+    monthLabel: formatMonthShort(m.month),
+    revenue: Number(m.revenue || 0),
+    orders: Number(m.orders || 0),
+  }));
+
   return (
     <motion.div
       initial="hidden"
@@ -814,6 +843,151 @@ const DashboardPage = () => {
         ))}
       </motion.div>
 
+      {/* 🔹 Chart Pendapatan & Pesanan Bulanan */}
+      <motion.div variants={itemVariants}>
+        <motion.div
+          variants={cardVariants}
+          whileHover="hover"
+          className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2
+                className="text-lg font-bold text-gray-900"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Tren Pendapatan & Jumlah Pesanan per Bulan
+              </h2>
+              <p
+                className="text-xs text-gray-500 mt-1 font-medium"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Garis hijau menunjukkan total pendapatan (kiri), garis biru
+                menunjukkan jumlah pesanan selesai (kanan).
+              </p>
+            </div>
+
+            {/* Keterangan ringkas periode */}
+            {chartData.length > 0 && (
+              <div className="text-right">
+                <p
+                  className="text-[11px] text-gray-400 font-semibold"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  Periode data:
+                </p>
+                <p
+                  className="text-xs text-gray-700 font-bold"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  {chartData[0].monthLabel} –{" "}
+                  {chartData[chartData.length - 1].monthLabel}
+                </p>
+              </div>
+            )}
+          </div>
+
+          {loading ? (
+            <div className="h-64 bg-gray-100 rounded-xl animate-pulse" />
+          ) : chartData.length === 0 ? (
+            <p className="text-sm text-gray-500 font-medium">
+              Belum ada data pendapatan bulanan.
+            </p>
+          ) : (
+            <div className="h-80 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                  data={chartData}
+                  margin={{ top: 10, right: 40, left: 0, bottom: 20 }}
+                >
+                  {/* Garis grid halus biar mudah baca */}
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+
+                  {/* Label sumbu X jelas */}
+                  <XAxis
+                    dataKey="monthLabel"
+                    tick={{ fontSize: 11 }}
+                    tickMargin={10}
+                  />
+
+                  {/* Y kiri: pendapatan */}
+                  <YAxis
+                    yAxisId="left"
+                    tickFormatter={(v) => `${(v / 1_000_000).toFixed(0)} Jt`}
+                    tick={{ fontSize: 11 }}
+                  />
+
+                  {/* Y kanan: jumlah pesanan */}
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    tickFormatter={(v) => `${v}x`}
+                    tick={{ fontSize: 11 }}
+                  />
+
+                  {/* Tooltip custom yang jelas */}
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: 12,
+                      borderColor: "#E5E7EB",
+                      boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
+                    }}
+                    labelStyle={{
+                      fontSize: 12,
+                      fontWeight: 600,
+                      marginBottom: 4,
+                    }}
+                    formatter={(value, name) =>
+                      name === "Pendapatan"
+                        ? [
+                            `Rp ${Number(value).toLocaleString("id-ID")}`,
+                            "Pendapatan",
+                          ]
+                        : [`${value} pesanan`, "Jumlah Pesanan"]
+                    }
+                    labelFormatter={(label) => `Bulan: ${label}`}
+                  />
+
+                  {/* Legend dengan keterangan satuan */}
+                  <Legend
+                    formatter={(value) =>
+                      value === "Pendapatan"
+                        ? "Pendapatan (Rp)"
+                        : "Jumlah Pesanan (x)"
+                    }
+                    wrapperStyle={{ fontSize: 11 }}
+                  />
+
+                  {/* Garis pendapatan */}
+                  <Line
+                    yAxisId="left"
+                    type="monotone"
+                    dataKey="revenue"
+                    name="Pendapatan"
+                    stroke="#16A34A"
+                    strokeWidth={2.5}
+                    dot={{ r: 4, strokeWidth: 1.5, stroke: "#fff" }}
+                    activeDot={{ r: 6 }}
+                  />
+
+                  {/* Garis jumlah pesanan */}
+                  <Line
+                    yAxisId="right"
+                    type="monotone"
+                    dataKey="orders"
+                    name="Jumlah Pesanan"
+                    stroke="#2563EB"
+                    strokeWidth={2.5}
+                    dot={{ r: 4, strokeWidth: 1.5, stroke: "#fff" }}
+                    activeDot={{ r: 6 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </motion.div>
+      </motion.div>
+
       {/* Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Orders */}
@@ -985,7 +1159,9 @@ const DashboardPage = () => {
                       layout
                       whileHover={{ scale: 1.02, x: 5 }}
                       className={`flex items-start gap-3 p-3 rounded-xl hover:bg-gray-50 transition-all cursor-pointer ${
-                        activity.isNew ? "bg-blue-50 border-2 border-blue-200" : ""
+                        activity.isNew
+                          ? "bg-blue-50 border-2 border-blue-200"
+                          : ""
                       }`}
                     >
                       <motion.div

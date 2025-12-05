@@ -1,26 +1,27 @@
 // src/admin/pages/history/historyPage.jsx
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import DataTable from "../../components/Elements/dataTable";
 import Badge from "../../components/Elements/badge";
 import Alert from "../../components/Elements/alertAdmin";
 import Button from "../../components/Elements/buttonAdmin";
-import ConfirmDialog from "../../components/Fragments/order/ConfirmDialog";
-import { getOrders, deleteOrder, updateOrder } from "../../../api/admin/orderAdminApi";
-import { 
-  MapPin, 
-  Search, 
-  RefreshCcw, 
-  History, 
-  Save, 
-  X, 
-  AlertCircle, 
-  Edit2, 
+import {
+  getOrders,
+  deleteOrder,
+  updateOrder,
+  getRevenueSummary,
+} from "../../../api/admin/orderAdminApi";
+import {
+  MapPin,
+  Search,
+  RefreshCcw,
+  History,
+  AlertCircle,
+  Edit2,
   Trash2,
-  Eye,
+  Calendar,
   Package,
-  Calendar
 } from "lucide-react";
 
 const containerVariants = {
@@ -46,6 +47,7 @@ const HistoryPage = () => {
   const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [monthFilter, setMonthFilter] = useState(""); // "YYYY-MM"
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -60,6 +62,14 @@ const HistoryPage = () => {
   const [editModal, setEditModal] = useState(null);
   const [editLoading, setEditLoading] = useState(false);
   const [editStatus, setEditStatus] = useState(2);
+
+  // State untuk history pendapatan
+  const [revenueLoading, setRevenueLoading] = useState(true);
+  const [revenueError, setRevenueError] = useState("");
+  const [revenueSummary, setRevenueSummary] = useState({
+    total_revenue: 0,
+    monthly: [],
+  });
 
   const loadCompletedOrders = async () => {
     try {
@@ -100,9 +110,9 @@ const HistoryPage = () => {
           insurance = "Ya";
         }
 
-        const amount = `Rp ${Number(o.estimated_price || 0).toLocaleString(
-          "id-ID"
-        )}`;
+        const amount = `Rp ${Number(
+          o.estimated_price || 0
+        ).toLocaleString("id-ID")}`;
 
         return {
           raw: o,
@@ -129,34 +139,108 @@ const HistoryPage = () => {
     }
   };
 
+  // helper hit /orders/revenue dengan filter bulan (kalau ada)
+  const computeDateRangeFromMonth = (monthValue) => {
+    // monthValue: "YYYY-MM"
+    if (!monthValue) return { start_date: null, end_date: null };
+    const [year, month] = monthValue.split("-");
+    const start = new Date(Number(year), Number(month) - 1, 1);
+    const end = new Date(Number(year), Number(month), 0); // last day of month
+    const toYMD = (d) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
+        2,
+        "0"
+      )}-${String(d.getDate()).padStart(2, "0")}`;
+    return {
+      start_date: toYMD(start),
+      end_date: toYMD(end),
+    };
+  };
+
+  // Ambil history pendapatan bulanan
+  const loadRevenueSummary = async (monthValue = "") => {
+    try {
+      setRevenueLoading(true);
+      setRevenueError("");
+
+      const { start_date, end_date } = computeDateRangeFromMonth(monthValue);
+
+      const params = {};
+      if (start_date) params.start_date = start_date;
+      if (end_date) params.end_date = end_date;
+
+      const res = await getRevenueSummary(params); // GET /orders/revenue
+
+      // asumsi response: { success, message, data: { total_revenue, monthly: [...] } }
+      if (res && res.data) {
+        setRevenueSummary({
+          total_revenue: res.data.total_revenue || 0,
+          monthly: Array.isArray(res.data.monthly) ? res.data.monthly : [],
+        });
+      } else {
+        setRevenueSummary({
+          total_revenue: 0,
+          monthly: [],
+        });
+      }
+    } catch (err) {
+      console.error("Gagal load revenue summary:", err);
+      setRevenueError(
+        err?.response?.data?.message || "Gagal memuat ringkasan pendapatan"
+      );
+      setRevenueSummary({
+        total_revenue: 0,
+        monthly: [],
+      });
+    } finally {
+      setRevenueLoading(false);
+    }
+  };
+
   useEffect(() => {
     loadCompletedOrders();
+    loadRevenueSummary(monthFilter);
 
     // Auto-refresh setiap 30 detik untuk data real-time
     const interval = setInterval(() => {
       loadCompletedOrders();
+      loadRevenueSummary(monthFilter);
     }, 30000);
 
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Filter dengan search
+  // Filter dengan search + monthFilter
   useEffect(() => {
+    let data = orders;
+
     if (search.trim()) {
       const q = search.toLowerCase();
-      const result = orders.filter(
+      data = data.filter(
         (o) =>
           String(o.id).toLowerCase().includes(q) ||
           o.customer.toLowerCase().includes(q) ||
           o.service.toLowerCase().includes(q) ||
           o.location.toLowerCase().includes(q)
       );
-      setFiltered(result);
-      setCurrentPage(1);
-    } else {
-      setFiltered(orders);
     }
-  }, [search, orders]);
+
+    if (monthFilter) {
+      const [year, month] = monthFilter.split("-");
+      data = data.filter((o) => {
+        const d = new Date(o.completedAt);
+        if (Number.isNaN(d.getTime())) return false;
+        return (
+          d.getFullYear() === Number(year) &&
+          d.getMonth() + 1 === Number(month)
+        );
+      });
+    }
+
+    setFiltered(data);
+    setCurrentPage(1);
+  }, [search, monthFilter, orders]);
 
   const handleView = (row) => {
     navigate(`/admin/orders/${row.id}`);
@@ -179,10 +263,13 @@ const HistoryPage = () => {
       await deleteOrder(deleteModal.raw.id);
       setSuccess("Riwayat pesanan berhasil dihapus");
       setDeleteModal(null);
-      loadCompletedOrders();
+      await loadCompletedOrders();
+      await loadRevenueSummary(monthFilter);
     } catch (err) {
       console.error("Gagal hapus order:", err);
-      setError(err?.response?.data?.message || "Gagal menghapus riwayat pesanan");
+      setError(
+        err?.response?.data?.message || "Gagal menghapus riwayat pesanan"
+      );
     } finally {
       setDeleteLoading(false);
     }
@@ -198,7 +285,8 @@ const HistoryPage = () => {
       });
       setSuccess("Status pesanan berhasil diperbarui");
       setEditModal(null);
-      loadCompletedOrders();
+      await loadCompletedOrders();
+      await loadRevenueSummary(monthFilter);
     } catch (err) {
       console.error("Gagal update order:", err);
       setError(err?.response?.data?.message || "Gagal memperbarui pesanan");
@@ -211,20 +299,48 @@ const HistoryPage = () => {
   const getStatusLabel = (status) => {
     switch (parseInt(status)) {
       case 0:
-        return { label: "Pending", color: "yellow", bgColor: "bg-yellow-100", textColor: "text-yellow-800" };
+        return {
+          label: "Pending",
+          color: "yellow",
+          bgColor: "bg-yellow-100",
+          textColor: "text-yellow-800",
+        };
       case 1:
-        return { label: "In Progress", color: "blue", bgColor: "bg-blue-100", textColor: "text-blue-800" };
+        return {
+          label: "In Progress",
+          color: "blue",
+          bgColor: "bg-blue-100",
+          textColor: "text-blue-800",
+        };
       case 2:
-        return { label: "Completed", color: "green", bgColor: "bg-green-100", textColor: "text-green-800" };
+        return {
+          label: "Completed",
+          color: "green",
+          bgColor: "bg-green-100",
+          textColor: "text-green-800",
+        };
       case 3:
-        return { label: "Cancelled", color: "red", bgColor: "bg-red-100", textColor: "text-red-800" };
+        return {
+          label: "Cancelled",
+          color: "red",
+          bgColor: "bg-red-100",
+          textColor: "text-red-800",
+        };
       default:
-        return { label: "Completed", color: "green", bgColor: "bg-green-100", textColor: "text-green-800" };
+        return {
+          label: "Completed",
+          color: "green",
+          bgColor: "bg-green-100",
+          textColor: "text-green-800",
+        };
     }
   };
 
   const resetFilter = () => {
     setSearch("");
+    setMonthFilter("");
+    // reload summary tanpa filter
+    loadRevenueSummary("");
   };
 
   const columns = [
@@ -320,6 +436,20 @@ const HistoryPage = () => {
 
   const currentStatusPreview = getStatusLabel(editStatus);
 
+  // Helper: format bulan (timestamp) dari backend ke "Nov 2025"
+  const formatMonthLabel = (value) => {
+    if (!value) return "-";
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return "-";
+    return d.toLocaleDateString("id-ID", {
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const formatCurrency = (val) =>
+    `Rp ${Number(val || 0).toLocaleString("id-ID")}`;
+
   return (
     <motion.div
       initial="hidden"
@@ -397,6 +527,21 @@ const HistoryPage = () => {
               </div>
             </div>
 
+            {/* Filter bulan */}
+            <div className="flex items-center gap-2">
+              <input
+                type="month"
+                value={monthFilter}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setMonthFilter(value);
+                  loadRevenueSummary(value);
+                }}
+                className="px-3 py-2.5 text-sm font-medium rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              />
+            </div>
+
             {/* Reset Button */}
             <button
               onClick={resetFilter}
@@ -406,6 +551,101 @@ const HistoryPage = () => {
               <RefreshCcw className="w-3.5 h-3.5" />
               Reset
             </button>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Ringkasan Pendapatan Bulanan - DIPINDAH KE BAWAH FILTER */}
+      <motion.div variants={itemVariants}>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-emerald-50">
+                <Calendar className="w-5 h-5 text-emerald-600" />
+              </div>
+              <div>
+                <h2
+                  className="text-lg font-bold text-gray-900"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  Ringkasan Pendapatan Bulanan
+                </h2>
+                <p
+                  className="text-xs text-gray-500 font-medium"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  Pendapatan dari pesanan yang sudah selesai (Completed)
+                </p>
+              </div>
+            </div>
+
+            <div className="text-right">
+              <p
+                className="text-xs text-gray-500 font-semibold"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Total Pendapatan
+              </p>
+              <p
+                className="text-lg font-bold text-emerald-600 tabular-nums"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                {revenueLoading
+                  ? "-"
+                  : formatCurrency(revenueSummary.total_revenue)}
+              </p>
+            </div>
+          </div>
+
+          {revenueError && (
+            <div className="mt-2 mb-3 text-xs text-red-600 font-medium">
+              {revenueError}
+            </div>
+          )}
+
+          {/* List kartu per bulan */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-2">
+            {revenueLoading
+              ? Array.from({ length: 3 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="h-20 rounded-xl bg-gray-100 animate-pulse"
+                  />
+                ))
+              : revenueSummary.monthly.map((m) => (
+                  <div
+                    key={m.month}
+                    className="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-gray-50"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center">
+                        <Package className="w-4 h-4 text-emerald-700" />
+                      </div>
+                      <div>
+                        <p
+                          className="text-xs font-semibold text-gray-500"
+                          style={{ fontFamily: "'Montserrat', sans-serif" }}
+                        >
+                          {formatMonthLabel(m.month)}
+                        </p>
+                        <p
+                          className="text-sm font-bold text-gray-900"
+                          style={{ fontFamily: "'Montserrat', sans-serif" }}
+                        >
+                          {formatCurrency(m.month_revenue)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+            {!revenueLoading &&
+              revenueSummary.monthly &&
+              revenueSummary.monthly.length === 0 && (
+                <p className="text-sm text-gray-500 col-span-full">
+                  Belum ada data pendapatan.
+                </p>
+              )}
           </div>
         </div>
       </motion.div>
@@ -496,7 +736,8 @@ const HistoryPage = () => {
                   className="text-sm text-green-700 font-medium"
                   style={{ fontFamily: "'Montserrat', sans-serif" }}
                 >
-                  Pesanan ini sudah selesai. Anda dapat mengubah statusnya jika diperlukan.
+                  Pesanan ini sudah selesai. Anda dapat mengubah statusnya jika
+                  diperlukan.
                 </p>
               </div>
             </div>
@@ -603,14 +844,18 @@ const HistoryPage = () => {
                   >
                     Hapus Riwayat Pesanan?
                   </h2>
-                  <p className="text-sm text-gray-500">Tindakan ini tidak dapat dibatalkan</p>
+                  <p className="text-sm text-gray-500">
+                    Tindakan ini tidak dapat dibatalkan
+                  </p>
                 </div>
               </div>
-              
+
               <div className="bg-red-50 border border-red-100 rounded-xl p-4 mb-6">
                 <p className="text-sm text-gray-700">
                   Riwayat pesanan dari{" "}
-                  <span className="font-bold text-gray-900">{deleteModal.customer}</span>{" "}
+                  <span className="font-bold text-gray-900">
+                    {deleteModal.customer}
+                  </span>{" "}
                   akan dihapus permanen dari sistem.
                 </p>
               </div>
