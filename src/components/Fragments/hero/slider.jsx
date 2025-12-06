@@ -39,7 +39,7 @@ const slides = [
   },
   {
     image:
-      "http://www.ljs-towing.com/images/photogallery/ljs-towing-surabaya.jpg",
+      "https://raw.githubusercontent.com/lioneladitya/IF22A-ElGasing/e77ad0b3f0226c53bd900c239cc748890ffe18d9/public/towing9.jpg",
     title: "Armada Modern & Terawat",
     subtitle: "Teknologi Terkini untuk Keamanan Anda",
   },
