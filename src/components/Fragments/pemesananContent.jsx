@@ -16,7 +16,7 @@ import customerGuestApi from "../../api/landing/customerGuestApi";
 import orderApi from "../../api/landing/orderApi";
 import BackgroundBlob from "../../components/Elements/Background/BackgroundBlob";
 import Alert from "../../components/Elements/Alert/Alert";
-import { useAlert } from "../../hooks/UseAlert";
+import { useAlert } from "../../hooks/useAlert";
 
 const INSURANCE_PERCENT = 0.002;
 const MIN_INSURANCE = 100000;

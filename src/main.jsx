@@ -12,7 +12,7 @@ import ErrorPage from "./pages/404erorpage.jsx";
 import LandingPage from "./pages/landing/landingpage.jsx";
 import LoginPage from "./pages/login.jsx";
 import RegisterPage from "./pages/register.jsx";
-import PemesananPage from "./pages/landing/PemesananPage.jsx";
+import PemesananPage from "./pages/landing/pemesananPage.jsx";
 import BengkelPage from "./pages/landing/BengkelPage.jsx";
 import About from "./pages/landing/About.jsx";
 import Contact from "./pages/landing/contactpage.jsx";
