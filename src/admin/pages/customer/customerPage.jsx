@@ -1,11 +1,11 @@
 // src/admin/pages/CustomerPage.jsx
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import DataTable from "../components/Elements/dataTable";
-import StatCard from "../components/Elements/statCard";
-import Badge from "../components/Elements/badge";
-import Alert from "../components/Elements/alertAdmin";
-import Button from "../components/Elements/buttonAdmin";
+import { useNavigate, useLocation } from "react-router-dom";
+import DataTable from "../../components/Elements/dataTable";
+import StatCard from "../../components/Elements/statCard";
+import Alert from "../../components/Elements/alertAdmin";
+import Button from "../../components/Elements/buttonAdmin";
 import { 
   Users, 
   Mail, 
@@ -13,14 +13,13 @@ import {
   MapPin, 
   Calendar,
   Search,
-  Eye,
   Trash2,
   UserPlus,
   RefreshCcw,
-  X,
-  Package
+  Package,
+  MessageSquare,
 } from "lucide-react";
-import customerGuestAdminApi from "../../api/admin/customerGuestAdminApi";
+import customerGuestAdminApi from "../../../api/admin/customerGuestAdminApi";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -40,6 +39,9 @@ const itemVariants = {
 };
 
 const CustomerPage = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [customers, setCustomers] = useState([]);
   const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -56,9 +58,17 @@ const CustomerPage = () => {
   const itemsPerPage = 10;
 
   // Modal states
-  const [detailModal, setDetailModal] = useState(null);
   const [deleteModal, setDeleteModal] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+
+  // Show success message from navigation state
+  useEffect(() => {
+    if (location.state?.success) {
+      setSuccess(location.state.success);
+      // Clear state
+      window.history.replaceState({}, document.title);
+    }
+  }, [location]);
 
   // Load customers
   const loadCustomers = async () => {
@@ -126,7 +136,8 @@ const CustomerPage = () => {
   }, [search, customers]);
 
   const handleView = (row) => {
-    setDetailModal(row);
+    // Navigate ke halaman detail
+    navigate(`/admin/customers/${row.id}`);
   };
 
   const handleDelete = (row) => {
@@ -161,10 +172,7 @@ const CustomerPage = () => {
       render: (row, index) => {
         const pageOffset = (currentPage - 1) * itemsPerPage;
         return (
-          <span
-            className="font-bold text-gray-900"
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
-          >
+          <span className="font-bold text-gray-900 tabular-nums">
             {pageOffset + index + 1}
           </span>
         );
@@ -176,13 +184,15 @@ const CustomerPage = () => {
       render: (row) => (
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-bold shadow-md">
-            {row.name.charAt(0).toUpperCase()}
+            {row.name
+              .split(" ")
+              .map((n) => n[0])
+              .join("")
+              .toUpperCase()
+              .slice(0, 2)}
           </div>
           <div>
-            <div
-              className="font-semibold text-gray-900"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
-            >
+            <div className="font-semibold text-gray-900">
               {row.name}
             </div>
             {row.orderCount > 0 && (
@@ -204,10 +214,7 @@ const CustomerPage = () => {
             <div className="w-7 h-7 rounded-lg bg-green-50 flex items-center justify-center">
               <Phone className="w-3.5 h-3.5 text-green-600" />
             </div>
-            <span
-              className="font-semibold text-gray-700"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
-            >
+            <span className="font-semibold text-gray-700">
               {row.phone}
             </span>
           </div>
@@ -218,7 +225,6 @@ const CustomerPage = () => {
               </div>
               <span
                 className="text-gray-600 truncate max-w-[180px]"
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
                 title={row.email}
               >
                 {row.email}
@@ -234,11 +240,7 @@ const CustomerPage = () => {
       render: (row) => (
         <div className="flex items-start gap-2 text-xs text-gray-600 max-w-xs">
           <MapPin className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
-          <span
-            className="line-clamp-2 font-medium"
-            title={row.address}
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
-          >
+          <span className="line-clamp-2 font-medium" title={row.address}>
             {row.address}
           </span>
         </div>
@@ -252,10 +254,10 @@ const CustomerPage = () => {
           {row.note && row.note !== "-" ? (
             <div className="bg-amber-50 border border-amber-100 rounded-lg px-2.5 py-1.5">
               <span
-                className="text-xs text-amber-700 italic line-clamp-2"
+                className="text-xs text-amber-700 italic line-clamp-2 flex items-center gap-1.5"
                 title={row.note}
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
+                <MessageSquare className="w-3 h-3 flex-shrink-0" />
                 "{row.note}"
               </span>
             </div>
@@ -271,10 +273,7 @@ const CustomerPage = () => {
       render: (row) => (
         <div className="flex items-center gap-2 text-xs text-gray-600">
           <Calendar className="w-3.5 h-3.5 text-blue-600" />
-          <span
-            className="font-semibold"
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
-          >
+          <span className="font-semibold">
             {row.createdAt
               ? new Date(row.createdAt).toLocaleDateString("id-ID", {
                   day: "2-digit",
@@ -311,50 +310,34 @@ const CustomerPage = () => {
       <motion.div variants={itemVariants}>
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h1
-              className="text-3xl font-bold text-gray-900"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
-            >
+            <h1 className="text-3xl font-bold text-gray-900">
               Kelola Pelanggan
             </h1>
-            <p
-              className="text-gray-500 mt-1 font-medium"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
-            >
+            <p className="text-gray-500 mt-1 font-medium text-sm">
               Data identitas pelanggan yang melakukan pemesanan
             </p>
           </div>
 
           {/* Quick Stats Compact */}
           <div className="flex items-center gap-3 bg-white rounded-xl shadow-sm border border-gray-200 px-4 py-3">
-            <Users className="w-5 h-5 text-blue-600" />
+            <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+              <Users className="w-5 h-5 text-blue-600" />
+            </div>
             <div className="flex items-center gap-4">
               <div>
-                <p
-                  className="text-xs text-gray-500 font-semibold"
-                  style={{ fontFamily: "'Montserrat', sans-serif" }}
-                >
+                <p className="text-xs text-gray-500 font-semibold">
                   Total
                 </p>
-                <p
-                  className="text-lg font-bold text-gray-900 tabular-nums"
-                  style={{ fontFamily: "'Montserrat', sans-serif" }}
-                >
+                <p className="text-lg font-bold text-gray-900 tabular-nums">
                   {loading ? "-" : stats.total}
                 </p>
               </div>
               <div className="h-8 w-px bg-gray-200" />
               <div>
-                <p
-                  className="text-xs text-purple-600 font-semibold"
-                  style={{ fontFamily: "'Montserrat', sans-serif" }}
-                >
+                <p className="text-xs text-purple-600 font-semibold">
                   Dengan Email
                 </p>
-                <p
-                  className="text-lg font-bold text-purple-600 tabular-nums"
-                  style={{ fontFamily: "'Montserrat', sans-serif" }}
-                >
+                <p className="text-lg font-bold text-purple-600 tabular-nums">
                   {loading ? "-" : stats.withEmail}
                 </p>
               </div>
@@ -392,13 +375,13 @@ const CustomerPage = () => {
         </motion.div>
         <motion.div variants={itemVariants}>
           <StatCard
-            icon={UserPlus}
+            icon={MessageSquare}
             label="Dengan Catatan"
             value={loading ? "-" : stats.withNote}
             trend="up"
             trendValue="0"
-            gradient="from-green-500 to-green-600"
-            bgGradient="from-green-50 to-green-100"
+            gradient="from-amber-500 to-amber-600"
+            bgGradient="from-amber-50 to-amber-100"
           />
         </motion.div>
       </motion.div>
@@ -417,7 +400,6 @@ const CustomerPage = () => {
                   className="w-full pl-11 pr-4 py-2.5 text-sm font-medium rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  style={{ fontFamily: "'Montserrat', sans-serif" }}
                 />
               </div>
             </div>
@@ -425,8 +407,8 @@ const CustomerPage = () => {
             {/* Reset Button */}
             <button
               onClick={resetFilter}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-xl border border-transparent hover:border-gray-200 transition-all"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
+              disabled={!search}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-xl border border-transparent hover:border-gray-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RefreshCcw className="w-3.5 h-3.5" />
               Reset
@@ -441,16 +423,10 @@ const CustomerPage = () => {
           <div className="p-6 border-b border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <h2
-                  className="text-xl font-bold text-gray-900"
-                  style={{ fontFamily: "'Montserrat', sans-serif" }}
-                >
+                <h2 className="text-xl font-bold text-gray-900">
                   Daftar Pelanggan
                 </h2>
-                <p
-                  className="text-sm text-gray-500 mt-1 font-semibold"
-                  style={{ fontFamily: "'Montserrat', sans-serif" }}
-                >
+                <p className="text-sm text-gray-500 mt-1 font-semibold">
                   {loading
                     ? "Memuat data..."
                     : `Menampilkan ${filtered.length} dari ${customers.length} pelanggan`}
@@ -481,187 +457,13 @@ const CustomerPage = () => {
         </div>
       </motion.div>
 
-      {/* Modal Detail */}
-      {detailModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
-          >
-            {/* Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 p-6 rounded-t-2xl">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white text-2xl font-bold border-2 border-white/30">
-                    {detailModal.name.charAt(0).toUpperCase()}
-                  </div>
-                  <div>
-                    <h2
-                      className="text-2xl font-bold text-white"
-                      style={{ fontFamily: "'Montserrat', sans-serif" }}
-                    >
-                      {detailModal.name}
-                    </h2>
-                    <p className="text-blue-100 text-sm font-medium">
-                      ID Pelanggan: #{detailModal.id}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setDetailModal(null)}
-                  className="text-white/80 hover:text-white hover:bg-white/10 p-2 rounded-lg transition-colors"
-                >
-                  <X className="w-6 h-6" />
-                </button>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="p-6 space-y-6">
-              {/* Info Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Phone */}
-                <div className="bg-green-50 rounded-xl p-4 border border-green-100">
-                  <label className="text-xs font-bold text-green-700 uppercase tracking-wide mb-2 block">
-                    Nomor Telepon
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-green-500 flex items-center justify-center">
-                      <Phone className="w-5 h-5 text-white" />
-                    </div>
-                    <span
-                      className="text-gray-900 font-bold text-lg"
-                      style={{ fontFamily: "'Montserrat', sans-serif" }}
-                    >
-                      {detailModal.phone}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Email */}
-                <div className="bg-blue-50 rounded-xl p-4 border border-blue-100">
-                  <label className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-2 block">
-                    Email
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-blue-500 flex items-center justify-center">
-                      <Mail className="w-5 h-5 text-white" />
-                    </div>
-                    <span
-                      className="text-gray-900 font-semibold break-all"
-                      style={{ fontFamily: "'Montserrat', sans-serif" }}
-                    >
-                      {detailModal.email}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Address - Full Width */}
-                <div className="md:col-span-2 bg-red-50 rounded-xl p-4 border border-red-100">
-                  <label className="text-xs font-bold text-red-700 uppercase tracking-wide mb-3 block">
-                    Alamat Lengkap
-                  </label>
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-red-500 flex items-center justify-center flex-shrink-0">
-                      <MapPin className="w-5 h-5 text-white" />
-                    </div>
-                    <span
-                      className="text-gray-900 font-semibold leading-relaxed"
-                      style={{ fontFamily: "'Montserrat', sans-serif" }}
-                    >
-                      {detailModal.address}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Note - Full Width */}
-                <div className="md:col-span-2">
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3 block">
-                    Catatan Tambahan
-                  </label>
-                  <div className="bg-amber-50 border-l-4 border-amber-400 rounded-lg p-4">
-                    <p
-                      className="text-gray-700 font-medium italic"
-                      style={{ fontFamily: "'Montserrat', sans-serif" }}
-                    >
-                      {detailModal.note && detailModal.note !== "-" 
-                        ? `"${detailModal.note}"`
-                        : "Tidak ada catatan tambahan"}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Pickup Date */}
-                {detailModal.pickupDate && detailModal.pickupDate !== "-" && (
-                  <div className="bg-purple-50 rounded-xl p-4 border border-purple-100">
-                    <label className="text-xs font-bold text-purple-700 uppercase tracking-wide mb-2 block">
-                      Tanggal Pickup
-                    </label>
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-purple-500 flex items-center justify-center">
-                        <Calendar className="w-5 h-5 text-white" />
-                      </div>
-                      <span
-                        className="text-gray-900 font-bold"
-                        style={{ fontFamily: "'Montserrat', sans-serif" }}
-                      >
-                        {new Date(detailModal.pickupDate).toLocaleDateString("id-ID", {
-                          weekday: "long",
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                        })}
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Created At */}
-                <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2 block">
-                    Terdaftar Sejak
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-gray-500 flex items-center justify-center">
-                      <Calendar className="w-5 h-5 text-white" />
-                    </div>
-                    <span
-                      className="text-gray-900 font-bold"
-                      style={{ fontFamily: "'Montserrat', sans-serif" }}
-                    >
-                      {new Date(detailModal.createdAt).toLocaleDateString("id-ID", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Footer */}
-            <div className="p-6 bg-gray-50 border-t border-gray-200 rounded-b-2xl flex justify-end">
-              <Button
-                variant="primary"
-                size="md"
-                className="rounded-xl"
-                onClick={() => setDetailModal(null)}
-              >
-                Tutup
-              </Button>
-            </div>
-          </motion.div>
-        </div>
-      )}
-
       {/* Modal Hapus */}
       {deleteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
             className="bg-white rounded-2xl shadow-2xl w-full max-w-md"
           >
             <div className="p-6">
@@ -670,20 +472,21 @@ const CustomerPage = () => {
                   <Trash2 className="w-6 h-6 text-red-600" />
                 </div>
                 <div>
-                  <h2
-                    className="text-lg font-bold text-gray-900"
-                    style={{ fontFamily: "'Montserrat', sans-serif" }}
-                  >
+                  <h2 className="text-lg font-bold text-gray-900">
                     Hapus Data Pelanggan?
                   </h2>
-                  <p className="text-sm text-gray-500">Tindakan ini tidak dapat dibatalkan</p>
+                  <p className="text-sm text-gray-500">
+                    Tindakan ini tidak dapat dibatalkan
+                  </p>
                 </div>
               </div>
               
               <div className="bg-red-50 border border-red-100 rounded-xl p-4 mb-6">
                 <p className="text-sm text-gray-700">
                   Data pelanggan{" "}
-                  <span className="font-bold text-gray-900">{deleteModal.name}</span>{" "}
+                  <span className="font-bold text-gray-900">
+                    {deleteModal.name}
+                  </span>{" "}
                   akan dihapus permanen dari sistem.
                 </p>
               </div>
@@ -692,7 +495,6 @@ const CustomerPage = () => {
                 <Button
                   variant="secondary"
                   size="md"
-                  className="rounded-xl"
                   onClick={() => setDeleteModal(null)}
                   disabled={deleteLoading}
                 >
@@ -701,7 +503,6 @@ const CustomerPage = () => {
                 <Button
                   variant="danger"
                   size="md"
-                  className="rounded-xl"
                   onClick={confirmDelete}
                   disabled={deleteLoading}
                 >

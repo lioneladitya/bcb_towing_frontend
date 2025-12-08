@@ -15,7 +15,6 @@ const galleryImages = [
   "https://raw.githubusercontent.com/lioneladitya/IF22A-ElGasing/e77ad0b3f0226c53bd900c239cc748890ffe18d9/public/towing10.jpg",
   "https://raw.githubusercontent.com/lioneladitya/IF22A-ElGasing/e77ad0b3f0226c53bd900c239cc748890ffe18d9/public/towing8.jpg",
   "https://raw.githubusercontent.com/lioneladitya/IF22A-ElGasing/e77ad0b3f0226c53bd900c239cc748890ffe18d9/public/towing7.jpg",
-  "https://raw.githubusercontent.com/lioneladitya/IF22A-ElGasing/e77ad0b3f0226c53bd900c239cc748890ffe18d9/public/towing10.jpg",
 ];
 
 const Hero = () => {

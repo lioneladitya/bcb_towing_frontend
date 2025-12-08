@@ -184,7 +184,6 @@ const FormLogin = () => {
             className="text-xs text-slate-500 hover:text-cyan-600 transition-colors"
             whileHover={{ x: 5 }}
           >
-            Forgot Password?
           </motion.button>
         </motion.div>
 

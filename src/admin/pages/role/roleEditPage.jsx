@@ -135,7 +135,7 @@ const RoleEditPage = () => {
   };
 
   const handleCancel = () => {
-    navigate(`/admin/roles/${id}`);
+    navigate(`/admin/roles`);
   };
 
   if (loading) {

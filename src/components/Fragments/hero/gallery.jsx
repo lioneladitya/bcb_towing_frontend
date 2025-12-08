@@ -26,6 +26,7 @@ const Gallery = ({ images = [] }) => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     const handleKeyPress = (e) => {
@@ -88,6 +89,8 @@ const Gallery = ({ images = [] }) => {
     setIsZoomed(false);
   };
 
+  const visibleImages = showAll ? images : images.slice(0, 6);
+
   return (
     <div
       id="gallery"
@@ -111,29 +114,43 @@ const Gallery = ({ images = [] }) => {
           </div>
         </MotionWrapper>
 
-        {/* Gallery Grid - Lebih simple, hanya hover overlay */}
+        {/* Gallery Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {images.map((img, index) => (
-            <MotionWrapper key={index} delay={100 + index * 60}>
-              <div
-                className="group relative overflow-hidden rounded-2xl cursor-pointer bg-white shadow-lg hover:shadow-2xl transition-all duration-500 ease-out hover:-translate-y-2"
-                onClick={() => openLightbox(index)}
-              >
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <img
-                    src={img}
-                    alt={`Gallery ${index + 1}`}
-                    className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-out"
-                    loading="lazy"
-                  />
-
-                  {/* Hanya overlay gradient simple */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-gray-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          {visibleImages.map((img, index) => {
+            // index di visibleImages harus dipetakan ke index asli jika showAll = false
+            const realIndex = showAll ? index : index; // kalau nanti mau pakai pagination, tinggal disesuaikan
+            return (
+              <MotionWrapper key={realIndex} delay={100 + index * 60}>
+                <div
+                  className="group relative overflow-hidden rounded-2xl cursor-pointer bg-white shadow-lg hover:shadow-2xl transition-all duration-500 ease-out hover:-translate-y-2"
+                  onClick={() => openLightbox(realIndex)}
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden">
+                    <img
+                      src={img}
+                      alt={`Gallery ${realIndex + 1}`}
+                      className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-out"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-gray-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  </div>
                 </div>
-              </div>
-            </MotionWrapper>
-          ))}
+              </MotionWrapper>
+            );
+          })}
         </div>
+
+        {/* Tombol Lihat Selengkapnya */}
+        {images.length > 6 && (
+          <div className="mt-10 flex justify-center">
+            <button
+              onClick={() => setShowAll(!showAll)}
+              className="px-6 py-3 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
+            >
+              {showAll ? "Tutup galeri" : "Lihat selengkapnya"}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Lightbox Modal */}
@@ -184,7 +201,8 @@ const Gallery = ({ images = [] }) => {
             className="max-w-6xl w-full max-h-[85vh] relative"
             onClick={(e) => e.stopPropagation()}
             style={{
-              animation: "scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)",
+              animation:
+                "scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)",
             }}
           >
             <img

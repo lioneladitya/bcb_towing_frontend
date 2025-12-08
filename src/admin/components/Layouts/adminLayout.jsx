@@ -79,18 +79,21 @@ const AdminLayout = () => {
         handleToggle={handleToggle}
       />
 
+      {/* Main Content Area */}
       <div
         className={`
           min-h-screen transition-all duration-300
           ${isSidebarCollapsed ? "lg:ml-16" : "lg:ml-64"}
         `}
       >
+        {/* Navbar dengan margin yang sama seperti sidebar */}
         <Navbar
           handleToggle={handleToggle}
           isSidebarCollapsed={isSidebarCollapsed}
         />
 
-        <main className="p-8 pt-24">
+        {/* Main content dengan padding yang pas */}
+        <main className="p-6 pt-20">
           <Outlet />
         </main>
       </div>

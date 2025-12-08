@@ -11,7 +11,8 @@ import HistoryPage from "../pages/history/historyPage";
 import HargaPage from "../pages/kelolaharga/hargaPage";
 import HargaCreatePage from "../pages/kelolaharga/tambahHargaPage";
 import HargaEditPage from "../pages/kelolaharga/editHargaPage";
-import CustomerPage from "../pages/customerPage";
+import CustomerPage from "../pages/customer/customerPage";
+import CustomerDetailPage from "../pages/customer/customerDetailPage";
 import UserPage from "../pages/user/userPage";
 import CreateUserPage from "../pages/user/createUserPage";
 import EditUserPage from "../pages/user/editUserPage";
@@ -42,6 +43,7 @@ const adminRoutes = [
       { path: "harga/new", element: <HargaCreatePage /> },
       { path: "harga/:id/edit", element: <HargaEditPage /> },
       { path: "customers", element: <CustomerPage /> },
+      { path: "customers/:id", element: <CustomerDetailPage /> },
       { path: "users", element: <UserPage /> },
       { path: "users/create", element: <CreateUserPage /> },
       { path: "users/edit/:id", element: <EditUserPage /> },

@@ -340,7 +340,7 @@ const UserPage = () => {
 
     return (
       <div
-        className={`w-10 h-10 rounded-full bg-gradient-to-br ${gradients[colorIndex]} flex items-center justify-center text-white font-bold shadow-md`}
+        className={`w-10 h-10 rounded-full bg-gradient-to-br ${gradients[colorIndex]} flex items-center justify-center text-white font-bold shadow-md flex-shrink-0`}
       >
         {initial}
       </div>
@@ -648,50 +648,97 @@ const UserPage = () => {
         })}
       </motion.div>
 
-      {/* Pending Users Section */}
+      {/* Pending Users Section - RESPONSIVE */}
       {pendingUsers.length > 0 && (
         <motion.div variants={itemVariants}>
           <div className="bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl shadow-sm border-2 border-orange-200 overflow-hidden">
-            <div className="p-6 bg-gradient-to-r from-orange-600 to-amber-600">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                    <Clock className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <h2
-                      className="text-xl font-bold text-white"
-                      style={{ fontFamily: "'Montserrat', sans-serif" }}
-                    >
-                      Menunggu Approval
-                    </h2>
-                    <p className="text-orange-50 text-sm font-medium">
-                      {pendingUsers.length} user menunggu persetujuan Anda
-                    </p>
-                  </div>
+            <div className="p-4 sm:p-6 bg-gradient-to-r from-orange-600 to-amber-600">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0">
+                  <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                </div>
+                <div className="min-w-0">
+                  <h2
+                    className="text-lg sm:text-xl font-bold text-white"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
+                    Menunggu Approval
+                  </h2>
+                  <p className="text-orange-50 text-xs sm:text-sm font-medium">
+                    {pendingUsers.length} user menunggu persetujuan
+                  </p>
                 </div>
               </div>
             </div>
 
-            <div className="p-6 space-y-3">
+            <div className="p-4 sm:p-6 space-y-3">
               {pendingUsers.map((user) => (
                 <motion.div
                   key={user.id}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="bg-white rounded-xl border-2 border-orange-100 p-4 hover:shadow-md transition-all"
+                  className="bg-white rounded-xl border-2 border-orange-100 p-3 sm:p-4 hover:shadow-md transition-all"
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4 flex-1">
+                  {/* Mobile Layout */}
+                  <div className="flex flex-col gap-3 sm:hidden">
+                    {/* User Info */}
+                    <div className="flex items-center gap-3">
                       <Avatar name={user.name} />
-                      <div className="flex-1">
+                      <div className="min-w-0 flex-1">
+                        <h3
+                          className="font-bold text-gray-900 truncate"
+                          style={{ fontFamily: "'Montserrat', sans-serif" }}
+                        >
+                          {user.name}
+                        </h3>
+                        <p className="text-xs text-gray-600 flex items-center gap-1 truncate">
+                          <Mail className="w-3 h-3 flex-shrink-0" />
+                          <span className="truncate">{user.email}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Date */}
+                    <div className="flex items-center gap-1 text-xs text-gray-500 pl-1">
+                      <Calendar className="w-3.5 h-3.5" />
+                      <span>
+                        {new Date(user.created_at).toLocaleDateString("id-ID")}
+                      </span>
+                    </div>
+
+                    {/* Action Buttons - Full Width on Mobile */}
+                    <div className="flex gap-2 pt-2 border-t border-gray-100">
+                      <button
+                        onClick={() => handleApprove(user)}
+                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold transition-all text-sm"
+                        style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      >
+                        <CheckCircle className="w-4 h-4" />
+                        Setujui
+                      </button>
+                      <button
+                        onClick={() => handleReject(user)}
+                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold transition-all text-sm"
+                        style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      >
+                        <XCircle className="w-4 h-4" />
+                        Tolak
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Desktop Layout */}
+                  <div className="hidden sm:flex items-center justify-between">
+                    <div className="flex items-center gap-4 flex-1 min-w-0">
+                      <Avatar name={user.name} />
+                      <div className="flex-1 min-w-0">
                         <h3
                           className="font-bold text-gray-900"
                           style={{ fontFamily: "'Montserrat', sans-serif" }}
                         >
                           {user.name}
                         </h3>
-                        <div className="flex items-center gap-3 mt-1">
+                        <div className="flex items-center gap-3 mt-1 flex-wrap">
                           <span className="text-sm text-gray-600 flex items-center gap-1">
                             <Mail className="w-4 h-4" />
                             {user.email}
@@ -706,10 +753,10 @@ const UserPage = () => {
                       </div>
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 ml-4">
                       <button
                         onClick={() => handleApprove(user)}
-                        className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl font-semibold transition-all text-sm"
+                        className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl font-semibold transition-all text-sm whitespace-nowrap"
                         style={{ fontFamily: "'Montserrat', sans-serif" }}
                       >
                         <CheckCircle className="w-4 h-4" />
@@ -717,7 +764,7 @@ const UserPage = () => {
                       </button>
                       <button
                         onClick={() => handleReject(user)}
-                        className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold transition-all text-sm"
+                        className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold transition-all text-sm whitespace-nowrap"
                         style={{ fontFamily: "'Montserrat', sans-serif" }}
                       >
                         <XCircle className="w-4 h-4" />

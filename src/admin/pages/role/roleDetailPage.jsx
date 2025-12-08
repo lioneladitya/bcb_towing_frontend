@@ -29,23 +29,44 @@ const RoleDetailPage = () => {
   const navigate = useNavigate();
 
   const [role, setRole] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const loadRole = async () => {
     try {
+      setLoading(true);
+      
+      // Ambil detail role by ID
       const res = await roleAdminApi.getRoleById(id);
-      const r = res?.data || null;
-      console.log("role detail api:", res);
+      let roleData = res?.data || null;
+      
+      // Jika created_at tidak ada, ambil dari getAllRoles
+      if (roleData && !roleData.created_at) {
+        const allRolesRes = await roleAdminApi.getAllRoles();
+        const allRoles = allRolesRes?.data || [];
+        
+        // Cari role yang sesuai dengan ID
+        const roleFromList = Array.isArray(allRoles)
+          ? allRoles.find(r => r.id === parseInt(id))
+          : null;
+        
+        // Copy created_at dari role yang ditemukan
+        if (roleFromList?.created_at) {
+          roleData.created_at = roleFromList.created_at;
+        }
+      }
 
-      if (!r) {
+      if (!roleData) {
         setError("Role tidak ditemukan");
         return;
       }
 
-      setRole(r);
+      setRole(roleData);
     } catch (err) {
       console.error("loadRole error:", err);
       setError("Gagal mengambil data role");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -93,24 +114,11 @@ const RoleDetailPage = () => {
                 className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
               >
                 <ArrowLeft className="w-5 h-5" />
-                <span
-                  className="font-semibold"
-                  style={{ fontFamily: "'Montserrat', sans-serif" }}
-                >
-                  Kembali
-                </span>
+                <span className="font-semibold">Kembali</span>
               </button>
             </div>
-            <h1
-              className="text-3xl font-bold text-gray-900"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
-            >
-              Detail Role
-            </h1>
-            <p
-              className="text-gray-500 mt-1 font-medium"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
-            >
+            <h1 className="text-3xl font-bold text-gray-900">Detail Role</h1>
+            <p className="text-gray-500 mt-1 font-medium">
               Informasi lengkap role dan permission yang dimiliki
             </p>
           </div>
@@ -125,10 +133,16 @@ const RoleDetailPage = () => {
         </div>
       </motion.div>
 
-      {!role ? (
+      {loading ? (
         <motion.div variants={itemVariants}>
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
             <p className="text-sm text-gray-500">Memuat data role...</p>
+          </div>
+        </motion.div>
+      ) : !role ? (
+        <motion.div variants={itemVariants}>
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+            <p className="text-sm text-red-500">Role tidak ditemukan</p>
           </div>
         </motion.div>
       ) : (
@@ -136,25 +150,17 @@ const RoleDetailPage = () => {
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
             {/* Nama Role */}
             <div className="p-6 border-b border-gray-200">
-              <div className="grid grid-cols-4 gap-4">
-                <div className="col-span-1">
-                  <h3
-                    className="text-sm font-bold text-gray-700"
-                    style={{ fontFamily: "'Montserrat', sans-serif" }}
-                  >
-                    Nama Role
-                  </h3>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="md:col-span-1">
+                  <h3 className="text-sm font-bold text-gray-700">Nama Role</h3>
                 </div>
-                <div className="col-span-3">
+                <div className="md:col-span-3">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-md">
                       <Shield className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <p
-                        className="text-base font-semibold text-gray-900 capitalize"
-                        style={{ fontFamily: "'Montserrat', sans-serif" }}
-                      >
+                      <p className="text-base font-semibold text-gray-900 capitalize">
                         {role.name}
                       </p>
                       <span className="text-xs text-gray-500 font-medium">
@@ -168,23 +174,17 @@ const RoleDetailPage = () => {
 
             {/* Permission */}
             <div className="p-6 border-b border-gray-200">
-              <div className="grid grid-cols-4 gap-4">
-                <div className="col-span-1">
-                  <h3
-                    className="text-sm font-bold text-gray-700"
-                    style={{ fontFamily: "'Montserrat', sans-serif" }}
-                  >
-                    Permission
-                  </h3>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="md:col-span-1">
+                  <h3 className="text-sm font-bold text-gray-700">Permission</h3>
                 </div>
-                <div className="col-span-3">
+                <div className="md:col-span-3">
                   {role.permissions && role.permissions.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
                       {role.permissions.map((perm) => (
                         <span
                           key={perm.id}
                           className="px-3 py-1.5 bg-purple-50 text-purple-700 border border-purple-200 rounded-full text-xs font-semibold"
-                          style={{ fontFamily: "'Montserrat', sans-serif" }}
                         >
                           {perm.name}
                         </span>
@@ -201,22 +201,14 @@ const RoleDetailPage = () => {
 
             {/* Dibuat Pada */}
             <div className="p-6">
-              <div className="grid grid-cols-4 gap-4">
-                <div className="col-span-1">
-                  <h3
-                    className="text-sm font-bold text-gray-700"
-                    style={{ fontFamily: "'Montserrat', sans-serif" }}
-                  >
-                    Dibuat Pada
-                  </h3>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="md:col-span-1">
+                  <h3 className="text-sm font-bold text-gray-700">Dibuat Pada</h3>
                 </div>
-                <div className="col-span-3">
+                <div className="md:col-span-3">
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <Calendar className="w-4 h-4 text-purple-600" />
-                    <span
-                      className="font-semibold"
-                      style={{ fontFamily: "'Montserrat', sans-serif" }}
-                    >
+                    <span className="font-semibold">
                       {role.created_at
                         ? new Date(role.created_at).toLocaleDateString("id-ID", {
                             day: "2-digit",
