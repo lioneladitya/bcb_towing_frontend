@@ -19,24 +19,31 @@ import {
   Activity,
   ArrowRight,
   Zap,
+  BarChart3,
+  TrendingDown,
 } from "lucide-react";
 import { getDashboard } from "../../api/admin/dashboardApi";
 import { getRecentOrders } from "../../api/admin/orderAdminApi";
 import { Link } from "react-router-dom";
 
-// 🔹 Recharts import
+// 🔹 Recharts import - tambahan untuk chart yang lebih kaya
 import {
   LineChart,
   Line,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   Tooltip,
   Legend,
   ResponsiveContainer,
   CartesianGrid,
+  Area,
+  AreaChart,
+  ComposedChart,
 } from "recharts";
 
-// ✨ Enhanced Animation Variants
+// ✨ Animation Variants (sama seperti sebelumnya)
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -111,6 +118,39 @@ const pulseVariants = {
   },
 };
 
+// ✨ Custom Tooltip untuk Chart - Modern & Informatif
+const CustomTooltip = ({ active, payload, label }) => {
+  if (active && payload && payload.length) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="bg-white border-2 border-gray-200 rounded-xl shadow-xl p-4"
+        style={{ fontFamily: "'Montserrat', sans-serif" }}
+      >
+        <p className="text-sm font-bold text-gray-900 mb-2">{label}</p>
+        {payload.map((entry, index) => (
+          <div key={index} className="flex items-center gap-2 mb-1">
+            <div
+              className="w-3 h-3 rounded-full"
+              style={{ backgroundColor: entry.color }}
+            />
+            <span className="text-xs font-semibold text-gray-600">
+              {entry.name}:
+            </span>
+            <span className="text-xs font-bold text-gray-900">
+              {entry.name.includes("Pendapatan") || entry.name.includes("Revenue")
+                ? `Rp ${Number(entry.value).toLocaleString("id-ID")}`
+                : `${entry.value} pesanan`}
+            </span>
+          </div>
+        ))}
+      </motion.div>
+    );
+  }
+  return null;
+};
+
 const DashboardPage = () => {
   const [showAlert, setShowAlert] = useState(() => {
     return !sessionStorage.getItem("dashboardAlertShown");
@@ -124,8 +164,6 @@ const DashboardPage = () => {
   const [error, setError] = useState("");
   const [socket, setSocket] = useState(null);
   const [newOrderNotification, setNewOrderNotification] = useState(false);
-
-  // 🔹 state untuk data grafik bulanan
   const [monthlyStats, setMonthlyStats] = useState([]);
 
   useEffect(() => {
@@ -139,10 +177,11 @@ const DashboardPage = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // 🔹 Socket Connection
+  // 🔹 Socket Connection - UBAH URL ke production
   useEffect(() => {
-    const s = io("http://localhost:3000", {
-      transports: ["websocket"],
+    const s = io("https://bcbtowing.com", {
+      transports: ["websocket", "polling"],
+      path: "/socket.io/",
     });
 
     setSocket(s);
@@ -170,10 +209,8 @@ const DashboardPage = () => {
       setNewOrderNotification(true);
       setTimeout(() => setNewOrderNotification(false), 3000);
 
-      // Add to Recent Activity
       setRecentActivity((prev) => {
         const customerName = o.customer_name || "Pelanggan tidak diketahui";
-
         const newItem = {
           action: "Pesanan baru dibuat",
           customer: customerName,
@@ -182,11 +219,9 @@ const DashboardPage = () => {
           color: "text-blue-600",
           isNew: true,
         };
-
         return [newItem, ...prev].slice(0, 5);
       });
 
-      // Add to orders list
       setOrders((prev) => {
         const origin = o.origin_district_name || "-";
         const destination = o.destination_district_name || "-";
@@ -209,7 +244,6 @@ const DashboardPage = () => {
           updatedAt: o.updated_at,
           isNew: true,
         };
-
         return [newRow, ...prev].slice(0, 5);
       });
     };
@@ -217,7 +251,6 @@ const DashboardPage = () => {
     const handleUpdatedOrder = (o) => {
       console.log("🔔 order:updated diterima:", o);
 
-      // Update recentActivity
       setRecentActivity((prev) => {
         let action = "Pesanan diperbarui";
         let icon = Activity;
@@ -238,7 +271,6 @@ const DashboardPage = () => {
         }
 
         const customerName = o.customer_name || "Pelanggan tidak diketahui";
-
         const newItem = {
           action,
           customer: customerName,
@@ -247,11 +279,9 @@ const DashboardPage = () => {
           color,
           isNew: true,
         };
-
         return [newItem, ...prev].slice(0, 5);
       });
 
-      // Update orders table
       setOrders((prev) =>
         prev.map((row) => {
           if (row.id !== o.id) return row;
@@ -297,7 +327,7 @@ const DashboardPage = () => {
         setLoading(true);
 
         const [dashboardData, recentOrders] = await Promise.all([
-          getDashboard(), // { overview, locations, serviceStats, monthlyStats }
+          getDashboard(),
           getRecentOrders(5),
         ]);
 
@@ -330,24 +360,19 @@ const DashboardPage = () => {
 
           const customerName = o.customer_name || "-";
           const serviceName = o.service_type || "-";
-
           const origin =
             o.origin_district_name ||
             o.origin_subdistrict_name ||
             o.origin_province_name ||
             "-";
-
           const destination =
             o.destination_district_name ||
             o.destination_subdistrict_name ||
             o.destination_province_name ||
             "-";
-
           const location = `${origin} → ${destination}`;
-
           const insuranceValue = String(o.insurance_option || "").toLowerCase();
           const insurance = insuranceValue.includes("dengan") ? "Ya" : "Tidak";
-
           const amount = `Rp ${Number(o.estimated_price || 0).toLocaleString(
             "id-ID"
           )}`;
@@ -389,7 +414,6 @@ const DashboardPage = () => {
           }
 
           const customerName = o.customer_name || "Pelanggan tidak diketahui";
-
           const baseTime = o.updated_at || o.created_at;
           let timeLabel = "Baru saja";
 
@@ -590,7 +614,7 @@ const DashboardPage = () => {
       minute: "2-digit",
     }).format(date);
 
-  // 🔹 helper label bulan untuk chart
+  // 🔹 Format data untuk chart
   const formatMonthShort = (value) => {
     if (!value) return "-";
     const d = new Date(value);
@@ -603,6 +627,25 @@ const DashboardPage = () => {
     revenue: Number(m.revenue || 0),
     orders: Number(m.orders || 0),
   }));
+
+  // 🔹 Hitung growth percentage untuk insight
+  const calculateGrowth = () => {
+    if (chartData.length < 2) return null;
+    const current = chartData[chartData.length - 1];
+    const previous = chartData[chartData.length - 2];
+    
+    const revenueGrowth = previous.revenue > 0 
+      ? (((current.revenue - previous.revenue) / previous.revenue) * 100).toFixed(1)
+      : 0;
+    
+    const orderGrowth = previous.orders > 0
+      ? (((current.orders - previous.orders) / previous.orders) * 100).toFixed(1)
+      : 0;
+
+    return { revenueGrowth, orderGrowth };
+  };
+
+  const growth = calculateGrowth();
 
   return (
     <motion.div
@@ -737,7 +780,6 @@ const DashboardPage = () => {
           whileHover="hover"
           className="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl shadow-xl p-6 overflow-hidden relative"
         >
-          {/* Animated Background Pattern */}
           <div className="absolute inset-0 opacity-10">
             <motion.div
               animate={{
@@ -843,147 +885,311 @@ const DashboardPage = () => {
         ))}
       </motion.div>
 
-      {/* 🔹 Chart Pendapatan & Pesanan Bulanan */}
+      {/* 🔹 CHART DIPERBAIKI - Modern Composed Chart dengan Area + Line */}
       <motion.div variants={itemVariants}>
         <motion.div
           variants={cardVariants}
           whileHover="hover"
           className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6"
         >
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2
-                className="text-lg font-bold text-gray-900"
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
-              >
-                Tren Pendapatan & Jumlah Pesanan per Bulan
-              </h2>
+          <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg">
+                  <BarChart3 className="w-5 h-5 text-white" />
+                </div>
+                <h2
+                  className="text-xl font-bold text-gray-900"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  Analisis Performa Bulanan
+                </h2>
+              </div>
               <p
-                className="text-xs text-gray-500 mt-1 font-medium"
+                className="text-sm text-gray-500 font-medium"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
-                Garis hijau menunjukkan total pendapatan (kiri), garis biru
-                menunjukkan jumlah pesanan selesai (kanan).
+                Grafik menampilkan tren pendapatan (area hijau) dan jumlah pesanan selesai (garis biru) per bulan
               </p>
             </div>
 
-            {/* Keterangan ringkas periode */}
-            {chartData.length > 0 && (
-              <div className="text-right">
-                <p
-                  className="text-[11px] text-gray-400 font-semibold"
-                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+            {/* Growth Indicators */}
+            {growth && chartData.length > 0 && (
+              <div className="flex gap-4">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="bg-green-50 border border-green-200 rounded-xl px-4 py-3"
                 >
-                  Periode data:
-                </p>
-                <p
-                  className="text-xs text-gray-700 font-bold"
-                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  <div className="flex items-center gap-2">
+                    {growth.revenueGrowth >= 0 ? (
+                      <TrendingUp className="w-4 h-4 text-green-600" />
+                    ) : (
+                      <TrendingDown className="w-4 h-4 text-red-600" />
+                    )}
+                    <div>
+                      <p
+                        className="text-xs text-gray-600 font-semibold"
+                        style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      >
+                        Pendapatan
+                      </p>
+                      <p
+                        className={`text-sm font-bold ${
+                          growth.revenueGrowth >= 0 ? "text-green-600" : "text-red-600"
+                        }`}
+                        style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      >
+                        {growth.revenueGrowth >= 0 ? "+" : ""}
+                        {growth.revenueGrowth}%
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.1 }}
+                  className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3"
                 >
-                  {chartData[0].monthLabel} –{" "}
-                  {chartData[chartData.length - 1].monthLabel}
-                </p>
+                  <div className="flex items-center gap-2">
+                    {growth.orderGrowth >= 0 ? (
+                      <TrendingUp className="w-4 h-4 text-blue-600" />
+                    ) : (
+                      <TrendingDown className="w-4 h-4 text-red-600" />
+                    )}
+                    <div>
+                      <p
+                        className="text-xs text-gray-600 font-semibold"
+                        style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      >
+                        Pesanan
+                      </p>
+                      <p
+                        className={`text-sm font-bold ${
+                          growth.orderGrowth >= 0 ? "text-blue-600" : "text-red-600"
+                        }`}
+                        style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      >
+                        {growth.orderGrowth >= 0 ? "+" : ""}
+                        {growth.orderGrowth}%
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
               </div>
             )}
           </div>
 
           {loading ? (
-            <div className="h-64 bg-gray-100 rounded-xl animate-pulse" />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+              className="w-full bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 rounded-xl"
+              style={{ height: "400px" }}
+            />
           ) : chartData.length === 0 ? (
-            <p className="text-sm text-gray-500 font-medium">
-              Belum ada data pendapatan bulanan.
-            </p>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="flex flex-col items-center justify-center py-16"
+            >
+              <BarChart3 className="w-16 h-16 text-gray-300 mb-4" />
+              <p
+                className="text-base text-gray-500 font-bold"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Belum ada data performa bulanan
+              </p>
+              <p
+                className="text-sm text-gray-400 mt-1 font-medium"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Data akan muncul setelah ada pesanan selesai
+              </p>
+            </motion.div>
           ) : (
-            <div className="h-80 w-full">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              style={{ width: "100%", height: "400px" }}
+            >
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart
+                <ComposedChart
                   data={chartData}
-                  margin={{ top: 10, right: 40, left: 0, bottom: 20 }}
+                  margin={{ top: 20, right: 50, left: 20, bottom: 40 }}
                 >
-                  {/* Garis grid halus biar mudah baca */}
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                  <defs>
+                    <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.05} />
+                    </linearGradient>
+                  </defs>
 
-                  {/* Label sumbu X jelas */}
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+
                   <XAxis
                     dataKey="monthLabel"
-                    tick={{ fontSize: 11 }}
-                    tickMargin={10}
+                    tick={{
+                      fontSize: 12,
+                      fontWeight: 600,
+                      fontFamily: "'Montserrat', sans-serif",
+                    }}
+                    tickMargin={12}
+                    stroke="#6b7280"
                   />
 
-                  {/* Y kiri: pendapatan */}
                   <YAxis
                     yAxisId="left"
-                    tickFormatter={(v) => `${(v / 1_000_000).toFixed(0)} Jt`}
-                    tick={{ fontSize: 11 }}
+                    tickFormatter={(v) => `${(v / 1_000_000).toFixed(1)}Jt`}
+                    tick={{
+                      fontSize: 11,
+                      fontWeight: 600,
+                      fontFamily: "'Montserrat', sans-serif",
+                    }}
+                    stroke="#10b981"
+                    label={{
+                      value: "Pendapatan (Rp)",
+                      angle: -90,
+                      position: "insideLeft",
+                      style: {
+                        fontSize: 11,
+                        fontWeight: 700,
+                        fill: "#10b981",
+                        fontFamily: "'Montserrat', sans-serif",
+                      },
+                    }}
                   />
 
-                  {/* Y kanan: jumlah pesanan */}
                   <YAxis
                     yAxisId="right"
                     orientation="right"
-                    tickFormatter={(v) => `${v}x`}
-                    tick={{ fontSize: 11 }}
+                    tickFormatter={(v) => `${v}`}
+                    tick={{
+                      fontSize: 11,
+                      fontWeight: 600,
+                      fontFamily: "'Montserrat', sans-serif",
+                    }}
+                    stroke="#2563eb"
+                    label={{
+                      value: "Jumlah Pesanan",
+                      angle: 90,
+                      position: "insideRight",
+                      style: {
+                        fontSize: 11,
+                        fontWeight: 700,
+                        fill: "#2563eb",
+                        fontFamily: "'Montserrat', sans-serif",
+                      },
+                    }}
                   />
 
-                  {/* Tooltip custom yang jelas */}
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: 12,
-                      borderColor: "#E5E7EB",
-                      boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
-                    }}
-                    labelStyle={{
+                  <Tooltip content={<CustomTooltip />} />
+
+                  <Legend
+                    wrapperStyle={{
+                      paddingTop: "20px",
                       fontSize: 12,
                       fontWeight: 600,
-                      marginBottom: 4,
+                      fontFamily: "'Montserrat', sans-serif",
                     }}
-                    formatter={(value, name) =>
-                      name === "Pendapatan"
-                        ? [
-                            `Rp ${Number(value).toLocaleString("id-ID")}`,
-                            "Pendapatan",
-                          ]
-                        : [`${value} pesanan`, "Jumlah Pesanan"]
-                    }
-                    labelFormatter={(label) => `Bulan: ${label}`}
+                    iconType="circle"
                   />
 
-                  {/* Legend dengan keterangan satuan */}
-                  <Legend
-                    formatter={(value) =>
-                      value === "Pendapatan"
-                        ? "Pendapatan (Rp)"
-                        : "Jumlah Pesanan (x)"
-                    }
-                    wrapperStyle={{ fontSize: 11 }}
-                  />
-
-                  {/* Garis pendapatan */}
-                  <Line
+                  <Area
                     yAxisId="left"
                     type="monotone"
                     dataKey="revenue"
                     name="Pendapatan"
-                    stroke="#16A34A"
-                    strokeWidth={2.5}
-                    dot={{ r: 4, strokeWidth: 1.5, stroke: "#fff" }}
-                    activeDot={{ r: 6 }}
+                    fill="url(#colorRevenue)"
+                    stroke="#10b981"
+                    strokeWidth={3}
+                    dot={{
+                      r: 5,
+                      fill: "#10b981",
+                      strokeWidth: 2,
+                      stroke: "#fff",
+                    }}
+                    activeDot={{
+                      r: 7,
+                      fill: "#10b981",
+                      stroke: "#fff",
+                      strokeWidth: 3,
+                    }}
                   />
 
-                  {/* Garis jumlah pesanan */}
                   <Line
                     yAxisId="right"
                     type="monotone"
                     dataKey="orders"
                     name="Jumlah Pesanan"
-                    stroke="#2563EB"
-                    strokeWidth={2.5}
-                    dot={{ r: 4, strokeWidth: 1.5, stroke: "#fff" }}
-                    activeDot={{ r: 6 }}
+                    stroke="#2563eb"
+                    strokeWidth={3}
+                    dot={{
+                      r: 5,
+                      fill: "#2563eb",
+                      strokeWidth: 2,
+                      stroke: "#fff",
+                    }}
+                    activeDot={{
+                      r: 7,
+                      fill: "#2563eb",
+                      stroke: "#fff",
+                      strokeWidth: 3,
+                    }}
                   />
-                </LineChart>
+                </ComposedChart>
               </ResponsiveContainer>
-            </div>
+            </motion.div>
+          )}
+
+          {/* Chart Legend Explanation */}
+          {chartData.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4"
+            >
+              <div className="flex items-start gap-3 p-4 bg-green-50 rounded-xl border border-green-200">
+                <div className="w-3 h-3 bg-green-500 rounded-full mt-1 flex-shrink-0" />
+                <div>
+                  <p
+                    className="text-sm font-bold text-gray-900 mb-1"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
+                    Area Hijau = Pendapatan (Sumbu Kiri)
+                  </p>
+                  <p
+                    className="text-xs text-gray-600 font-medium"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
+                    Menampilkan total pendapatan dalam Rupiah per bulan dari pesanan yang selesai
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-4 bg-blue-50 rounded-xl border border-blue-200">
+                <div className="w-3 h-3 bg-blue-500 rounded-full mt-1 flex-shrink-0" />
+                <div>
+                  <p
+                    className="text-sm font-bold text-gray-900 mb-1"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
+                    Garis Biru = Jumlah Pesanan (Sumbu Kanan)
+                  </p>
+                  <p
+                    className="text-xs text-gray-600 font-medium"
+                    style={{ fontFamily: "'Montserrat', sans-serif" }}
+                  >
+                    Menampilkan total jumlah pesanan selesai per bulan
+                  </p>
+                </div>
+              </div>
+            </motion.div>
           )}
         </motion.div>
       </motion.div>
@@ -1060,8 +1266,7 @@ const DashboardPage = () => {
                     className="text-xs text-gray-400 mt-1 font-medium"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
-                    Pesanan akan muncul di sini setelah pelanggan membuat
-                    pesanan
+                    Pesanan akan muncul di sini setelah pelanggan membuat pesanan
                   </p>
                 </motion.div>
               ) : (
