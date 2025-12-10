@@ -21,9 +21,11 @@ const Navbar = ({ handleToggle, isSidebarCollapsed }) => {
   const [notifications, setNotifications] = useState([]);
   const [user, setUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isSocketConnected, setIsSocketConnected] = useState(false);
 
   const notifRef = useRef(null);
   const userMenuRef = useRef(null);
+  const socketRef = useRef(null);
 
   // Load user data
   useEffect(() => {
@@ -46,56 +48,152 @@ const Navbar = ({ handleToggle, isSidebarCollapsed }) => {
     .toUpperCase()
     .slice(0, 2);
 
-  // WebSocket Connection
+  // WebSocket Connection with useRef for persistence
   useEffect(() => {
-    const SOCKET_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+    // Gunakan VITE_SOCKET_URL khusus untuk Socket.IO
+    let SOCKET_URL = import.meta.env.VITE_SOCKET_URL;
 
-    const socket = io(SOCKET_URL, {
-      transports: ["websocket"],
-      reconnection: true,
-      reconnectionDelay: 1000,
-      reconnectionAttempts: 5,
-    });
+    // Fallback: jika tidak ada VITE_SOCKET_URL, gunakan VITE_API_URL dan bersihkan path
+    if (!SOCKET_URL) {
+      SOCKET_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+      try {
+        const url = new URL(SOCKET_URL);
+        SOCKET_URL = `${url.protocol}//${url.host}`;
+      } catch (e) {
+        SOCKET_URL = "http://localhost:3000";
+      }
+    }
 
-    socket.on("connect", () => {
-      console.log("✅ Socket Connected:", socket.id);
-    });
+    console.log("🔌 Socket URL (final):", SOCKET_URL);
 
-    socket.on("order:new", (order) => {
-      console.log("🔔 New Order:", order);
+    // Only create socket if it doesn't exist
+    if (!socketRef.current) {
+      console.log("🔌 Initializing Socket Connection to:", SOCKET_URL);
 
-      const newNotif = {
-        id: order.id || Date.now(),
-        type: "order",
-        title: `Pesanan Baru #${order.order_code || order.id}`,
-        description:
-          order.origin_district_name && order.destination_district_name
-            ? `${order.origin_district_name} → ${order.destination_district_name}`
-            : order.customer_name
-            ? `Dari ${order.customer_name}`
-            : "Pesanan towing baru masuk",
-        time: "Baru saja",
-        timestamp: new Date().toISOString(),
-        isRead: false,
-      };
-
-      setNotifications((prev) => {
-        const filtered = prev.filter((n) => n.id !== newNotif.id);
-        return [newNotif, ...filtered].slice(0, 20);
+      socketRef.current = io(SOCKET_URL, {
+        transports: ["websocket", "polling"],
+        reconnection: true,
+        reconnectionDelay: 1000,
+        reconnectionAttempts: 5,
+        timeout: 10000,
+        withCredentials: true, // Untuk CORS dengan credentials
       });
 
-      // Play notification sound (optional)
-      const audio = new Audio("/notification.mp3");
-      audio.play().catch(() => {});
-    });
+      // Connection event
+      socketRef.current.on("connect", () => {
+        console.log("✅ Socket Connected:", socketRef.current.id);
+        setIsSocketConnected(true);
+      });
 
-    socket.on("disconnect", () => {
-      console.log("❌ Socket Disconnected");
-    });
+      // Disconnection event
+      socketRef.current.on("disconnect", (reason) => {
+        console.log("❌ Socket Disconnected. Reason:", reason);
+        setIsSocketConnected(false);
+      });
 
+      // Reconnection attempt
+      socketRef.current.on("reconnect_attempt", (attempt) => {
+        console.log("🔄 Reconnection attempt:", attempt);
+      });
+
+      // Reconnection success
+      socketRef.current.on("reconnect", (attemptNumber) => {
+        console.log("✅ Reconnected after", attemptNumber, "attempts");
+        setIsSocketConnected(true);
+      });
+
+      // Connection error
+      socketRef.current.on("connect_error", (error) => {
+        console.error("❌ Connection Error:", error.message);
+        console.error("Full error:", error);
+      });
+
+      // Listen for new orders
+      socketRef.current.on("order:new", (order) => {
+        console.log("🔔 New Order Event Received:", order);
+
+        const newNotif = {
+          id: order.id || Date.now(),
+          type: "order",
+          title: `Pesanan Baru #${order.order_code || order.id}`,
+          description:
+            order.origin_district_name && order.destination_district_name
+              ? `${order.origin_district_name} → ${order.destination_district_name}`
+              : order.customer_name
+              ? `Dari ${order.customer_name}`
+              : "Pesanan towing baru masuk",
+          time: "Baru saja",
+          timestamp: new Date().toISOString(),
+          isRead: false,
+        };
+
+        console.log("✅ Creating notification object:", newNotif);
+
+        // Use functional update to ensure we get the latest state
+        setNotifications((prevNotifications) => {
+          console.log(
+            "📋 Previous notifications count:",
+            prevNotifications.length
+          );
+
+          // Remove duplicate if exists
+          const filtered = prevNotifications.filter(
+            (n) => n.id !== newNotif.id
+          );
+
+          // Add new notification at the beginning and limit to 20
+          const updated = [newNotif, ...filtered].slice(0, 20);
+
+          console.log("🆕 Updated notifications count:", updated.length);
+          console.log("🆕 New notifications array:", updated);
+
+          return updated;
+        });
+
+        // Play notification sound (optional)
+        try {
+          const audio = new Audio("/notification.mp3");
+          audio.play().catch((err) => {
+            console.log("🔇 Audio play failed:", err.message);
+          });
+        } catch (error) {
+          console.log("🔇 Audio not available");
+        }
+
+        // Show browser notification if permission granted
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("Pesanan Baru!", {
+            body: newNotif.description,
+            icon: "/logo.png",
+            tag: `order-${order.id}`,
+          });
+        }
+      });
+    }
+
+    // Cleanup function
     return () => {
-      socket.disconnect();
+      if (socketRef.current) {
+        console.log("🧹 Cleaning up socket connection");
+        socketRef.current.off("connect");
+        socketRef.current.off("disconnect");
+        socketRef.current.off("reconnect_attempt");
+        socketRef.current.off("reconnect");
+        socketRef.current.off("connect_error");
+        socketRef.current.off("order:new");
+        socketRef.current.disconnect();
+        socketRef.current = null;
+      }
     };
+  }, []);
+
+  // Request notification permission on mount
+  useEffect(() => {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().then((permission) => {
+        console.log("🔔 Notification permission:", permission);
+      });
+    }
   }, []);
 
   // Click outside to close dropdowns
@@ -127,6 +225,12 @@ const Navbar = ({ handleToggle, isSidebarCollapsed }) => {
   }, []);
 
   const handleLogout = () => {
+    // Disconnect socket on logout
+    if (socketRef.current) {
+      socketRef.current.disconnect();
+      socketRef.current = null;
+    }
+
     localStorage.removeItem("adminToken");
     localStorage.removeItem("adminUser");
     navigate("/login");
@@ -157,7 +261,7 @@ const Navbar = ({ handleToggle, isSidebarCollapsed }) => {
       <div className="h-full px-4 lg:px-6 flex items-center justify-between">
         {/* Left Section */}
         <div className="flex items-center gap-3 flex-1">
-          {/* Menu Toggle Button - HANYA TAMPIL DI MOBILE */}
+          {/* Menu Toggle Button */}
           <button
             onClick={handleToggle}
             aria-label="Toggle menu"
@@ -189,8 +293,20 @@ const Navbar = ({ handleToggle, isSidebarCollapsed }) => {
           </div>
         </div>
 
-        {/* Right Section - Notification & User */}
+        {/* Right Section */}
         <div className="flex items-center gap-2">
+          {/* Socket Connection Status Indicator - Selalu tampil */}
+          <div
+            className={`w-2 h-2 rounded-full transition-colors ${
+              isSocketConnected ? "bg-green-500" : "bg-red-500"
+            }`}
+            title={
+              isSocketConnected
+                ? "Socket Connected"
+                : "Socket Disconnected"
+            }
+          />
+
           {/* Notification */}
           <div className="relative" ref={notifRef}>
             <button
@@ -203,13 +319,18 @@ const Navbar = ({ handleToggle, isSidebarCollapsed }) => {
             >
               <Bell className="w-5 h-5 text-gray-600" />
               {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span>
+                <>
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span>
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                </>
               )}
             </button>
 
             {/* Notification Dropdown */}
             {showNotifications && (
-              <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
+              <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden z-50">
                 {/* Header */}
                 <div className="px-4 py-3 border-b border-gray-100 bg-gray-50">
                   <div className="flex items-center justify-between">
@@ -312,7 +433,7 @@ const Navbar = ({ handleToggle, isSidebarCollapsed }) => {
 
             {/* User Dropdown */}
             {showUserMenu && (
-              <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
+              <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden z-50">
                 {/* User Info */}
                 <div className="px-4 py-4 border-b border-gray-100 bg-gradient-to-br from-blue-50 to-indigo-50">
                   <div className="flex items-center gap-3">

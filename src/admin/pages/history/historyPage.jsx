@@ -110,13 +110,14 @@ const HistoryPage = () => {
           insurance = "Ya";
         }
 
-        const amount = `Rp ${Number(
-          o.estimated_price || 0
-        ).toLocaleString("id-ID")}`;
+        const amount = `Rp ${Number(o.estimated_price || 0).toLocaleString(
+          "id-ID"
+        )}`;
 
         return {
           raw: o,
           id: o.id,
+          orderCode: o.order_code, // KODE PESANAN
           customer: customerName,
           service: serviceName,
           location,
@@ -220,6 +221,7 @@ const HistoryPage = () => {
       data = data.filter(
         (o) =>
           String(o.id).toLowerCase().includes(q) ||
+          (o.orderCode || "").toLowerCase().includes(q) || // search by kode pesanan
           o.customer.toLowerCase().includes(q) ||
           o.service.toLowerCase().includes(q) ||
           o.location.toLowerCase().includes(q)
@@ -358,6 +360,18 @@ const HistoryPage = () => {
           </span>
         );
       },
+    },
+    {
+      label: "Kode Pesanan",
+      key: "orderCode",
+      render: (row) => (
+        <span
+          className="text-xs font-semibold text-gray-800"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+        >
+          {row.orderCode}
+        </span>
+      ),
     },
     {
       label: "Pelanggan",
@@ -518,7 +532,7 @@ const HistoryPage = () => {
                 <Search className="w-4.5 h-4.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="Cari pelanggan, layanan, atau lokasi..."
+                  placeholder="Cari pelanggan, layanan, lokasi, atau kode pesanan..."
                   className="w-full pl-11 pr-4 py-2.5 text-sm font-medium rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -722,7 +736,7 @@ const HistoryPage = () => {
                     className="text-sm text-gray-500 mt-0.5"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
-                    Order #{editModal.id} - {editModal.customer}
+                    Order {editModal.id} - {editModal.customer}
                   </p>
                 </div>
               </div>

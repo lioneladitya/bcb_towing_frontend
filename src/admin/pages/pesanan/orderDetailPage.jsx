@@ -14,6 +14,7 @@ import {
   Mail,
   ArrowLeft,
   Calendar,
+  Hash,
 } from "lucide-react";
 import Badge from "../../components/Elements/badge";
 import Alert from "../../components/Elements/alertAdmin";
@@ -81,6 +82,7 @@ const OrderDetailPage = () => {
       setOrder({
         raw: data,
         id: data.id,
+        orderCode: data.order_code, // KODE PESANAN
         customer: customerName,
         service: serviceName,
         insurance,
@@ -105,7 +107,7 @@ const OrderDetailPage = () => {
   const loadCustomerData = async (customerId) => {
     try {
       const response = await customerGuestAdminApi.getById(customerId);
-      
+
       if (response.data?.success) {
         setCustomerData(response.data.data);
       }
@@ -229,21 +231,25 @@ const OrderDetailPage = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="flex items-center justify-between"
+        className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4"
       >
         <div>
           <h1
             className="text-2xl font-bold text-gray-900"
             style={{ fontFamily: "'Montserrat', sans-serif" }}
           >
-            Detail Pesanan #{order.id}
+            Detail Pesanan {order.id}
           </h1>
-          <p
-            className="text-sm text-gray-500 mt-1"
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
-          >
-            Informasi lengkap pesanan towing
-          </p>
+          <div className="flex items-center gap-2 mt-2">
+            <Hash className="w-4 h-4 text-gray-400" />
+            <p
+              className="text-sm text-gray-600 font-semibold"
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
+            >
+              Kode Pesanan:{" "}
+              <span className="text-blue-600 font-bold">{order.orderCode}</span>
+            </p>
+          </div>
         </div>
         <Badge variant={order.statusVariant} className="text-sm px-4 py-2">
           {order.status}
@@ -251,7 +257,31 @@ const OrderDetailPage = () => {
       </motion.div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        {/* Order Code Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.12 }}
+          className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200 p-4"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <p
+              className="text-xs font-semibold text-blue-700 uppercase"
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
+            >
+              Kode Pesanan
+            </p>
+            <Hash className="w-4 h-4 text-blue-600" />
+          </div>
+          <p
+            className="text-sm font-bold text-blue-900"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
+            {order.orderCode}
+          </p>
+        </motion.div>
+
         {/* Customer */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
